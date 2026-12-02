@@ -1521,11 +1521,13 @@ def run_local(
         try:
             system_details = client.public_system_details(approach.split("/")[1], approach.split("/")[2])
         except Exception as e:
-            role = client.json_response("/api/role")["context"]
-
-            if "role" in role and "admin" == role["role"]:
+            # Not public: if an API key is configured, try to load the private system (works for admins and
+            # for members of the team that owns the system).
+            if not client.api_key_is_valid():
+                raise e
+            try:
                 system_details = client.private_system_details(approach)
-            else:
+            except Exception:
                 raise e
 
     if "public_image_name" in system_details and system_details["public_image_name"]:
