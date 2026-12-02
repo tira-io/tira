@@ -135,7 +135,7 @@ class LocalExecutionIntegration:
         )
         return beheaded_path
 
-    def construct_verbosity_output(self, input_dir, output_dir, image, command, original_args):
+    def construct_verbosity_output(self, input_dir, output_dir, image, command, original_args, additional_volumes=None):
         beheaded_input_dir = self.__normalize_path(input_dir)
         beheaded_output_dir = self.__normalize_path(output_dir)
         tira_run_input_dir = beheaded_input_dir if not str(beheaded_input_dir) == str(os.path.abspath(".")) else None
@@ -164,7 +164,8 @@ class LocalExecutionIntegration:
             "tira-run-python": "tira.run(" + ", ".join(tira_run_args) + ")",
             "docker": (
                 f"docker run --rm -ti -v {input_dir}:/tira-data/input:ro -v {output_dir}:/tira-data/output:rw"
-                f" --entrypoint sh {image} -c '{command}'"
+                + "".join(f" -v {v}" for v in additional_volumes or [])
+                + f" --entrypoint sh {image} -c '{command}'"
             ),
         }
 
@@ -630,6 +631,7 @@ class LocalExecutionIntegration:
             client = self.__docker_client()
 
         evaluation_volumes = {str(eval_dir): {"bind": "/tira-data/eval_output", "mode": "rw"}}
+        evaluate_config = evaluate
 
         if type(evaluate) is dict and evaluate["evaluator_id"]:
             allow_network = bool(evaluate.get("allow_network", allow_network))
@@ -671,6 +673,9 @@ class LocalExecutionIntegration:
                     capabilities=[["gpu"]],
                 )
             ]
+
+        if isinstance(evaluate_config, dict):
+            environment.update(environment_variables_to_forward(evaluate_config.get("forward_environment_variable")))
 
         derived_hostnames = hostnames_required_for_network_access(environment)
         if derived_hostnames:
@@ -924,7 +929,9 @@ class LocalExecutionIntegration:
             for k, v in tmp_prev_stages.items():
                 docker_software_id_to_output[k] = v
 
-        verbose_data = self.construct_verbosity_output(input_dir, output_dir, image, command, original_args)
+        verbose_data = self.construct_verbosity_output(
+            input_dir, output_dir, image, command, original_args, additional_volumes
+        )
         logging.debug(
             f'Docker:\n\t{verbose_data["docker"]}\n\ntira-run'
             f' (python):\n\t{verbose_data["tira-run-python"]}\n\ntira-run (CLI):\n\t{verbose_data["tira-run-cli"]}\n\n'
