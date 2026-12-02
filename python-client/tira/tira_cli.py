@@ -1565,6 +1565,15 @@ def run_local(
         system_inputs = client.download_dataset(None, input)
         log_message_clean(f"Dataset {input} available locally.", level=_fmt.OK)
 
+    hf_models = system_details.get("mount_hf_model")
+    hf_volumes = None
+    if hf_models:
+        from tira.io_utils import huggingface_model_mounts
+
+        hf_models = hf_models.split() if isinstance(hf_models, str) else hf_models
+        hf_volumes = [f'{k}:{v["bind"]}:{v["mode"]}' for k, v in huggingface_model_mounts(hf_models, lazy=True).items()]
+        log_message_clean(f"Mount Hugging Face models: {hf_models}", level=_fmt.OK)
+
     if print_docker:
         if requires_mount_workflow(system_details):
             raise ValueError("--print-docker is not supported for approaches that require a mount workflow.")
@@ -1575,6 +1584,7 @@ def run_local(
                 command=system_details["command"],
                 input_dir=system_inputs,
                 output_dir=output_dir,
+                additional_volumes=hf_volumes,
                 dry_run=True,
             )["docker"]
         )
@@ -1603,7 +1613,7 @@ def run_local(
             input_dir=system_inputs,
             output_dir=i,
             allow_network=bool(allow_network_access and system_details.get("allow_network_access_on_request")),
-            additional_volumes=None,
+            additional_volumes=hf_volumes,
             gpu_device_ids=None,
             forward_environment_variables=system_details["forward_environment_variable"],
             cpu_count=cpus,
