@@ -1492,6 +1492,7 @@ def run_local(
     mount_cache: "Optional[list[str]]",
     compile_from_code: bool = False,
     allow_network_access: bool = False,
+    print_docker: bool = False,
     **kwargs,
 ) -> int:
     from glob import glob
@@ -1561,6 +1562,21 @@ def run_local(
         print("Download dataset.")
         system_inputs = client.download_dataset(None, input)
         log_message_clean(f"Dataset {input} available locally.", level=_fmt.OK)
+
+    if print_docker:
+        if requires_mount_workflow(system_details):
+            raise ValueError("--print-docker is not supported for approaches that require a mount workflow.")
+        output_dir = str(Path(out).absolute()) if out else str(Path("tira-output").absolute())
+        print(
+            client.local_execution.run(
+                image=system_details["tira_image_name"],
+                command=system_details["command"],
+                input_dir=system_inputs,
+                output_dir=output_dir,
+                dry_run=True,
+            )["docker"]
+        )
+        return 0
 
     if compile_from_code:
         system_details["tira_image_name"] = client.build_docker_image_from_try_run_metadata(
@@ -1859,6 +1875,12 @@ def setup_run_command(parser: argparse.ArgumentParser) -> None:
             " from the source code that was captured during the code submission of the approach"
             " (requires admin access and that the approach was submitted with 'tira-cli code-submission')."
         ),
+    )
+
+    local.add_argument(
+        "--print-docker",
+        action="store_true",
+        help="Print the docker command that would be executed instead of running the approach.",
     )
 
     local.set_defaults(executable=run_local)
