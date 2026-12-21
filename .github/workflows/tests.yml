@@ -9,9 +9,6 @@ jobs:
   backend-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      # pytrec_eval uses old-style C declarations that newer gcc versions reject with the default C standard
-      CFLAGS: -std=gnu17
     strategy:
       fail-fast: false
       matrix:
@@ -42,6 +39,7 @@ jobs:
         working-directory: ${{github.workspace}}/application
         run: |
           pip3 install .[dev,test]
+          pip3 install --no-deps git+https://github.com/mam10eks/diffir
           echo -e '\ntira_s3_config:\n  s3_bucket: none' >> ./config/tira-application-config.yml
           touch ~/.s3cfg
           make setup
