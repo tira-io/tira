@@ -213,6 +213,20 @@ class TestNetworkProxy(unittest.TestCase):
             self.assertEqual(access_log_file.read_text(), "example.com\tALLOW\t1\n")
             container.remove.assert_called_once_with(force=True)
 
+    def test_access_log_replaces_symlink_without_writing_its_target(self):
+        client = MagicMock()
+        client.containers.run.return_value.logs.return_value = b""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "host-file"
+            target.write_text("unchanged")
+            access_log_file = Path(tmp_dir) / "network-access.log"
+            access_log_file.symlink_to(target)
+            proxy = start_network_proxy(client, ["example.com"], access_log_file=access_log_file)
+            proxy.stop()
+            self.assertEqual("unchanged", target.read_text())
+            self.assertFalse(access_log_file.is_symlink())
+            self.assertEqual("", access_log_file.read_text())
+
     def test_write_access_log_does_nothing_without_a_configured_path(self):
         client = MagicMock()
         client.images.get.return_value = MagicMock()

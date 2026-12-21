@@ -10,7 +10,9 @@ direct route to the internet at all; it can only reach the allowed hostnames by 
 """
 
 import logging
+import os
 import re
+import tempfile
 import uuid
 from collections import Counter
 from pathlib import Path
@@ -105,7 +107,14 @@ class NetworkProxy:
             self.access_log_file.parent.mkdir(parents=True, exist_ok=True)
             lines = [f"{hostname}\tALLOW\t{count}\n" for hostname, count in sorted(allowed_counts.items())]
             lines += [f"{hostname}\tBLOCK\t{count}\n" for hostname, count in sorted(blocked_counts.items())]
-            self.access_log_file.write_text("".join(lines))
+            with tempfile.NamedTemporaryFile(mode="w", dir=self.access_log_file.parent, delete=False) as log:
+                try:
+                    log.write("".join(lines))
+                    log.close()
+                    os.replace(log.name, self.access_log_file)
+                finally:
+                    if os.path.lexists(log.name):
+                        os.unlink(log.name)
         except Exception:
             logging.debug(f"Could not write the network access log to {self.access_log_file}.", exc_info=True)
 

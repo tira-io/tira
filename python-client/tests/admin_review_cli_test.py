@@ -101,6 +101,30 @@ class RunReviewAgentTest(unittest.TestCase):
         self.assertEqual([], docker.started)
         self.assertEqual("", (output / "agent-log.txt").read_text())
 
+    def test_agent_log_symlink_is_replaced_without_writing_its_target(self):
+        directory = review_directory_with_batches(1)
+        target = directory / "host-file"
+        target.write_text("unchanged")
+
+        def create_symlink(batch, output):
+            (output / "agent-log.txt").symlink_to(target)
+
+        _, _, output = self.run_agent(directory, [0], on_batch_done=create_symlink)
+        self.assertEqual("unchanged", target.read_text())
+        self.assertFalse((output / "agent-log.txt").is_symlink())
+        self.assertIn("log of container 1", (output / "agent-log.txt").read_text())
+
+    def test_proxy_is_stopped_when_agent_log_cannot_be_written(self):
+        directory = review_directory_with_batches(0)
+        proxy = MagicMock()
+        proxy.environment_variables = {}
+        with patch("docker.from_env", return_value=FakeDocker([])), patch(
+            "tira.network_proxy.start_network_proxy", return_value=proxy
+        ), patch("tira.admin_review_agent.tempfile.NamedTemporaryFile", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                run_review_agent(directory, environment=ENVIRONMENT)
+        proxy.stop.assert_called_once()
+
     def test_missing_environment_variables(self):
         with self.assertRaises(ValueError):
             run_review_agent(review_directory_with_batches(1), environment={})

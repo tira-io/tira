@@ -1571,22 +1571,58 @@ def run_local(
         from tira.io_utils import huggingface_model_mounts
 
         hf_models = hf_models.split() if isinstance(hf_models, str) else hf_models
-        hf_volumes = [f'{k}:{v["bind"]}:{v["mode"]}' for k, v in huggingface_model_mounts(hf_models, lazy=True).items()]
+        hf_volumes = [
+            f'{k}:{v["bind"]}:{v["mode"]}' for k, v in huggingface_model_mounts(hf_models, lazy=print_docker).items()
+        ]
         log_message_clean(f"Mount Hugging Face models: {hf_models}", level=_fmt.OK)
 
     if print_docker:
-        if requires_mount_workflow(system_details):
+        import shlex
+
+        from tira.io_utils import (
+            environment_variables_require_network_access,
+            environment_variables_to_forward,
+            hostnames_required_for_network_access,
+        )
+
+        if requires_mount_workflow(system_details) or mount_config:
             raise ValueError("--print-docker is not supported for approaches that require a mount workflow.")
+        if compile_from_code:
+            raise ValueError("--print-docker is not supported together with --compile-from-code.")
+        forwarded = environment_variables_to_forward(system_details.get("forward_environment_variable"))
+        if hostnames_required_for_network_access(forwarded):
+            raise ValueError("--print-docker cannot represent the restricted network proxy required by this approach.")
+        allow_network = bool(allow_network_access and system_details.get("allow_network_access_on_request"))
+        allow_network = allow_network or environment_variables_require_network_access(forwarded)
+        options = ["--privileged", "--platform linux/amd64"]
+        if not allow_network:
+            options.append("--network none")
+        if cpus is not None:
+            options.append(f"--cpus {shlex.quote(str(cpus))}")
+        if memory is not None:
+            options.append(f"--memory {shlex.quote(str(memory))}")
+        options.extend(f"-e {shlex.quote(name)}" for name in forwarded)
+        options.extend(
+            f"-e {name}={value}"
+            for name, value in {
+                "outputDir": "/tira-data/output",
+                "inputDataset": "/tira-data/input",
+                "TIRA_DATASET_ID": "id",
+                "TIRA_OUTPUT_DIR": "/tira-data/output",
+                "TIRA_INPUT_DATASET": "/tira-data/input",
+            }.items()
+        )
         output_dir = str(Path(out).absolute()) if out else str(Path("tira-output").absolute())
+        docker_command = client.local_execution.run(
+            image=system_details["tira_image_name"],
+            command=system_details["command"],
+            input_dir=system_inputs,
+            output_dir=output_dir,
+            additional_volumes=hf_volumes,
+            dry_run=True,
+        )["docker"]
         print(
-            client.local_execution.run(
-                image=system_details["tira_image_name"],
-                command=system_details["command"],
-                input_dir=system_inputs,
-                output_dir=output_dir,
-                additional_volumes=hf_volumes,
-                dry_run=True,
-            )["docker"]
+            docker_command.replace(" --entrypoint sh ", " " + " ".join(options) + " --entrypoint sh ", 1)
         )
         return 0
 

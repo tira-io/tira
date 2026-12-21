@@ -106,6 +106,9 @@ def create_vm(
     boot_and_provision_timeout: int = 600,
 ) -> None:
     """Create (or import) a VirtualBox VM that can later be used as a reproducible worker image."""
+    if provision_script:
+        _validate_provisioning(provision_script, guest_user, guest_password)
+
     if vm_exists(name):
         if not force:
             raise VBoxCommandError(f"A VM named '{name}' already exists. Use --force to delete and recreate it.")
@@ -222,6 +225,13 @@ def create_vm(
         wait_for_state(name, running=False, timeout=120)
 
 
+def _validate_provisioning(provision_script: str, guest_user: Optional[str], guest_password: Optional[str]) -> None:
+    if not guest_user or not guest_password:
+        raise VBoxCommandError("--guest-user and --guest-password are required together with --provision-script.")
+    if not Path(provision_script).is_file():
+        raise VBoxCommandError(f"Provisioning script not found: {provision_script}")
+
+
 def _provision_guest(
     name: str,
     provision_script: str,
@@ -230,12 +240,8 @@ def _provision_guest(
     timeout: int,
 ) -> None:
     """Copy the provisioning script into the guest and execute it via VBoxManage guestcontrol."""
-    if not guest_user or not guest_password:
-        raise VBoxCommandError("--guest-user and --guest-password are required together with --provision-script.")
-
+    _validate_provisioning(provision_script, guest_user, guest_password)
     script_path = Path(provision_script)
-    if not script_path.is_file():
-        raise VBoxCommandError(f"Provisioning script not found: {provision_script}")
 
     guest_target = f"/tmp/{script_path.name}"
     deadline = time.time() + timeout

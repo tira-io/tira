@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import shutil
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -182,8 +183,17 @@ def run_review_agent(
                 except Exception:
                     logging.exception(f"Processing the reviews of batch {number} failed.")
     finally:
-        (output_directory / "agent-log.txt").write_text("\n".join(logs))
-        proxy.stop()
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", dir=output_directory, delete=False) as log:
+                try:
+                    log.write("\n".join(logs))
+                    log.close()
+                    os.replace(log.name, output_directory / "agent-log.txt")
+                finally:
+                    if os.path.lexists(log.name):
+                        os.unlink(log.name)
+        finally:
+            proxy.stop()
 
     return output_directory
 

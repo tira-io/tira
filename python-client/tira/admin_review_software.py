@@ -318,6 +318,8 @@ def load_software_review(
     With renamed_software (an archived review of a software that was renamed since), the only review of the team is
     loaded. Returns {review, problems}. 'review' is None if the file is missing or not parseable."""
     path = Path(output_directory) / "reviews" / team / f"{software}.json"
+    if path.parent.exists() and not _is_directory_inside(path.parent, Path(output_directory)):
+        return {"review": None, "problems": ["review directory must be a real directory inside the output directory"]}
     candidates = sorted((Path(output_directory) / "reviews" / team).glob("*.json"))
     if not path.is_file() and renamed_software and len(candidates) == 1:
         path = candidates[0]
@@ -355,9 +357,18 @@ def load_software_review(
         elif name and not (snippets / name).is_file():
             problems.append(f"snippet_file '{name}' does not exist in {snippets.name}")
 
+    if (snippets.exists() or snippets.is_symlink()) and not _is_directory_inside(snippets, Path(output_directory)):
+        problems.append("snippets directory must be a real directory inside the output directory")
     if snippets.is_dir() and not problems:
-        with tarfile.open(path.parent / f"{path.stem}-snippets.tar.gz", "w:gz") as archive:
-            archive.add(snippets, arcname=snippets.name)
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+            try:
+                with tarfile.open(fileobj=temporary, mode="w:gz") as archive:
+                    archive.add(snippets, arcname=snippets.name)
+                temporary.close()
+                os.replace(temporary.name, path.parent / f"{path.stem}-snippets.tar.gz")
+            finally:
+                if os.path.lexists(temporary.name):
+                    os.unlink(temporary.name)
 
     if review.get("verdict") not in VERDICTS:
         problems.append(f"'verdict' must be one of {sorted(VERDICTS)}")

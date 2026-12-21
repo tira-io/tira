@@ -113,6 +113,33 @@ class LoadSoftwareReviewTest(unittest.TestCase):
         bad = self.load(valid_review(key_snippets=[{"snippet_file": "../x"}, {"snippet_file": "nope.py"}]))
         self.assertEqual(2, len(bad["problems"]))
 
+    def test_snippets_archive_replaces_symlink_without_writing_its_target(self):
+        (self.directory / "sw-snippets").mkdir()
+        target = self.output / "host-file"
+        target.write_text("unchanged")
+        archive = self.directory / "sw-snippets.tar.gz"
+        archive.symlink_to(target)
+        self.assertEqual([], self.load(valid_review())["problems"])
+        self.assertEqual("unchanged", target.read_text())
+        self.assertFalse(archive.is_symlink())
+        with tarfile.open(archive) as result:
+            self.assertIn("sw-snippets", result.getnames())
+
+    def test_symlinked_snippets_directory_is_rejected(self):
+        target = self.output / "host-directory"
+        target.mkdir()
+        (self.directory / "sw-snippets").symlink_to(target, target_is_directory=True)
+        self.assertTrue(self.load(valid_review())["problems"])
+        self.assertFalse((self.directory / "sw-snippets.tar.gz").exists())
+
+    def test_symlinked_review_directory_is_rejected(self):
+        outside = self.output / "host-directory"
+        outside.mkdir()
+        (outside / "sw.json").write_text(json.dumps(valid_review()))
+        self.directory.rmdir()
+        self.directory.symlink_to(outside, target_is_directory=True)
+        self.assertTrue(load_software_review(self.output, "task", "team", "sw")["problems"])
+
 
 class SummaryTest(unittest.TestCase):
     def test_security_summary(self):
