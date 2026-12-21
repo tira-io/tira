@@ -1,44 +1,65 @@
 Organizing Tasks
 ================
 
+This page is the reference for organizing a shared task on TIRA. If you set up a task for the first time, follow the
+:doc:`tutorial` (it explains every step with tested example code) or use :doc:`local-shared-task` (the same workflow as
+a checklist for coding agents). The page explains what happens on TIRA.
+
 .. tip::
 
-   Start with :doc:`local-shared-task` to prepare the dataset, baseline, and evaluator in a Git repository and validate
-   the complete workflow before uploading anything to TIRA.
+   The workflow in a nutshell: you prepare a **dataset card** (``README.md``) with the system inputs, the truths, a
+   baseline, and an evaluator in a Git repository, validate everything locally with
+   ``tira-cli dataset-submission --dry-run``, and upload it with ``tira-cli dataset-submission``. Evaluations run on
+   TIRA's workers, so there is no per-organizer runner or CI integration to set up.
 
 
-.. dropdown:: :material-regular:`looks_one;1.5em` Apply for a Organizer Account
+.. dropdown:: :material-regular:`looks_one;1.5em` Prepare and Validate the Task Locally
    :chevron: down-up
 
-   You can host your own instance of tira. If you want to organize your task at TIRA.io, you can create an account at `tira.io <https://www.tira.io/>`_ and ask an admin to add you to the `tira_reviewer <https://www.tira.io/g/tira_reviewer>`_ group.
+   Prepare the dataset (system inputs and truths), a baseline, and an evaluator in a Git repository, and validate them with ``tira-cli dataset-submission --dry-run``. The :doc:`tutorial` goes from the smallest possible task over custom evaluators and retrieval tasks to confidential test splits. A dry-run works in any directory, a real upload requires a clean Git repository with a commit and a remote.
 
 
-.. dropdown:: :material-regular:`looks_two;1.5em` Setup the Git Runner
+.. dropdown:: :material-regular:`looks_two;1.5em` Apply for an Organizer Account
    :chevron: down-up
 
-   - Click on "Edit Organization" to add / edit your organization.
-   - In the "Edit Organization" modal, you can specify the credentials for your git integration that is used as backend in your tasks
+   You can host your own instance of TIRA. If you want to organize your task at TIRA.io, you can create an account at `tira.io <https://www.tira.io/>`_ and ask an admin to add you to the `tira_reviewer <https://www.tira.io/g/tira_reviewer>`_ group. Then, copy your API token and log in with the command line client (``pip3 install tira``):
+
+   .. code-block:: bash
+
+      tira-cli login --token <YOUR-TOKEN>
+      tira-cli verify-installation
 
 
-.. dropdown:: :material-regular:`looks_3;1.5em` Create a Docker Image for the Evaluator
+.. dropdown:: :material-regular:`looks_3;1.5em` Publish the Docker Image of a Custom Evaluator
    :chevron: down-up
 
-   An evaluator is a software that gets a system's run and the truth data as input to create the run's evaluation. A step-by-step guide is available in the `Add a new Evaluator section <#add-an-evaluator>`_. 
+   Built-in measures (e.g., ``accuracy``, ``nDCG@10``) run on TIRA's workers and need no evaluator image. A custom evaluator is a Docker image that gets a run and the truth data to create the run's evaluation (see `Add an Evaluator`_). In a dry-run, ``evaluator.image`` can be a directory of your repository that is built locally. TIRA only stores the reference to the image, so you must **publish the image in a public registry** (e.g., Docker Hub or the GitHub Container Registry) and use its name in the dataset card for the real upload.
 
 
-.. dropdown:: :material-regular:`looks_4;1.5em` Add the new Task and Dataset to TIRA
+.. dropdown:: :material-regular:`looks_4;1.5em` Create the Task on TIRA
    :chevron: down-up
 
-   We assume that you have `a reviewer login to tira <#get-a-reviewer-account>`__, the dataset, and the `evaluator <#create-a-docker-image-for-your-evaluator>`__ for your task ready.
+   We assume that you have `a reviewer login to tira <#apply-for-an-organizer-account>`__.
 
-   (1) Visit the overview of all tasks at `tira.io <https://www.tira.io/>`__
-   (2) Click on "Add Task" and fill out the corresponding form (use the Master VM Id that you received during registration, e.g., :code:`princess-knight` was a baseline in Touché)
-   (3) Click on your newly created task
-   (4) Click on "Add a new Dataset" and fill out the corresponding form. A step-by-step guide is available in the `Add a new Dataset section <#add-a-new-dataset>`_.
-   (5) Navigate to the Evaluator section of your new dataset. Click on "Git CI" to use the CI backend and specify the Docker image of the evaluator and the `evaluation command <#add-an-evaluator>`__.
+   (1) Visit the overview of all tasks at `tira.io <https://www.tira.io/>`__.
+   (2) Click on "Add Task" and fill out the form: the name, the description, your organizer (team), the website, and whether participants must register or work in teams. In the settings, you can also configure a help text for the command line, tabs of the submission form, and whether software may request network access.
+   (3) Click on your newly created task. The task ID is the identifier you pass to ``tira-cli dataset-submission --task``.
 
 
-.. dropdown:: :material-regular:`looks_4;1.5em` Upload Public Baselines
+.. dropdown:: :material-regular:`looks_5;1.5em` Upload the Datasets
+   :chevron: down-up
+
+   For every dataset directory (see `Add a new Dataset`_), run the command with ``--dry-run`` first, and then without it:
+
+   .. code-block:: bash
+
+      tira-cli dataset-submission --path datasets/my-task-smoke-test --task my-task --split train --dry-run
+      tira-cli dataset-submission --path datasets/my-task-smoke-test --task my-task --split train
+
+   The command validates the data, runs the baseline and the evaluator locally, creates the dataset on your task, uploads the system inputs and the truths, and configures the evaluator. The directory name becomes the dataset name. A ``--split`` that contains ``train`` creates a training dataset, any other split a test dataset. Open the task on TIRA to review the dataset and to edit its metadata ("Edit existing Dataset").
+
+
+.. dropdown:: :material-regular:`looks_6;1.5em` Upload Public Baselines
    :chevron: down-up
 
    In the best case, you provide the code, a published docker image, and instructions on how to compile the code into a docker image to simplify participation in your shared tasks.
@@ -50,15 +71,14 @@ Organizing Tasks
    We have some examples on baselines that you can adopt for your shared task, e.g.:
 
    - The `minimal Touché-2026 causality extraction baseline <https://github.com/touche-webis-de/touche-code/tree/main/clef26/causality-extraction/task1-naive-baseline>`__
+   - The `PAN-2026 multi-author analysis baselines and smoke test <https://github.com/pan-webis-de/pan-code/tree/master/clef26/multi-author-analysis>`__
    - The `LongEval PyTerrier retrieval baseline <https://github.com/clef-longeval/longeval-code/tree/main/clef25/pyterrier-baseline>`__
    - The `clickbait spoiling baselines from SemEval-2023 <https://github.com/pan-webis-de/pan-code/tree/master/semeval23/baselines>`__
    - The `ValueEval baseline from SemEval-2023 <https://github.com/touche-webis-de/touche-code/tree/main/semeval23/human-value-detection/1-baseline>`__
    - The baselines for `Touché-2023 at CLEF <https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier>`__
    - The baseline for `PAN-2023 at CLEF <https://github.com/pan-webis-de/pan-code/tree/master/clef23/trigger-detection/baselines>`__
 
-   To simplify testing software submissions locally before they are uploaded to TIRA, we provide a :code:`tira-run`
-   command that participants can use to test an image locally. The command executes software as it would be executed in
-   TIRA.
+   Participants can test their software before they upload it. They run ``tira-cli code-submission --dry-run`` on a public smoke-test dataset of your task (see the :doc:`participant tutorial <../participants/tutorial>`) or use the :code:`tira-run` command to test an image locally. Both execute software as it would be executed in TIRA.
 
    You can find some examples of shared tasks that use :code:`tira-run` in their baselines to simplify participation here:
 
@@ -88,13 +108,17 @@ Organizing Tasks
       This command should create the following output in `tira-output`: <TODO_ADD_EXAMPLE_OUTPUT>
 
 
-
 ------
 
 Add an Evaluator
 ~~~~~~~~~~~~~~~~
 
-Evaluators get three variables as input in TIRA:
+An evaluator is configured in the ``evaluator`` block of the dataset card (see the :doc:`tutorial`) or, for existing datasets, in the dataset settings on TIRA ("Edit existing Dataset"). There are two kinds:
+
+* **Built-in measures** (``evaluator.measures``): trusted code of the TIRA client, e.g., ``accuracy``, ``precision``, ``recall``, and ``f1`` (computed by the `Hugging Face evaluate <https://github.com/tira-io/hf-evaluator>`__ library, which needs **integer labels** in the truths and the runs) or IR measures such as ``nDCG@10`` for ``run.txt`` files. They need no Docker image. If a measure is missing, `create an issue <https://github.com/tira-io/tira/issues>`_.
+* **A custom evaluator** (``evaluator.image`` and ``evaluator.command``): a Docker image that runs in the sandbox.
+
+Custom evaluators get three variables as input in TIRA:
 
 (1) the :code:`$inputDataset` variable contains the ground-truth data,
 (2) the :code:`$inputRun` variable contains the to-be-evaluated run, and
@@ -103,8 +127,9 @@ Evaluators get three variables as input in TIRA:
 
 Evaluators should produce helpful guidance for runs that are not valid (e.g., clarify the inconsistency with a message printed to stdout instead of failing with an exception). Users can see the output (stdout and stderr) and the evaluation results of unblinded evaluations (in case it is a test dataset an admin manually unblinds the evaluation after ensuring it does not leak confidential data) or all training/validation evaluations (i.e., evaluations that use a training or validation dataset as input).
 
-Your evaluator must be compiled as a docker image and uploaded to Docker Hub so that TIRA can load your image. Here are some recent evaluators that you can use as blueprint for your own evaluator:
+Your custom evaluator must be compiled as a docker image and published in a public registry (e.g., Docker Hub) so that TIRA can load your image. Here are some recent evaluators that you can use as blueprint for your own evaluator:
 
+- The :doc:`tutorial` contains a tested `evaluator with unit tests <https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example/evaluator>`__.
 - The `PAN-2026 multi-author analysis evaluator <https://github.com/pan-webis-de/pan-code/tree/master/clef26/multi-author-analysis/evaluator>`__ includes a Dockerfile and unit tests for its scoring logic.
 - The `Touché-2026 causality extraction evaluator <https://github.com/touche-webis-de/touche-code/tree/main/clef26/causality-extraction/task3-evaluator>`__ is a compact example that writes ``evaluation.prototext``.
 - The `huggingface evaluator <https://github.com/tira-io/hf-evaluator>`__ is an evaluator that supports all evaluations in huggingface evaluate. This should be the default evaluator in most cases.
@@ -127,12 +152,15 @@ TIRA expects that every dataset is partitioned into two parts:
 1. **System inputs**: This partition is passed as input to the systems that are expected to make predictions based on those inputs. Systems submitted to TIRA only have access to this part of the dataset. The system inputs should be easy to process, for instance, we recommend to use `.jsonl <https://jsonlines.org/>`_ as this data format is well supported in many diverse frameworks.
 2. **Truth labels**: This partition contains the ground truth labels used to evaluate system predictions. Submitted systems do not have access to the truth labels, only the evaluator of the organizer can process the ground truth labels, to calculate evaluation measures for the output of systems. It is possible to upload the truth labels after the shared task, e.g., when the truth labels require to annotate outputs of all submitted systems.
 
+The recommended way to add a dataset is ``tira-cli dataset-submission`` with a dataset card, see the :doc:`tutorial` and :doc:`local-shared-task`. The card describes the system inputs, the truths, the formats, the baseline, and the evaluator.
+
+As soon as the system inputs are ready, you define the expected output format in which systems should produce their predictions. TIRA has a set of (optional) validators (e.g., ``*.jsonl``, ``run.txt``, and ``*.tsv``, see `check_format.py <https://github.com/tira-io/tira/blob/main/python-client/tira/check_format.py>`_) for standard output formats that allow to give participants fast feedback in case their predictions have an invalid format. We recommend to use .jsonl as output format for NLP tasks and .run files for IR tasks (if a format that you would like to use is not yet supported, `please create an issue <https://github.com/tira-io/tira/issues>`_, we are able to include new formats fastly during the setup of a shared task). Use the format ``arbitrary`` if no validator fits.
 
 If your dataset allows it and is final, we recommend that you upload it to `Zenodo <https://zenodo.org>`_ and import it to TIRA from Zenodo. Zenodo allows per-request access to datasets, so you can make the inputs publicly available to participants and leave the ground truth labels in a private record (potentially publishing it after the shared task). Zenodo aims to `operate for the next 20+ years <https://about.zenodo.org/policies/>`_, making it a perfect choice for research data produced for/in shared tasks. It is fine to have non-final datasets only in TIRA, but for final datasets, uploading them to Zenodo and importing them to TIRA from Zenodo has major benefits. TIRA can either import .zip files from Zenodo (e.g., like `zenodo.org/records/12722918/dl-top-10-docs-20240701-inputs.zip <https://zenodo.org/records/12722918/files/dl-top-10-docs-20240701-inputs.zip>`_) or the files directly.
 
-As soon as the system inputs are ready, you can define the expected output format in which systems should produce their predictions. TIRA has a set of (optional) validators (currently `.run, .jsonl, and .tsv format <https://github.com/tira-io/tira/blob/pyterrier-artifacts/python-client/tira/check_format.py>`_)  for standard output formats that allow to give participants fast feedback in case their predictions have an invalid format. We recommend to use .jsonl as output format for NLP tasks and .run files for IR tasks (if a format that you would like to use is not yet supported, `please create an issue <https://github.com/tira-io/tira/issues>`_, we are able to include new formats fastly during the setup of a shared task).
+It is important that datasets for the same task use the same format for their system inputs, including the structure and names of the files so that software submissions can run on different datasets without modification. For that reason, we renamed the :code:`arguments-training.tsv` and the :code:`labels-training.tsv` that we import from Zenodo into :code:`inputs.tsv` respectively :code:`labels.tsv`. If you split a task into a training and a test dataset, use one dataset directory (and one ``tira-cli dataset-submission`` call) per split.
 
-To add a new Dataset, navigate to your task in TIRA, if you are authenticated as task admin, you see the Admin panel. Please expand "Manage Datasets" and click on "New Dataset".
+Alternatively, you can add a dataset in the web interface. Navigate to your task in TIRA, if you are authenticated as task admin, you see the Admin panel. Please expand "Manage Datasets" and click on "New Dataset".
 
 .. image:: add-dataset-01.png
 
@@ -140,19 +168,15 @@ This will open the form for creating a new dataset:
 
 .. image:: add-dataset-02.png
 
-It is important that datasets for the same task use the same format for their system inputs, including the structure and names of the files so that software submissions can run on different datasets without modification. For that reason, we renamed the :code:`arguments-training.tsv` and the :code:`labels-training.tsv` that we import from Zenodo into :code:`inputs.tsv` respectively :code:`labels.tsv`.
-
 After you have created the dataset, you can verify and modify it by clicking on "Edit existing Dataset", the form will show the imported files and allow to modify the meta data:
 
 .. image:: add-dataset-03.png
 
+.. note::
 
+   The names of some fields in the dataset settings and the REST API (e.g., ``git_runner_image`` and ``git_runner_command``) are historic. They contain the Docker image and the command of the custom evaluator.
 
-.. note:: Starting from here the documentation is WIP, Remaining TODOS:
-          1. Access of newly created dataset (one tab for python, one for bash, one for ir_datasets).
-
-
-We recommend that you add a tiny and public smoke test dataset with ca. 10 instances so that participants can easily test their approaches. For instance, if you named your public smoke test dataset `<dataset-id>` in the task `<task-id>`, participants can process the dataset via:
+We recommend that you add a tiny and public smoke test dataset with ca. 10 instances so that participants can easily test their approaches (the :doc:`tutorial` shows how). If you named your public smoke test dataset `<dataset-id>` in the task `<task-id>`, participants can access it via:
 
 .. tab-set::
 
@@ -161,23 +185,28 @@ We recommend that you add a tiny and public smoke test dataset with ca. 10 insta
       .. code:: python
 
        # dependencies installed via: pip3 install tira
-       TBD
+       from tira.rest_api_client import Client
+
+       tira = Client()
+       inputs = tira.pd.inputs("<task-id>", "<dataset-id>")
 
    .. tab-item:: Bash
 
       .. code:: bash
 
        # the tira command is installed via pip3 install tira
-       TBD
+       tira-cli download --dataset <task-id>/<dataset-id>
 
    .. tab-item:: ir_datasets
 
       .. code:: python
 
        # dependencies installed via: pip3 install tira ir_datasets
-       TBD
-      
-This code will work inside and outside the TIRA sandbox (within the sandbox thst has no access to the internet, the code above will use the dataset mou ted read only into the container as anounced via environment variables).
+       from tira.third_party_integrations import ir_datasets
+
+       dataset = ir_datasets.load("<task-id>/<dataset-id>")
+
+This code will work inside and outside the TIRA sandbox (within the sandbox that has no access to the internet, the code above will use the dataset mounted read only into the container as announced via environment variables).
 
 
 Now that the data is available, please configure next its evaluation by adding an `Evaluator <#add-an-evaluator>`_.
@@ -189,24 +218,23 @@ Now that the data is available, please configure next its evaluation by adding a
 Test your Evaluator
 ~~~~~~~~~~~~~~~~~~~
 
-
 As soon as you have `added a dataset <#add-a-new-dataset>`_ and `configured the evaluator <#add-an-evaluator>`_, you can test it locally and in TIRA.io. In the following, we assume that you have predictions in a directory ``my-predictions``.
-
 
 .. tab-set::
 
    .. tab-item:: Local Testing
 
-      Please use the `tira-cli evaluate` command to test your evaluator locally by passing the ID of the dataset and the directory that contains the predictions for the dataset:
+      Please use the ``tira-cli evaluate`` command to test your evaluator locally by passing the ID of the dataset and the directory that contains the predictions for the dataset:
 
       .. code:: bash
 
-        tira-cli evaluate --directory my-predictions --dataset DATASET-ID
+        tira-cli evaluate --predictions my-predictions --dataset DATASET-ID
 
       If the evaluator works as expected, the output will look like this:
 
       .. image:: run-evaluator-locally.png
 
+      A ``tira-cli dataset-submission --dry-run`` evaluates the output of your baseline in the same way before the dataset is uploaded.
 
    .. tab-item:: Test in TIRA.io
 
@@ -215,185 +243,8 @@ As soon as you have `added a dataset <#add-a-new-dataset>`_ and `configured the 
 
 ------
 
+Maintenance
+~~~~~~~~~~~
 
-
-Verify all Active Accounts
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Participants of active shared tasks in TIRA use access tokens that might expire if teams participate over multiple years. You can ensure that all the access tokens (for the TIRA UI for uploading runs and/or metadata and for the Docker registry to upload docker images) are valid via the following command (executed within the tira backend pod in kubernetes)
-
-.. code:: bash
-
-   ./manage.py verify_active_accounts
-
-Next, delete the invalid tokens, they will get re-created when the page is visited again.
-
-
-.. code:: bash
-
-   ./manage dbshell
-   SELECT * FROM tira_discoursetokenforuser WHERE vm_id_id = 'VM-ID';
-
-
-
-Ensure CephFS is mounted
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-- hosts: gammaweb01, gammaweb02, gammaweb03
-Add the following line to /etc/fstab:
-
-ceph.dw.webis.de:/tira		/mnt/ceph/tira	ceph	name=tira,recover_session=clean,_netdev,shared	0 0
-
-Mount it via:
-
-sudo mount /mnt/ceph/tira
-
-
-.. note:: This is the previous version
-
-Modifying virtual machines
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-- Login to the machine where the VM exists (:code:`ssh tira@betawebXYZ``)
-- Locate the complete :code:`[vmName]` from :code:`tira/model/users/[users].prototext`.
-- RAM
-    On dockerized tira hosts: enter the docker container. You can do this using:
-
-    .. code:: bash
-
-        docker exec -ti $(docker ps|grep 'tira-io/tira-host'|awk '{print $1}') bash
-
-    Then run:
-
-    .. code:: bash
-
-        tira vm-shutdown [userId]
-        VBoxManage modifyvm [vmName] --memory [MBs]
-        tira vm-start [userId]
-
-- CPUs
-    On dockerized tira hosts: enter the docker container. You can do this using:
-
-    .. code:: bash
-
-        docker exec -ti $(docker ps|grep 'tira-io/tira-host'|awk '{print $1}') bash
-
-    Then run:
-
-    .. code:: bash
-
-        tira vm-shutdown [userId]
-        VBoxManage modifyvm [vmName] --cpus [number]
-        tira vm-start [userId]
-
-- HDD space (read/write from VM, is sandboxed along with VM)
-    On dockerized tira hosts: enter the docker container. You can do this using:
-
-    .. code:: bash
-
-        docker exec -ti $(docker ps|grep 'tira-io/tira-host'|awk '{print $1}') bash
-
-    Then run:
-
-    .. code:: bash
-
-        cd /home/tira/VirtualBox\ VMs/[virtualMachineId]
-        tira vm-stop $(basename "$PWD")
-        VBoxManage createhd --filename data.vmdk --format VMDK --size [MBs]
-        # In the following: if "SATA" does not work, try "SATA Controller" or "SATAController"
-        VBoxManage storageattach $(basename "$PWD") --storagectl "SATA" --port 1 --type hdd --medium data.vmdk
-        tira vm-start $(basename "$PWD")
-        tira vm-ssh $(basename "$PWD")
-    
-    Use :code:`fdisk -l` to check that the new partition is indeed "/dev/sdb". Adjust below instructions otherwise.
-    
-    .. code:: bash
-    
-        sudo parted -s -a optimal /dev/sdb mklabel gpt -- mkpart primary ext4 1 -1
-        sudo mkfs -t ext4 /dev/sdb1
-        sudo mkdir /mnt/data
-        sudo nano /etc/fstab</code> and add <code>/dev/sdb1 /mnt/data ext4 defaults 0 2
-        sudo mount /dev/sdb1
-
-- HDD space (read-only from VM, is not sandboxed)
-    Follow `these instructions <https://git.webis.de/code-generic/code-saltstack/blob/master/src/srv/salt/pillars/tira-sftp-users.sls>`__.
-    Then run
-
-    .. code:: bash
-
-        tira vm-shutdown [userId]
-        VBoxManage sharedfolder add [virtualMachineId] --name data --hostpath /home/[userId]/data --readonly --automount
-        tira vm-start [userId]
-
-    .. note::
-        This allows connections by SFTP, but not by SSH (as the home directory is not writable)
-
-Moderate a Task:
-----------------
-(1) Log in to tira.io with a reviewer account. 
-(2) (optional) Add a new organizer using :code:`Add organizer` on the website. 
-(3) Create a master-vm (see `Set up the master VM`_)
-(4) Reload the VMs on the Admin Panel on the website.
-(5) Add a new task using :code:`Add Task` on the website. Requires a master-vm
-(6) Add a new dataset using :code:`Add Dataset` on the page of the respective task. You can also add the evaluator data
-    during this step.
-(7) Install the evaluator on the master-vm in accordance to the data entered during step. 6
-
-Set up the master VM
-~~~~~~~~~~~~~~~~~~~~
-(1) Create the virtual machine using :code:`tira vm-create`. The name should end with *-master*.
-(2) Connect to the TIRA host container:
-
-    .. code:: bash
-        
-        docker exec -ti $(docker ps | grep 'tira-io/tira-host' | awk '{print $1}') bash
-(3) Give yourself permission to the VM's group on tira.io (if you followed [the instructions](#get-a-reviewer-account))
-(4) Give the master VM access to the test and truth directories.
-    
-    .. code:: bash
-        
-        vboxmanage sharedfolder add [virtualMachineId] --name [typeDirectory] --hostpath [typeDirectoryPath] --readonly --automount
-    
-    This should be done for **training-datasets-truth, test-datasets, and test-datasets-truth**
-
-
-Troubleshooting
-~~~~~~~~~~~~~~~
-.. dropdown:: Changes do not show up on the website
-
-    Go to `tira-admin <https://tira.io/tira-admin>`__ and then to :code:`System Actions > Reload Data`.
-
-.. dropdown:: Error on creating a virtual machine: :code:`VBoxNetAdpCtl: Error while adding new interface: failed to open /dev/vboxnetctl: No such file or directory`,
-    usually comes with an error on vm start: :code:`Nonexistent host networking interface, name 'vboxnetXX'`.
-
-    - Log in as webis
-    - Check if /dev/vboxnetctl exists <code>ls /dev/vboxnetctl</code>. If not, proceed. If yes, there is a different
-      error.
-    - Run <code>sudo modprobe vboxnetadp</code>
-    - Run <code>sudo modprobe vboxpci</code> (needs to be a separate call like here!)
-    - To check if VMs are running run <code>sudo -H -u tira VBoxManage list runningvms</code>
-    - If so, run <code>tira stop</code>
-    - Wait a few seconds
-    - Run <code>sudo service vboxdrv restart</code>
-    - Run <code>tira start</code>
-
-.. dropdown:: A virtual machine does not :code:`tira vm-start` with error :code:`is not a valid username/vmname`.
-
-    The :code:`vbox` file might be lost. Go to :code:`/home/tira/VirtualBox VMs/**vm-name**`. If there is a
-    :code:`.vbox-prev` but no :code:`.vbox` file, copy the former to create the latter (effectivley restoring it).
-
-.. dropdown:: Read-only file system in a virtual machine.
-
-    Restart the virtual machine
-
-.. dropdown:: A virtual machine has :code:`/media/training-datasets/` not mounted.
-    On betaweb020:
-    
-    .. code:: bash
-
-        sudo salt '**server**' state.apply tira
-
-    Then maybe it is needed to restart the VM
-
-.. dropdown:: Prometheus says there are errors in :code:`vboxmanage list vms --long`
-
-    Perform maintenance: "Removal of inaccessible VMs"
+* Operating tira.io (valid tokens of active accounts, mounting the shared file system, reloading data): :doc:`deployment/maintenance`.
+* Old virtual-machine-based shared tasks (master VMs, VirtualBox): :doc:`deployment/legacy-virtual-machines`.

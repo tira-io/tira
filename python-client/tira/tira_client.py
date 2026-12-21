@@ -409,7 +409,9 @@ class TiraClient(ABC):
 
         return baseline_path, baseline_path, None
 
-    def _resolve_evaluator_image(self, dataset_path: Path, evaluator_config: dict, image: str, print_message) -> str:
+    def _resolve_evaluator_image(
+        self, dataset_path: Path, evaluator_config: dict, image: str, print_message, dry_run: bool = False
+    ) -> str:
         """If `image` refers to a local directory (or a Git '/tree/main/' link, using the same
         convention as the baseline's `link`), the evaluator is always built into a Docker image from
         that code using the existing baseline build methodology (`_resolve_baseline_source` and
@@ -436,7 +438,7 @@ class TiraClient(ABC):
             docker_file = docker_file_root / Path(evaluator_config["file"])
 
         docker_tag, _, _, _, _, _ = self.build_docker_image_from_code(
-            evaluator_path, print_message, False, docker_file=docker_file
+            evaluator_path, print_message, dry_run, docker_file=docker_file, allow_without_git=dry_run
         )
         print_message(f"The evaluator {evaluator_path} is embedded in a Docker image.", _fmt.OK)
         return docker_tag
@@ -449,28 +451,48 @@ class TiraClient(ABC):
         docker_file: "Optional[Path]" = None,
         build_args: "Optional[str]" = None,
         platform: str = "linux/amd64",
+        allow_without_git: bool = False,
     ):
-        repo = self._git_repo(path)
+        if allow_without_git:
+            # Used for dry-runs of dataset submissions (baselines/evaluators are never uploaded as code), which
+            # work on any directory with a Dockerfile, even without git, commits, a remote, or a clean tree.
+            try:
+                repo = self._git_repo(path)
+            except ValueError:
+                repo = None
+        else:
+            repo = self._git_repo(path)
 
-        try:
-            remotes = {remote.name: remote.url for remote in repo.remotes}
-        except:
-            raise ValueError("No remotes found for the git repository.")
+        remotes: "dict[str, str]" = {}
+        commit = ""
+        active_branch = ""
+        if repo is not None:
+            try:
+                remotes = {remote.name: remote.url for remote in repo.remotes}
+            except Exception:
+                remotes = {}
 
-        if len(remotes) == 0:
-            raise ValueError("No remotes found for the git repository.")
+            try:
+                commit = repo.commit().hexsha
+            except Exception:
+                commit = ""
 
-        try:
-            commit = repo.commit().hexsha
-        except:
-            raise ValueError("No commits in the git repository")
+            try:
+                active_branch = repo.active_branch.name
+            except Exception:
+                active_branch = ""
 
-        try:
-            active_branch = repo.active_branch.name
-        except:
-            raise ValueError("No branch in the git repository")
+            if not allow_without_git:
+                if len(remotes) == 0:
+                    raise ValueError("No remotes found for the git repository.")
+                if not commit:
+                    raise ValueError("No commits in the git repository")
+                if not active_branch:
+                    raise ValueError("No branch in the git repository")
 
-        print_message(f"The code is in a git repository {repo.working_tree_dir}.", _fmt.OK)
+            print_message(f"The code is in a git repository {repo.working_tree_dir}.", _fmt.OK)
+        else:
+            print_message(f"The code in {path} is not in a git repository (fine for a dry-run).", _fmt.OK)
 
         if docker_file is None:
             from tira.io_utils import dockerfile_for_architecture
@@ -481,7 +503,8 @@ class TiraClient(ABC):
         if not docker_file.exists():
             raise ValueError(f"No dockerfile {docker_file} exists.")
 
-        directory_in_path = str(Path(path).resolve().relative_to(Path(repo.working_tree_dir).resolve()))
+        working_tree = Path(repo.working_tree_dir) if repo is not None else Path(path).resolve()
+        directory_in_path = str(Path(path).resolve().relative_to(working_tree.resolve()))
         if directory_in_path == ".":
             directory_in_path = ""
         submission_name = (
@@ -490,10 +513,12 @@ class TiraClient(ABC):
         if not submission_name:
             # The submission is made from the repository root itself (no subdirectory), so there is no
             # directory name to derive the submission name from. Fall back to the repository's own name.
-            submission_name = Path(repo.working_tree_dir).name.replace(" ", "-").lower()
+            submission_name = working_tree.name.replace(" ", "-").lower()
         docker_tag = submission_name + "-" + str(uuid.uuid4())[:5]
 
-        if repo.is_dirty(untracked_files=True):
+        if repo is None:
+            pass
+        elif repo.is_dirty(untracked_files=True):
             if not dry_run:
                 log_message(
                     f"The git repository {repo.working_tree_dir} is not clean.\n\tPlease ensure that the repository is clean, i.g., git status reports that everything is committed and pushed.\n\n\tPlease pass --dry-run if you want to test without uploading",
@@ -509,6 +534,7 @@ class TiraClient(ABC):
             # uploaded to TIRA, packaging the code can be skipped to save time.
             zipped_code = None
         else:
+            assert repo is not None
             zipped_code = self._zip_tracked_files(repo, directory_in_path)
 
         self.local_execution.build_docker_image(path, docker_tag, docker_file, build_args, platform)
@@ -724,7 +750,7 @@ class TiraClient(ABC):
             platform = docker_supported_target_platform()
 
         docker_tag, zipped_code, remotes, commit, active_branch, directory_in_path = self.build_docker_image_from_code(
-            path, print_message, dry_run, docker_file, build_args, platform
+            path, print_message, dry_run, docker_file, build_args, platform, allow_without_git=dry_run
         )
         print("Test Docker image...")
 
@@ -1203,7 +1229,9 @@ class TiraClient(ABC):
 
         if not skip_baseline:
             if eval_image is not None:
-                eval_image = self._resolve_evaluator_image(path, tira_configs["evaluator"], eval_image, print_message)
+                eval_image = self._resolve_evaluator_image(
+                    path, tira_configs["evaluator"], eval_image, print_message, dry_run
+                )
 
             baseline_path, docker_file_root, git_url = self._resolve_baseline_source(
                 path, tira_configs["baseline"]["link"]
@@ -1218,7 +1246,7 @@ class TiraClient(ABC):
                 docker_file = docker_file_root / Path(tira_configs["baseline"]["file"])
 
             docker_tag, _, _, _, _, _ = self.build_docker_image_from_code(
-                baseline_path, log_message, False, docker_file=docker_file
+                baseline_path, log_message, dry_run, docker_file=docker_file, allow_without_git=dry_run
             )
 
             print_message(f"The baseline {baseline_path} is embedded in a Docker image.", _fmt.OK)

@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock
 from zipfile import ZipFile
 
 from tira.rest_api_client import Client
@@ -13,6 +14,20 @@ class CodeSubmissionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_file:
             with self.assertRaises(ValueError):
                 tira.submit_code(Path(tmp_file), "wows-eval", dry_run=True)
+
+    def test_build_without_git_is_possible_if_allowed(self):
+        tira = Client()
+        tira.local_execution = MagicMock()
+        with tempfile.TemporaryDirectory() as tmp_file:
+            (Path(tmp_file) / "Dockerfile").write_text("FROM scratch\n")
+            docker_tag, zipped_code, remotes, commit, active_branch, directory = tira.build_docker_image_from_code(
+                Path(tmp_file), lambda message, level: None, dry_run=True, allow_without_git=True
+            )
+
+        self.assertIsNone(zipped_code)
+        self.assertEqual({}, remotes)
+        self.assertEqual(("", "", ""), (commit, active_branch, directory))
+        tira.local_execution.build_docker_image.assert_called_once()
 
     def test_code_submission_fails_for_dirty_git_repo(self):
         tira = Client()

@@ -52,7 +52,15 @@ If everything worked, the CLI's help page should display the following:
 tira-cli login
 ~~~~~~~~~~~~~~
 
-.. todo:: TODO
+Store your API key (the token from the ``SUBMIT`` page of a task) so that all other commands are authenticated.
+The token is checked against the server and saved in the TIRA home directory:
+
+.. code-block:: bash
+
+    tira-cli login --token <YOUR-TOKEN>
+
+With ``--print-docker-auth``, the command also prints the credentials of the Docker registry of TIRA
+(``TIRA_DOCKER_REGISTRY_USER`` and ``TIRA_DOCKER_REGISTRY_TOKEN``), e.g., for CI systems.
 
 
 tira-cli verify-installation
@@ -107,7 +115,28 @@ are still missing are started on all given datasets:
 tira-cli upload
 ~~~~~~~~~~~~~~~
 
-.. todo:: TODO
+Upload the predictions (a run) of your system for a dataset. Check first that the predictions are valid:
+
+.. code-block:: bash
+
+    tira-cli upload --directory my-predictions --dataset <dataset-id> --system my-system --dry-run
+    tira-cli upload --directory my-predictions --dataset <dataset-id> --system my-system
+
+The dataset and the system can also be read from an `ir-metadata <https://ir-metadata.org>`_ file in the directory.
+Use ``--tira-vm-id`` to select the team, ``--metadata key=value`` for custom upload fields of the task, and
+``--anonymous`` to upload without authentication. See :doc:`participate` for when to prefer a code submission.
+
+
+tira-cli code-submission
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Build a Docker image from a Git repository, test it, and upload it to a task. ``--dry-run`` tests everything locally
+without uploading and does not need a clean Git repository. The :doc:`tutorial` explains all steps:
+
+.. code-block:: bash
+
+    tira-cli code-submission --path my-approach --task <task-id> --dry-run
+    tira-cli code-submission --path my-approach --task <task-id>
 
 
 tira-cli download

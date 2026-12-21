@@ -32,6 +32,7 @@ In science, shared tasks are crucial for collecting diverse approaches to tackle
    :hidden:
 
    participants/intro
+   participants/tutorial
    participants/participate
    participants/llms-via-rest-api
    participants/tiracli
@@ -43,6 +44,7 @@ In science, shared tasks are crucial for collecting diverse approaches to tackle
    :hidden:
 
    organizers/intro
+   organizers/tutorial
    organizers/local-shared-task
    organizers/organizing-tasks
    organizers/coding-agent-tasks

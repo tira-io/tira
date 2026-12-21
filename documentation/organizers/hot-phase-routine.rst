@@ -10,6 +10,15 @@ about two weeks) during which an organizer should perform some tasks on a regula
 and/or evening (so usually daily). This page lists these routine tasks as a checklist you can go through during the
 hot phase.
 
+Before the Hot Phase
+--------------------
+
+* Make sure that a **public smoke-test dataset** with about ten instances exists so that participants can test their
+  approaches with ``tira-cli code-submission --dry-run``.
+* Point participants to the :doc:`../participants/tutorial` and to the baselines of your task.
+* Test the complete path once yourself: submit a baseline as a participant would and check that the evaluation
+  works.
+
 Daily Checklist
 -----------------
 
@@ -86,6 +95,15 @@ Daily Checklist
       .. image:: review-evaluation.png
          :width: 450
          :alt: The review page for an evaluation, with the same review checkboxes and publish/blind buttons.
+
+After the Hot Phase
+-------------------
+
+Download all submissions together with their evaluations, e.g., for analyses or for archiving:
+
+.. code-block:: bash
+
+   tira-cli download --dataset <dataset-id> --all-submissions --all-evaluations --output submissions
 
 .. hint:: This checklist will be extended over time. If you have additional routine tasks that you perform during
    the hot phase of your shared task, please let us know so we can document them here.
