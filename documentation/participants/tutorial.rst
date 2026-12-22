@@ -193,7 +193,9 @@ Level 4: Submit
 
    .. code-block:: bash
 
-      tira-cli verify-installation
+      tira-cli verify-installation --task wows-eval --team <YOUR-TEAM-ID>
+
+   Use your team ID from the task on TIRA.
 
 #. Upload. Without ``--dry-run``, TIRA also runs the image on a spot-check dataset before the upload:
 

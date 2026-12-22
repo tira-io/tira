@@ -27,8 +27,10 @@ therefore runs unchanged on every dataset of a task, without internet access. A 
 If the id is not known there, it loads the dataset in this order:
 
 #. A local directory that contains a ``queries.jsonl`` (documents and qrels are loaded from the same directory).
-#. A dataset in TIRA, passed as ``<task-id>/<dataset-id>``. The documents and queries (and, if you have access, the
-   qrels) are downloaded to your TIRA cache.
+#. A dataset in TIRA, passed as ``<task-id>/<dataset-id>``. Documents are downloaded from the inputs partition.
+   Both queries and qrels are downloaded from the truths partition, so even ``queries_iter()`` requires access to
+   truths and a ``queries.jsonl`` file in that partition. For example, the mini-retrieval tutorial dataset puts
+   its queries only in inputs, so its truths partition must also contain them to use this fallback.
 
 .. code-block:: python
 

@@ -46,11 +46,11 @@ Level 0: Install and Verify
 ---------------------------
 
 You need Python 3, Git, and a running Docker (Docker Desktop, or Docker Engine with your user in the
-``docker`` group). Install the TIRA client and the libraries that read dataset cards:
+``docker`` group). Install the TIRA client, dataset-card libraries, and evaluation backends:
 
 .. code-block:: bash
 
-   python3 -m pip install tira datasets huggingface_hub
+   python3 -m pip install tira datasets huggingface_hub evaluate trectools
 
 Then run:
 
@@ -454,9 +454,9 @@ When all four datasets pass the dry run, you do the last steps once per dataset.
    .. code-block:: bash
 
       tira-cli login --token <TOKEN>
-      tira-cli verify-installation
+      tira-cli verify-installation --task <TASK-ID> --team <TEAM-ID>
 
-   The full verification also checks your API key and image uploads.
+   Use the task ID and your organizer team ID. The full verification also checks your API key and image uploads.
 
 4. **Upload.** Run the same command as in the dry run, without ``--dry-run``. ``--task`` is now the id of the task on
    tira.io:
@@ -468,11 +468,15 @@ When all four datasets pass the dry run, you do the last steps once per dataset.
    This registers the dataset, uploads the system inputs and the truths, and configures the evaluator. The baseline
    image is **not** uploaded by this command, only built and tested locally.
 
-5. **Test the evaluator on TIRA.** Evaluate predictions against the new dataset:
+   Uploaded datasets are confidential by default, including training splits. On the task page, open "Manage Datasets",
+   select the smoke test under "Edit existing Dataset", set "Public Access to the Data and Submissions" to public,
+   and submit the changes. Keep test datasets confidential.
+
+5. **Test the uploaded evaluation configuration locally.** Evaluate predictions against the new dataset:
 
    .. code-block:: bash
 
-      tira-cli evaluate --directory my-predictions --dataset <DATASET-ID>
+      tira-cli evaluate --predictions my-predictions --dataset <DATASET-ID>
 
 6. **Review before you announce.** Inspect the generated archives, verify that no truths are in the inputs, check the
    licenses, and let a second person review the evaluation results. For tasks with test data, an admin unblinds

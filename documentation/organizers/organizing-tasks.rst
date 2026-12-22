@@ -27,7 +27,7 @@ a checklist for coding agents). The page explains what happens on TIRA.
    .. code-block:: bash
 
       tira-cli login --token <YOUR-TOKEN>
-      tira-cli verify-installation
+      tira-cli verify-installation --local-only
 
 
 .. dropdown:: :material-regular:`looks_3;1.5em` Publish the Docker Image of a Custom Evaluator

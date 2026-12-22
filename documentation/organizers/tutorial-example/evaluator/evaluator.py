@@ -24,7 +24,7 @@ def evaluate(predictions: dict, truths: dict) -> dict:
     if missing:
         raise ValueError(f"The run misses predictions for {len(missing)} instances, e.g., the id {missing[0]}.")
 
-    invalid = sorted({label for label in predictions.values() if label not in (0, 1)})
+    invalid = [label for label in predictions.values() if label not in (0, 1)]
     if invalid:
         raise ValueError(f'The label {invalid[0]} is invalid, the labels must be 0 (ham) or 1 (spam).')
 
