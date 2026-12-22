@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from settings_test import TIRA_ROOT

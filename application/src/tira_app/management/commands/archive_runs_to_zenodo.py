@@ -18,7 +18,7 @@ def md5(filename):
 class Command(BaseCommand):
     help = "Dump software outputs for Zenodo"
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901
         dataset_groups = {
             "trec-recent": [
                 "msmarco-passage-trec-dl-2019-judged-20230107-training",

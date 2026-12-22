@@ -213,7 +213,7 @@ def update_file_listing_for_dataset(dataset_id: str) -> None:
 
 
 @check_permissions
-def admin_add_dataset(request: "HttpRequest", task_id: str) -> "HttpResponse":
+def admin_add_dataset(request: "HttpRequest", task_id: str) -> "HttpResponse":  # noqa: C901
     """Create an entry in the model for the task. Use data supplied by a model.
     Return a json status message."""
     if request.method == "POST":
@@ -900,7 +900,9 @@ def admin_edit_review(request: "HttpRequest", dataset_id: str, vm_id: str, run_i
 
 
 @check_permissions
-def admin_upload_dataset(request: "HttpRequest", task_id: str, dataset_id: str, dataset_type: str) -> "HttpResponse":
+def admin_upload_dataset(  # noqa: C901
+    request: "HttpRequest", task_id: str, dataset_id: str, dataset_type: str
+) -> "HttpResponse":  # noqa: C901,E501
     if request.method != "POST":
         return JsonResponse({"status": 1, "message": "GET is not allowed here."})
 

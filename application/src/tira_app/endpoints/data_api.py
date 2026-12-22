@@ -500,7 +500,7 @@ def add_registration(request: "HttpRequest", context: "Context", task_id: str, v
             return JsonResponse(
                 {
                     "status": 1,
-                    "message": f"A team with name '{data['group']}' already exists. Please choose a different name or contact the organizers to add this team to this task",
+                    "message": f"A team with name '{data['group']}' already exists. Please choose a different name or contact the organizers to add this team to this task",  # noqa: E501
                 }
             )
 
@@ -599,7 +599,7 @@ def __flatten_tirex_components_to_id(obj: "Union[dict[str, Any], Any]", t: "Opti
 TIREX_ID_TO_COMPONENT = __flatten_tirex_components_to_id(settings.TIREX_COMPONENTS)
 
 
-def get_snippet_to_run_components(request: "HttpRequest") -> "HttpResponse":
+def get_snippet_to_run_components(request: "HttpRequest") -> "HttpResponse":  # noqa: C901
     component_key = request.GET.get("component")
 
     if component_key not in TIREX_ID_TO_COMPONENT:
@@ -607,10 +607,12 @@ def get_snippet_to_run_components(request: "HttpRequest") -> "HttpResponse":
 
     component = TIREX_ID_TO_COMPONENT[component_key]
     component_type = component["type"]
-    dataset_initialization = textwrap.dedent("""
+    dataset_initialization = textwrap.dedent(
+        """
     # You can replace Robust04 with other datasets
     dataset = pt.get_dataset("irds:disks45/nocr/trec-robust-2004")
-    """).strip()
+    """
+    ).strip()
     snippet = ""
 
     if component_type == "dataset":

@@ -2,9 +2,11 @@ import json
 import logging
 import os
 from functools import wraps
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
+from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest, HttpResponseNotAllowed
+from rest_framework import authentication
 from slugify import slugify
 
 from . import tira_model as model
@@ -346,7 +348,7 @@ Best regards"""
             "group_link": f"https://www.tira.io/g/tira_vm_{slugify(team_name)}",
         }
 
-    def user_is_organizer_for_endpoint(
+    def user_is_organizer_for_endpoint(  # noqa: C901
         self,
         request: "HttpRequest",
         path: str,
@@ -473,11 +475,6 @@ auth: "DisraptorAuthentication" = Authentication(authentication_source="disrapto
 """
 Trusted Header Authentication implementation to integrate with Django
 """
-
-from typing import NamedTuple
-
-from django.contrib.auth.models import AnonymousUser
-from rest_framework import authentication
 
 _DISRAPTOR_APP_SECRET_KEY = os.getenv("DISRAPTOR_APP_SECRET_KEY")
 

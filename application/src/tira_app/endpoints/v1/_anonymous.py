@@ -214,7 +214,7 @@ def claim_submission(request: Request, vm_id: str, submission_uuid: str) -> Resp
     return Response({"upload_group": body["upload_group"], "status": "0"})
 
 
-def reorganize_metadata(all_metadata: dict, metadata: str) -> "dict[str, Any]":
+def reorganize_metadata(all_metadata: dict, metadata: str) -> "dict[str, Any]":  # noqa: C901
     ret = all_metadata[metadata].copy()
     ret = {i: ret[i] for i in ["method", "platform", "schema version"] if i in ret}
     if (

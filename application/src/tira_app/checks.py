@@ -24,7 +24,7 @@ def _redirect_to_login() -> HttpResponseRedirect:
     return redirect("/login", permanent=False)
 
 
-def check_permissions(func):
+def check_permissions(func):  # noqa: C901
     """A decorator that checks if the requesting user has the needed permissions to call the decorated function.
     This decorator redirects or blocks requests if the requesting user does not have permission.
     This decorator considers the resources requested in the decorated function:
@@ -183,7 +183,7 @@ def check_permissions(func):
     return func_wrapper
 
 
-def check_conditional_permissions(
+def check_conditional_permissions(  # noqa: C901
     restricted: bool = False,
     public_data_ok: bool = False,
     private_run_ok: bool = False,
@@ -325,7 +325,7 @@ def _dataset_is_public(dataset_id: str) -> bool:
     return ("is_confidential" in i) and not i["is_confidential"] and ("is_deprecated" in i) and not i["is_deprecated"]
 
 
-def check_resources_exist(reply_as: str = "json"):
+def check_resources_exist(reply_as: str = "json"):  # noqa: C901
     """A decorator that checks if the resources given as parameters actually exist."""
 
     def decorator(func):

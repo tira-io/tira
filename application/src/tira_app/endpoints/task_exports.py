@@ -353,7 +353,7 @@ def _merge_trec_auto_judge_uploads(
     return merged
 
 
-def _trec_auto_judge_export(task_id: str, task: "dict", vm_id: str) -> "HttpResponse":
+def _trec_auto_judge_export(task_id: str, task: "dict", vm_id: str) -> "HttpResponse":  # noqa: C901
     """Export for the 'trec-auto-judge' task: for every submission of the team ``vm_id`` -- a code submission
     (docker software) or an uploaded-run submission -- whose 'priority' metadata property parses to an integer
     between 1 and 10 (inclusive), the runs on the TREC_AUTO_JUDGE_DATASETS datasets are first extracted from its
@@ -377,7 +377,7 @@ def _trec_auto_judge_export(task_id: str, task: "dict", vm_id: str) -> "HttpResp
     _allow_incomplete_trec_auto_judge_names), in which case it is still bundled with whatever output exists.
     Qualifying submissions are bundled into a zip named after the (possibly translated) submission name, plus a
     sibling yaml file with metadata about that zip (size, md5sum) and the submission itself. All these
-    per-submission zip/yaml pairs are collected into one zip that is returned to the caller."""
+    per-submission zip/yaml pairs are collected into one zip that is returned to the caller."""  # noqa: E501
     evalbase_team_id = _evalbase_team_id_for_trec_auto_judge(task_id, task, vm_id)
 
     docker_softwares = model.get_docker_softwares_with_runs(task_id, vm_id, return_code_submissions=True)

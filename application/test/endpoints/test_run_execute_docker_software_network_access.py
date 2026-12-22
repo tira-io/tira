@@ -40,7 +40,7 @@ class TestRunExecuteDockerSoftwareNetworkAccess(TestCase):
 
     def _call_endpoint(self, software, data):
         request = self.factory.post(
-            f"/grpc/{TASK_ID}/PARTICIPANT-FOR-TEST-1/run_execute/docker/{dataset_1}/{software.docker_software_id}/small-resources/none",
+            f"/grpc/{TASK_ID}/PARTICIPANT-FOR-TEST-1/run_execute/docker/{dataset_1}/{software.docker_software_id}/small-resources/none",  # noqa: E501
             data=data,
             format="multipart",
             HTTP_X_DISRAPTOR_APP_SECRET_KEY=os.getenv("DISRAPTOR_APP_SECRET_KEY"),

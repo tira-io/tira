@@ -37,7 +37,7 @@ def _extract_run_from_archive(file: IO[bytes], dataset_id: str, vm_id: str) -> s
 
 @require_POST
 @check_conditional_permissions(restricted=True)
-def upload_response(request: Request, vm_id: str, job_id: str) -> Response:
+def upload_response(request: Request, vm_id: str, job_id: str) -> Response:  # noqa: C901
     job = RunningProcesses.objects.filter(uuid=job_id).first()
     if job is None:
         return HttpResponseServerError(json.dumps({"status": 1, "message": f"Job with ID {job_id} does not exist."}))

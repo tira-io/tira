@@ -46,7 +46,7 @@ def verify_docker_credentials(team, token):
 class Command(BaseCommand):
     """Runs some playground command."""
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: C901
         git_runner = get_git_integration("webis", None)
         teams = set()
         for t in Task.objects.all():

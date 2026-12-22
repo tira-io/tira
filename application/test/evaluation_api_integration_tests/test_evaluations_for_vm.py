@@ -195,7 +195,6 @@ class TestEvaluationsForVm(TestCase):
         request = mock_request(
             "tira_vm_" + PARTICIPANT_1, url, params={"task_id": "<str:task_id>", "vm_id": "<str:vm_id>"}
         )
-        global UPLOAD
         request.GET["upload_id"] = str(UPLOAD.id)
 
         # Act
@@ -306,7 +305,7 @@ class TestEvaluationsForVm(TestCase):
         # Assert
         self.verify_as_json(actual, "vm_eval_for_existing_docker_software_with_none_published_on_test_data_no_ev.json")
 
-    def verify_as_json(self, actual, test_name):
+    def verify_as_json(self, actual, test_name):  # noqa: C901
         import json
 
         from approvaltests import verify_as_json

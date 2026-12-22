@@ -250,7 +250,7 @@ def set_up_tira_environment():
         "w"
     ) as file:
         file.write(
-            '{"queries": {"q072210025": {"qid": "q072210025","query": "recipe spring roll","original_query": {"query_id":'
+            '{"queries": {"q072210025": {"qid": "q072210025","query": "recipe spring roll","original_query": {"query_id":'  # noqa: E501
             ' "q072210025","text": "recipe spring roll"}}}, "documents": {}, "qrels": {}}'
         )
 
@@ -266,7 +266,7 @@ def set_up_tira_environment():
         parents=True, exist_ok=True
     )
     gzip.open(
-        f"{TIRA_ROOT}/data/runs/dataset-1/example_participant/run-5-example_participant-eval/output/.data-top-10-for-rendering.jsonl.gz",
+        f"{TIRA_ROOT}/data/runs/dataset-1/example_participant/run-5-example_participant-eval/output/.data-top-10-for-rendering.jsonl.gz",  # noqa: E501
         "wt",
     ).write(
         '{"queries": {"q072210025": {"qid": "q072210025","query": "recipe spring roll","original_query": {"query_id":'
