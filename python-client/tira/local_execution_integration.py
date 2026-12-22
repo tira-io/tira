@@ -565,7 +565,9 @@ class LocalExecutionIntegration:
 
         return ret
 
-    def tirex_tracker_available_in_docker_image(self, image: str, client: "Optional[DockerClient]" = None) -> bool:
+    def tirex_tracker_available_in_docker_image(
+        self, image: str, client: "Optional[DockerClient]" = None, platform: "Optional[str]" = None
+    ) -> bool:
         if client is None:
             client = self.__docker_client()
 
@@ -582,6 +584,7 @@ class LocalExecutionIntegration:
                 detach=False,
                 remove=True,
                 network_disabled=True,
+                platform=platform,
             ).decode("UTF-8")
         except docker.errors.ContainerError:
             return False
@@ -1001,7 +1004,7 @@ class LocalExecutionIntegration:
 
         entrypoint = "sh"
         entrypoint_flags = "-c"
-        if self.tirex_tracker_available_in_docker_image(image, client):
+        if self.tirex_tracker_available_in_docker_image(image, client, platform):
             volumes.update(tirex_tracker_mounts_or_none())
             entrypoint = "/tracked"
             entrypoint_flags = "-o /tira-data/output/.tracking-results.yml -f irmetadata"
