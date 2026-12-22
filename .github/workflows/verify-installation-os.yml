@@ -32,6 +32,9 @@ jobs:
           brew install docker colima
           colima start
           docker info
+          # Colima only shares $HOME with containers, not the default /var/folders TMPDIR
+          mkdir -p "$HOME/tmp"
+          echo "TMPDIR=$HOME/tmp" >> "$GITHUB_ENV"
 
       - name: Install TIRA from source
         working-directory: python-client
