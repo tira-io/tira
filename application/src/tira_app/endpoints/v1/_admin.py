@@ -40,7 +40,7 @@ def _extract_run_from_archive(file: IO[bytes], dataset_id: str, vm_id: str) -> s
 def upload_response(request: Request, vm_id: str, job_id: str) -> Response:  # noqa: C901
     job = RunningProcesses.objects.filter(uuid=job_id).first()
     if job is None:
-        return HttpResponseServerError(json.dumps({"status": 1, "message": f"Job with ID {job_id} does not exist."}))
+        return JsonResponse({"status": 1, "message": f"Job with ID {job_id} does not exist."}, status=500)
 
     dataset_id = job.dataset_id
     vm_id = job.vm_id
