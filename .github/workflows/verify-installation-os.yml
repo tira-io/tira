@@ -1,0 +1,41 @@
+name: Verify Installation on Multiple OS
+
+on:
+  push:
+  workflow_dispatch: {}
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify-installation:
+    name: verify-installation (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel]
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Docker (macOS, via Colima)
+        if: runner.os == 'macOS'
+        run: |
+          brew install docker colima
+          colima start
+          docker info
+
+      - name: Install TIRA from source
+        working-directory: python-client
+        run: pip install .
+
+      - name: TIRA-cli verify installation
+        run: tira-cli verify-installation --local-only
