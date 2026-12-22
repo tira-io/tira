@@ -355,7 +355,7 @@ def route_to_test(
     metadata_for_groups = {}
 
     for group, expected_status_code in group_to_expected_status_code.items():
-        params_for_group = deepcopy({} if not params else params)
+        params_for_group: dict = deepcopy({} if not params else params)
         params_for_group["request"] = mock_request(group, url_pattern, method=method, body=body, params=params)
 
         metadata_for_groups[group] = {"params": params_for_group, "expected_status_code": expected_status_code}
