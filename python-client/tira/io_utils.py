@@ -166,25 +166,15 @@ def verify_tirex_tracker():
             "The tirex-tracker is not available. Experimental metadata will not be tracked.",
         )
 
-    # The tracker is a Linux x86_64 binary that is mounted into containers, so on other hosts (e.g., macOS or
-    # ARM) it can only be verified inside a linux/amd64 container.
-    if sys.platform == "linux" and platform.machine().lower() in ("x86_64", "amd64"):
-        try:
-            help_response = check_output([str(tracker), "--help"]).decode("UTF-8")
-            works = "Measures runtime, energy, and many other" in help_response
-        except (CalledProcessError, OSError):
-            works = False
-    else:
-        try:
-            from tira.local_execution_integration import LocalExecutionIntegration
+    try:
+        help_response = check_output([str(tracker), "--help"]).decode("UTF-8")
+    except (CalledProcessError, OSError):
+        return (
+            _fmt.WARN,
+            "The tirex-tracker is not working. Experimental metadata will not be tracked.",
+        )
 
-            works = LocalExecutionIntegration().tirex_tracker_available_in_docker_image(
-                "docker.io/debian:bookworm-slim", platform="linux/amd64"
-            )
-        except Exception:
-            works = False
-
-    if works:
+    if "Measures runtime, energy, and many other" in help_response:
         return _fmt.OK, "The tirex-tracker works and will track experimental metadata."
 
     return (
