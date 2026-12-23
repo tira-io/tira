@@ -166,18 +166,6 @@ If your dataset allows it and is final, we recommend that you upload it to `Zeno
 
 It is important that datasets for the same task use the same format for their system inputs, including the structure and names of the files so that software submissions can run on different datasets without modification. For that reason, we renamed the :code:`arguments-training.tsv` and the :code:`labels-training.tsv` that we import from Zenodo into :code:`inputs.tsv` respectively :code:`labels.tsv`. If you split a task into a training and a test dataset, use one dataset directory (and one ``tira-cli dataset-submission`` call) per split.
 
-Alternatively, you can add a dataset in the web interface. Navigate to your task in TIRA, if you are authenticated as task admin, you see the Admin panel. Please expand "Manage Datasets" and click on "New Dataset".
-
-.. image:: add-dataset-01.png
-
-This will open the form for creating a new dataset:
-
-.. image:: add-dataset-02.png
-
-After you have created the dataset, you can verify and modify it by clicking on "Edit existing Dataset", the form will show the imported files and allow to modify the meta data:
-
-.. image:: add-dataset-03.png
-
 .. note::
 
    The names of some fields in the dataset settings and the REST API (e.g., ``git_runner_image`` and ``git_runner_command``) are historic. They contain the Docker image and the command of the custom evaluator.

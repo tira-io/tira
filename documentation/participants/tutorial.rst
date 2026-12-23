@@ -39,8 +39,9 @@ and you only need an account for the last levels:
 
 The example approach lives in the TIRA repository at
 `documentation/participants/tutorial-example <https://github.com/tira-io/tira/tree/main/documentation/participants/tutorial-example>`_
-and was tested against the public smoke test of the task ``wows-eval``. All steps work the same for every other task,
-only the output format differs. Organizers can follow the :doc:`../organizers/tutorial` to see the other side.
+(`download as zip <https://github.com/tira-io/tira/releases/latest/download/my-approach.zip>`_)
+and was tested against the public smoke test of the task ``wows-eval``. All steps work the same for every other
+task, only the output format differs. Organizers can follow the :doc:`../organizers/tutorial` to see the other side.
 
 
 Level 0: Install and Verify
