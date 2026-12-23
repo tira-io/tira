@@ -1,3 +1,0 @@
-1 0 d3 1 2 system_name
-1 0 d1 2 1 system_name
-1 0 d2 3 0 system_name
