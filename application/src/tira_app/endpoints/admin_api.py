@@ -703,8 +703,9 @@ def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse
 
         try:
             config = _edit_dataset_configuration(data)
-        except _InvalidDatasetConfiguration as e:
-            return JsonResponse({"status": 1, "message": str(e)})
+        except _InvalidDatasetConfiguration:
+            logger.exception("Invalid dataset configuration provided while editing dataset.")
+            return JsonResponse({"status": 1, "message": "Invalid dataset configuration."})
 
         if not data["use_existing_repository"]:
             git_repository_id = model.get_git_integration(task_id=task_id).create_task_repository(task_id)
