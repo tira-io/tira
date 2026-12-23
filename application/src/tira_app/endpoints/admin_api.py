@@ -6,6 +6,7 @@ import os
 import tempfile
 import traceback
 import zipfile
+from dataclasses import dataclass
 from http import HTTPStatus
 from os import PathLike
 from pathlib import Path
@@ -578,6 +579,72 @@ def _format_and_configuration(data: "dict[str, str]", field: str) -> "tuple[Opti
     return ret_name, ret_config
 
 
+class _InvalidDatasetConfiguration(Exception):
+    pass
+
+
+@dataclass
+class _EditDatasetConfiguration:
+    output_format: "Optional[str]"
+    forward_environment_variable: "Optional[str]"
+    evaluation_queue: "Optional[str]"
+    dataset_format: "Any"
+    dataset_format_configuration: "Any"
+    truth_format: "Any"
+    truth_format_configuration: "Any"
+    description: str
+    chatnoir_id: "Optional[str]"
+    ir_datasets_id: "Optional[str]"
+    trusted_evaluation: "Optional[Any]"
+
+
+def _edit_dataset_configuration(data: "dict[str, Any]") -> _EditDatasetConfiguration:
+    """Parses and validates the evaluation and format configuration of an edit-dataset request."""
+    try:
+        output_format = data.get("evaluation_output_format") or None
+        if output_format:
+            validate_output_format(output_format)
+        forward_environment_variable = _forward_environment_variable(data)
+        evaluation_queue = _evaluation_queue(data)
+    except ValueError:
+        raise _InvalidDatasetConfiguration(
+            "Invalid evaluation configuration: check evaluation_output_format, "
+            "forward_environment_variable, and evaluation_queue."
+        )
+
+    try:
+        dataset_format, dataset_format_configuration = _format_and_configuration(data, "format")
+    except Exception as e:
+        logger.info(e)
+        raise _InvalidDatasetConfiguration("The configuration of the dataset format is invalid:" + str(e.args[0]))
+
+    try:
+        truth_format, truth_format_configuration = _format_and_configuration(data, "truth_format")
+    except Exception as e:
+        logger.info(e)
+        raise _InvalidDatasetConfiguration("The configuration of the truth format is invalid:" + str(e.args[0]))
+
+    try:
+        trusted_evaluation = _evaluator_config(data)
+    except Exception as e:
+        logger.info(e)
+        raise _InvalidDatasetConfiguration(e.args[0])
+
+    return _EditDatasetConfiguration(
+        output_format=output_format,
+        forward_environment_variable=forward_environment_variable,
+        evaluation_queue=evaluation_queue,
+        dataset_format=dataset_format,
+        dataset_format_configuration=dataset_format_configuration,
+        truth_format=truth_format,
+        truth_format_configuration=truth_format_configuration,
+        description=data.get("description", ""),
+        chatnoir_id=data.get("chatnoir_id", None),
+        ir_datasets_id=data.get("ir_datasets_id", None),
+        trusted_evaluation=trusted_evaluation,
+    )
+
+
 @check_permissions
 @check_resources_exist("json")
 def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse":
@@ -629,44 +696,9 @@ def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse
         git_repository_id = data["git_repository_id"]
 
         try:
-            output_format = data.get("evaluation_output_format") or None
-            if output_format:
-                validate_output_format(output_format)
-            forward_environment_variable = _forward_environment_variable(data)
-            evaluation_queue = _evaluation_queue(data)
-        except ValueError:
-            return JsonResponse(
-                {
-                    "status": 1,
-                    "message": "Invalid evaluation configuration: check evaluation_output_format, "
-                    "forward_environment_variable, and evaluation_queue.",
-                }
-            )
-
-        try:
-            dataset_format, dataset_format_configuration = _format_and_configuration(data, "format")
-        except Exception as e:
-            logger.info(e)
-            return JsonResponse(
-                {"status": 1, "message": "The configuration of the dataset format is invalid:" + str(e.args[0])}
-            )
-
-        try:
-            truth_format, truth_format_configuration = _format_and_configuration(data, "truth_format")
-        except Exception as e:
-            logger.info(e)
-            return JsonResponse(
-                {"status": 1, "message": "The configuration of the truth format is invalid:" + str(e.args[0])}
-            )
-
-        description = data.get("description", "")
-        chatnoir_id = data.get("chatnoir_id", None)
-        ir_datasets_id = data.get("ir_datasets_id", None)
-        try:
-            trusted_evaluation = _evaluator_config(data)
-        except Exception as e:
-            logger.info(e)
-            return JsonResponse({"status": 1, "message": e.args[0]})
+            config = _edit_dataset_configuration(data)
+        except _InvalidDatasetConfiguration as e:
+            return JsonResponse({"status": 1, "message": str(e)})
 
         if not data["use_existing_repository"]:
             git_repository_id = model.get_git_integration(task_id=task_id).create_task_repository(task_id)
@@ -689,23 +721,23 @@ def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse
             git_runner_image,
             git_runner_command,
             git_repository_id,
-            dataset_format,
-            description,
-            chatnoir_id,
-            ir_datasets_id,
-            truth_format,
-            trusted_evaluation,
-            dataset_format_configuration,
-            truth_format_configuration,
+            config.dataset_format,
+            config.description,
+            config.chatnoir_id,
+            config.ir_datasets_id,
+            config.truth_format,
+            config.trusted_evaluation,
+            config.dataset_format_configuration,
+            config.truth_format_configuration,
             leaderboard_is_public,
             auto_unblind_runs,
             auto_unblind_evaluation,
             is_visible_to_participants,
-            output_format,
-            forward_environment_variable,
+            config.output_format,
+            config.forward_environment_variable,
         )
-        if evaluation_queue is not None:
-            modeldb.Dataset.objects.filter(dataset_id=dataset_id).update(queue=evaluation_queue or None)
+        if config.evaluation_queue is not None:
+            modeldb.Dataset.objects.filter(dataset_id=dataset_id).update(queue=config.evaluation_queue or None)
 
         from django.core.cache import cache
 

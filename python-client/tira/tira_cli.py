@@ -1621,9 +1621,7 @@ def run_local(
             additional_volumes=hf_volumes,
             dry_run=True,
         )["docker"]
-        print(
-            docker_command.replace(" --entrypoint sh ", " " + " ".join(options) + " --entrypoint sh ", 1)
-        )
+        print(docker_command.replace(" --entrypoint sh ", " " + " ".join(options) + " --entrypoint sh ", 1))
         return 0
 
     if compile_from_code:

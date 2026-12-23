@@ -314,6 +314,59 @@ def _serialize_automatic_review(review: DockerSoftwareAutomaticReview) -> dict:
     }
 
 
+def _add_automatic_review(request: Request, docker_software_id: int) -> Response:
+    title = str(request.data.get("title", "")).strip()
+    verdict = request.data.get("verdict")
+    archive = request.FILES.get("file")
+    try:
+        details = json.loads(request.data.get("details") or "{}")
+    except ValueError:
+        details = None
+
+    if not title or len(title) > 200 or verdict not in DockerSoftwareAutomaticReview.Verdict.values:
+        return JsonResponse(
+            {
+                "status": 1,
+                "message": f"A title (<= 200 characters) and a verdict of "
+                f"{DockerSoftwareAutomaticReview.Verdict.values} are required.",
+            },
+            status=400,
+        )
+    if not isinstance(details, dict) or archive is None or not zipfile.is_zipfile(archive):
+        return JsonResponse(
+            {"status": 1, "message": "details must be a JSON object and file must be a zip."}, status=400
+        )
+
+    archive.seek(0)
+    review_id = uuid.uuid4()
+    relative = Path("data") / "software-reviews" / str(docker_software_id) / f"{review_id}.zip"
+    target = _safe_archive_path(relative)
+    if target is None:
+        return JsonResponse({"status": 1, "message": "Invalid review archive path."}, status=400)
+
+    # The archive is written first, so that a failing write never leaves a (release-granting) review row behind.
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with open(target, "wb") as f:
+            for chunk in archive.chunks():
+                f.write(chunk)
+        review = DockerSoftwareAutomaticReview.objects.create(
+            id=review_id,
+            archive_path=str(relative),
+            docker_software_id=docker_software_id,
+            title=title,
+            verdict=verdict,
+            comment=str(request.data.get("comment", "")),
+            details=details,
+            uploader_id=request.user.username,
+            review_date=datetime.utcnow().isoformat(),
+        )
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    return JsonResponse({"status": 0, "context": _serialize_automatic_review(review)}, status=201)
+
+
 @api_view(["GET", "POST"])
 @permission_classes([IsAdminUser])
 def docker_software_automatic_reviews(request: Request, docker_software_id: int) -> Response:
@@ -323,56 +376,7 @@ def docker_software_automatic_reviews(request: Request, docker_software_id: int)
         return JsonResponse({"status": 1, "message": "Unknown docker software."}, status=404)
 
     if request.method == "POST":
-        title = str(request.data.get("title", "")).strip()
-        verdict = request.data.get("verdict")
-        archive = request.FILES.get("file")
-        try:
-            details = json.loads(request.data.get("details") or "{}")
-        except ValueError:
-            details = None
-
-        if not title or len(title) > 200 or verdict not in DockerSoftwareAutomaticReview.Verdict.values:
-            return JsonResponse(
-                {
-                    "status": 1,
-                    "message": f"A title (<= 200 characters) and a verdict of "
-                    f"{DockerSoftwareAutomaticReview.Verdict.values} are required.",
-                },
-                status=400,
-            )
-        if not isinstance(details, dict) or archive is None or not zipfile.is_zipfile(archive):
-            return JsonResponse(
-                {"status": 1, "message": "details must be a JSON object and file must be a zip."}, status=400
-            )
-
-        archive.seek(0)
-        review_id = uuid.uuid4()
-        relative = Path("data") / "software-reviews" / str(docker_software_id) / f"{review_id}.zip"
-        target = _safe_archive_path(relative)
-        if target is None:
-            return JsonResponse({"status": 1, "message": "Invalid review archive path."}, status=400)
-
-        # The archive is written first, so that a failing write never leaves a (release-granting) review row behind.
-        try:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with open(target, "wb") as f:
-                for chunk in archive.chunks():
-                    f.write(chunk)
-            review = DockerSoftwareAutomaticReview.objects.create(
-                id=review_id,
-                archive_path=str(relative),
-                docker_software_id=docker_software_id,
-                title=title,
-                verdict=verdict,
-                comment=str(request.data.get("comment", "")),
-                details=details,
-                uploader_id=request.user.username,
-                review_date=datetime.utcnow().isoformat(),
-            )
-        except Exception:
-            target.unlink(missing_ok=True)
-            raise
-        return JsonResponse({"status": 0, "context": _serialize_automatic_review(review)}, status=201)
+        return _add_automatic_review(request, docker_software_id)
 
     reviews = DockerSoftwareAutomaticReview.objects.filter(docker_software_id=docker_software_id)
     reviews = reviews.order_by("-review_date")

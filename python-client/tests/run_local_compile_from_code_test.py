@@ -101,7 +101,9 @@ class TestRunLocalDockerOutput(unittest.TestCase):
             "tira.tira_cli.RestClient", return_value=self.client
         ), patch("tira.io_utils.huggingface_model_mounts", return_value={}) as mounts, patch.dict(
             "os.environ", {"EXAMPLE_TOKEN": "private-value"}
-        ), contextlib.redirect_stdout(output):
+        ), contextlib.redirect_stdout(
+            output
+        ):
             self.assertEqual(0, self.run_local(input_dir, print_docker=True))
         mounts.assert_called_once_with(["example/model"], lazy=True)
         command = output.getvalue()
