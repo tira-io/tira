@@ -353,7 +353,8 @@ smallest possible task and add one feature per level:</p>
 </div>
 <p>Everything is validated locally, and nothing is uploaded until level 5. All example code of this tutorial is
 tested and lives in the TIRA repository at
-<a class="reference external" href="https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example">documentation/organizers/tutorial-example</a>.</p>
+<a class="reference external" href="https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example">documentation/organizers/tutorial-example</a>
+(<a class="reference external" href="https://github.com/tira-io/tira/releases/latest/download/shared-task.zip">download as zip</a>).</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>If you prefer to let a coding agent do the work, <a class="reference internal" href="local-shared-task.html"><span class="doc">Set Up a Shared Task Locally with a Coding Agent</span></a> contains the same workflow as a checklist
@@ -413,21 +414,15 @@ your temporary directory).</p></td>
 built and pushed to the TIRA registry. Run the full verification at the end of the tutorial (level 5) after you
 have created the task and logged in via <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">login</span> <span class="pre">--token</span> <span class="pre">&lt;TOKEN&gt;</span></code>.</p>
 </section>
-<section id="set-up-the-repository">
-<h2>Set Up the Repository<a class="headerlink" href="#set-up-the-repository" title="Link to this heading">¶</a></h2>
-<p>Copy the example into a Git repository of your own. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> works in any directory (also without Git, commits,
-or a remote), but a real upload requires a repository with a commit, a remote, and a clean working tree, because TIRA
-records the commit from which the image is built. Version control is also the best way to share your task with your
-co-organizers:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/tira-io/tira.git
-cp<span class="w"> </span>-r<span class="w"> </span>tira/documentation/organizers/tutorial-example<span class="w"> </span>shared-task
+<section id="download-tutorial-shared-tasks">
+<h2>Download Tutorial Shared Tasks<a class="headerlink" href="#download-tutorial-shared-tasks" title="Link to this heading">¶</a></h2>
+<p>We have a set of tutorial datasets and shared tasks that you can use. Please download them from the <a class="reference external" href="https://github.com/tira-io/tira/releases/latest/download/shared-task.zip">latest TIRA release</a>, e.g.,:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-fsSLO<span class="w"> </span>https://github.com/tira-io/tira/releases/latest/download/shared-task.zip
+unzip<span class="w"> </span>shared-task.zip
 <span class="nb">cd</span><span class="w"> </span>shared-task
-git<span class="w"> </span>init<span class="w"> </span>-b<span class="w"> </span>main
-git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>https://github.com/&lt;you&gt;/shared-task.git
-git<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Initial shared task&quot;</span>
 </pre></div>
 </div>
-<p>The repository has this layout. Each dataset is a directory with a dataset card (<code class="docutils literal notranslate"><span class="pre">README.md</span></code>) and the data. The
+<p>This directory has the following layout. Each dataset is a directory with a dataset card (<code class="docutils literal notranslate"><span class="pre">README.md</span></code>) and the data. The
 baselines and the evaluator are independent directories next to the datasets, so that all datasets can share them:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>shared-task/
 |-- datasets/
@@ -1163,7 +1158,7 @@ Evaluators run in a sandbox without network access.</p></td>
             <ul>
 <li><a class="reference internal" href="#">Tutorial: From Zero to a Shared Task in TIRA</a><ul>
 <li><a class="reference internal" href="#level-0-install-and-verify">Level 0: Install and Verify</a></li>
-<li><a class="reference internal" href="#set-up-the-repository">Set Up the Repository</a><ul>
+<li><a class="reference internal" href="#download-tutorial-shared-tasks">Download Tutorial Shared Tasks</a><ul>
 <li><a class="reference internal" href="#how-tira-sees-a-dataset">How TIRA Sees a Dataset</a></li>
 </ul>
 </li>

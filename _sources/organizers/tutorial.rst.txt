@@ -34,7 +34,8 @@ smallest possible task and add one feature per level:
 
 Everything is validated locally, and nothing is uploaded until level 5. All example code of this tutorial is
 tested and lives in the TIRA repository at
-`documentation/organizers/tutorial-example <https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example>`_.
+`documentation/organizers/tutorial-example <https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example>`_
+(`download as zip <https://github.com/tira-io/tira/releases/latest/download/shared-task.zip>`_).
 
 .. tip::
 
@@ -92,24 +93,19 @@ built and pushed to the TIRA registry. Run the full verification at the end of t
 have created the task and logged in via ``tira-cli login --token <TOKEN>``.
 
 
-Set Up the Repository
----------------------
+Download Tutorial Shared Tasks
+------------------------------
 
-Copy the example into a Git repository of your own. ``--dry-run`` works in any directory (also without Git, commits,
-or a remote), but a real upload requires a repository with a commit, a remote, and a clean working tree, because TIRA
-records the commit from which the image is built. Version control is also the best way to share your task with your
-co-organizers:
+We have a set of tutorial datasets and shared tasks that you can use. Please download them from the `latest TIRA release <https://github.com/tira-io/tira/releases/latest/download/shared-task.zip>`_, e.g.,:
 
 .. code-block:: bash
 
-   git clone https://github.com/tira-io/tira.git
-   cp -r tira/documentation/organizers/tutorial-example shared-task
+   curl -fsSLO https://github.com/tira-io/tira/releases/latest/download/shared-task.zip
+   unzip shared-task.zip
    cd shared-task
-   git init -b main
-   git remote add origin https://github.com/<you>/shared-task.git
-   git add -A && git commit -m "Initial shared task"
+   
 
-The repository has this layout. Each dataset is a directory with a dataset card (``README.md``) and the data. The
+This directory has the following layout. Each dataset is a directory with a dataset card (``README.md``) and the data. The
 baselines and the evaluator are independent directories next to the datasets, so that all datasets can share them:
 
 .. code-block:: text
