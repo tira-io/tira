@@ -27,7 +27,6 @@ class S3Database:
         if DO_NOT_USE_S3:
             raise ValueError("foo")
         config = configparser.ConfigParser()
-        global _s3_config_file
         config.read(_s3_config_file)
 
         section = "default"
@@ -87,7 +86,7 @@ def fail_if_target_bucket_does_not_exist() -> None:
     buckets = [i["Name"] for i in s3.list_buckets()["Buckets"]]
     if settings.S3_BUCKET not in buckets:
         raise ValueError(
-            f"Bucket {settings.S3_BUCKET} does not exist. Have {buckets}. Create with something like s3cmd mb s3://{settings.S3_BUCKET}."
+            f"Bucket {settings.S3_BUCKET} does not exist. Have {buckets}. Create with something like s3cmd mb s3://{settings.S3_BUCKET}."  # noqa: E501
         )
 
 

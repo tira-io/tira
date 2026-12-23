@@ -75,7 +75,7 @@ class TestRunExecuteDockerSoftwareMountUploads(TestCase):
 
     def _request(self, data):
         request = self.factory.post(
-            f"/grpc/shared-task-1/PARTICIPANT-FOR-TEST-1/run_execute/docker/{dataset_1}/{self.software.docker_software_id}/small-resources/none",
+            f"/grpc/shared-task-1/PARTICIPANT-FOR-TEST-1/run_execute/docker/{dataset_1}/{self.software.docker_software_id}/small-resources/none",  # noqa: E501
             data=data,
             format="multipart",
             HTTP_X_DISRAPTOR_APP_SECRET_KEY=os.getenv("DISRAPTOR_APP_SECRET_KEY"),

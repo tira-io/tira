@@ -20,7 +20,7 @@ class TestFileListing(unittest.TestCase):
     def test_for_upload_without_script(self):
         expected = {
             "has_metadata": True,
-            "metadata_git_repo": "https://github.com/chatnoir-eu/chatnoir-ir-datasets-indexer/tree/86555193e9bc890c6614559c63f899ada9969b9d",
+            "metadata_git_repo": "https://github.com/chatnoir-eu/chatnoir-ir-datasets-indexer/tree/86555193e9bc890c6614559c63f899ada9969b9d",  # noqa: E501
             "metadata_has_notebook": False,
             "valid_formats": '{"ir_metadata": ["metadata.yml"]}',
         }
@@ -31,7 +31,7 @@ class TestFileListing(unittest.TestCase):
     def test_for_upload_with_script(self):
         expected = {
             "has_metadata": True,
-            "metadata_git_repo": "https://github.com/chatnoir-eu/chatnoir-ir-datasets-indexer/tree/86555193e9bc890c6614559c63f899ada9969b9d/chatnoir_ir_datasets_indexer/__main__.py",
+            "metadata_git_repo": "https://github.com/chatnoir-eu/chatnoir-ir-datasets-indexer/tree/86555193e9bc890c6614559c63f899ada9969b9d/chatnoir_ir_datasets_indexer/__main__.py",  # noqa: E501
             "metadata_has_notebook": False,
             "valid_formats": '{"ir_metadata": ["metadata.yml"]}',
         }
@@ -42,7 +42,7 @@ class TestFileListing(unittest.TestCase):
     def test_for_upload_with_script_and_notebook(self):
         expected = {
             "has_metadata": True,
-            "metadata_git_repo": "https://github.com/chatnoir-eu/chatnoir-ir-datasets-indexer/tree/86555193e9bc890c6614559c63f899ada9969b9d/chatnoir_ir_datasets_indexer/__main__.py",
+            "metadata_git_repo": "https://github.com/chatnoir-eu/chatnoir-ir-datasets-indexer/tree/86555193e9bc890c6614559c63f899ada9969b9d/chatnoir_ir_datasets_indexer/__main__.py",  # noqa: E501
             "metadata_has_notebook": True,
             "valid_formats": '{"ir_metadata": ["metadata.yml"]}',
         }

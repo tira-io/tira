@@ -1,7 +1,6 @@
 import gzip
 import json
 import logging
-import os
 import zipfile
 from datetime import datetime as dt
 from pathlib import Path
@@ -710,7 +709,7 @@ class HybridDatabase(object):
         uploads = self.get_uploads(task_id, vm_id, return_names_only=False)
         return [self.upload_to_dict(upload, vm_id) for upload in uploads]
 
-    def _docker_software_to_dict(
+    def _docker_software_to_dict(  # noqa: C901
         self, ds: modeldb.DockerSoftware, include_try_run_metadata: bool = False
     ) -> "dict[str, Any]":
         input_docker_software = None
@@ -900,7 +899,7 @@ class HybridDatabase(object):
 
         return ret
 
-    def get_count_of_team_submissions(self, task_id: str) -> "list[dict[str, Any]]":
+    def get_count_of_team_submissions(self, task_id: str) -> "list[dict[str, Any]]":  # noqa: C901
         task = self.get_task(task_id, False)
         all_teams_on_task = set([i.strip() for i in task["allowed_task_teams"].split() if i.strip()])
         prepared_statement = """
@@ -1792,7 +1791,7 @@ class HybridDatabase(object):
             if "TIRA_DOCKER_PATH" not in build_environment:
                 return None
 
-            return f'https://github.com/{build_environment["GITHUB_REPOSITORY"]}/tree/{build_environment["GITHUB_SHA"]}/{build_environment["TIRA_DOCKER_PATH"]}'
+            return f'https://github.com/{build_environment["GITHUB_REPOSITORY"]}/tree/{build_environment["GITHUB_SHA"]}/{build_environment["TIRA_DOCKER_PATH"]}'  # noqa: E501
 
         if (
             build_environment["GITHUB_WORKFLOW"] == ".github/workflows/upload-notebook-submission.yml"
@@ -1801,11 +1800,11 @@ class HybridDatabase(object):
             if "TIRA_JUPYTER_NOTEBOOK" not in build_environment:
                 return None
 
-            return f'https://github.com/{build_environment["GITHUB_REPOSITORY"]}/tree/{build_environment["GITHUB_SHA"]}/jupyter-notebook-submissions/{build_environment["TIRA_JUPYTER_NOTEBOOK"]}'
+            return f'https://github.com/{build_environment["GITHUB_REPOSITORY"]}/tree/{build_environment["GITHUB_SHA"]}/jupyter-notebook-submissions/{build_environment["TIRA_JUPYTER_NOTEBOOK"]}'  # noqa: E501
 
         return None
 
-    def __parse_submissions(
+    def __parse_submissions(  # noqa: C901
         self,
         rows,
         include_unpublished: bool,
@@ -2671,7 +2670,7 @@ class HybridDatabase(object):
             },
         )
 
-    def edit_task(
+    def edit_task(  # noqa: C901
         self,
         task_id: str,
         task_name: str,
@@ -2856,7 +2855,6 @@ class HybridDatabase(object):
 
         ds = modeldb.Dataset.objects.get(dataset_id=dataset_id)
         modeldb.TaskHasDataset.objects.filter(dataset=ds).update(task=for_task)
-        dataset_type = "test" if is_confidential else "training"
 
         ev = modeldb.Evaluator.objects.filter(dataset__dataset_id=dataset_id)
         ev.update(
@@ -2872,7 +2870,7 @@ class HybridDatabase(object):
         ev_id = modeldb.Evaluator.objects.get(dataset__dataset_id=dataset_id).evaluator_id
 
         try:
-            vm_id = modeldb.VirtualMachineHasEvaluator.objects.filter(evaluator__evaluator_id=ev_id)[0].vm.vm_id
+            modeldb.VirtualMachineHasEvaluator.objects.filter(evaluator__evaluator_id=ev_id)[0]
         except Exception as e:
             logger.exception(
                 f"failed to query 'VirtualMachineHasEvaluator' for evauator {ev_id}. Will not save changes made to the"
@@ -3138,7 +3136,7 @@ class HybridDatabase(object):
 # print(modeldb.Run.objects.all().exclude(upload=None).values())
 
 # Note: To Reindex faulty runs
-# dataset_ids = set([run.input_dataset_id for run in modeldb.Run.objects.filter(upload=None, software=None, docker_software=None, evaluator=None)])
+# dataset_ids = set([run.input_dataset_id for run in modeldb.Run.objects.filter(upload=None, software=None, docker_software=None, evaluator=None)])  # noqa: E501
 # runs_dir = settings.TIRA_ROOT / Path("data/runs")
 # for d in dataset_ids:
 #     if not d:

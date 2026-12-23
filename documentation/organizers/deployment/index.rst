@@ -52,3 +52,5 @@ Deployment
     frontend
     demo
     frontend_legacy
+    maintenance
+    legacy-virtual-machines

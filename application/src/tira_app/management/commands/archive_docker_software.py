@@ -1,11 +1,7 @@
-import json
 import logging
-from urllib.parse import urlparse
 
-from django.core.cache import cache
 from django.core.management.base import BaseCommand
 from slugify import slugify
-from tqdm import tqdm
 
 from ...tira_model import (
     get_git_integration,

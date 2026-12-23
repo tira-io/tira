@@ -496,7 +496,7 @@ class GitRunner:
         )
         open((Path(working_directory) / ".tira" / "evaluators.jsonl").absolute(), "w").write("\n".join(evaluators))
 
-    def archive_repository(
+    def archive_repository(  # noqa: C901
         self,
         repo_name,
         working_directory,
@@ -626,7 +626,7 @@ class GitRunner:
         open((Path(working_directory) / "Tutorial.ipynb").absolute(), "w").write(
             render_to_string("tira/tira_git_tutorial.ipynb", context={})
         )
-        # open((Path(working_directory) / 'README.md').absolute(), 'a+').write(render_to_string('tira/tira_git_cmd.py', context={}))
+        # open((Path(working_directory) / 'README.md').absolute(), 'a+').write(render_to_string('tira/tira_git_cmd.py', context={}))  # noqa: E501
 
         if persist_datasets:
             logger.info("Archive datasets")
@@ -664,7 +664,7 @@ class GitLabRunner(GitRunner):
         self.image_registry_prefix = image_registry_prefix
         self.user_repository_branch = user_repository_branch
         self.gitHoster_client = gitlab.Gitlab("https://" + host, private_token=self.git_token)
-        # self.gitHoster_client = gitlab.Gitlab('https://' + host, private_token=json.load(open('/home/maik/.tira/.tira-settings.json'))['access_token'])
+        # self.gitHoster_client = gitlab.Gitlab('https://' + host, private_token=json.load(open('/home/maik/.tira/.tira-settings.json'))['access_token'])  # noqa: E501
 
     def template_ci(self):
         """
@@ -706,7 +706,7 @@ class GitLabRunner(GitRunner):
 
         try:
             token = requests.get(
-                f"https://{self.host}:{self.git_token}@git.webis.de/jwt/auth?client_id=docker&offline_token=true&service=container_registry&scope=repository:{repository_name}:push,pull,blob,upload"
+                f"https://{self.host}:{self.git_token}@git.webis.de/jwt/auth?client_id=docker&offline_token=true&service=container_registry&scope=repository:{repository_name}:push,pull,blob,upload"  # noqa: E501
             )
 
             if not token.ok:
@@ -793,7 +793,7 @@ class GitLabRunner(GitRunner):
         repository_name = repository_name.split(registry_host + "/")[-1]
 
         token = requests.get(
-            f"https://{self.host}:{self.git_token}@git.webis.de/jwt/auth?client_id=docker&offline_token=true&service=container_registry&scope=repository:{repository_name}:push,pull"
+            f"https://{self.host}:{self.git_token}@git.webis.de/jwt/auth?client_id=docker&offline_token=true&service=container_registry&scope=repository:{repository_name}:push,pull"  # noqa: E501
         )
 
         if not token.ok:
@@ -930,7 +930,9 @@ class GitLabRunner(GitRunner):
 
             yield pipeline
 
-    def all_running_pipelines_for_repository(self, git_repository_id, cache=None, force_cache_refresh=False):
+    def all_running_pipelines_for_repository(  # noqa: C901
+        self, git_repository_id, cache=None, force_cache_refresh=False
+    ):
         cache_key = "all-running-pipelines-repo-" + str(git_repository_id)
         if cache:
             try:
@@ -1017,7 +1019,7 @@ class GitLabRunner(GitRunner):
 
         return ret.strip()
 
-    def extract_job_configuration(self, gl_project, branch):
+    def extract_job_configuration(self, gl_project, branch):  # noqa: C901
         ret = {}
 
         if not branch or branch.strip().lower() == "main":
@@ -1124,14 +1126,14 @@ class GithubRunner(GitRunner):
         """
         returns the Workflow template file as string
         """
-        # TODO: create workflow template file at tira/application/src/tira/templates/tira/git_task_repository_github_workflow.yml
+        # TODO: create workflow template file at tira/application/src/tira/templates/tira/git_task_repository_github_workflow.yml  # noqa: E501
         return render_to_string("tira/git_task_repository_github_workflow.yml", context={})
 
     def template_readme(self, task_id):
         """
         returns the readme template file for Github as string
         """
-        # TODO: create readme template file for Github at tira/application/src/tira/templates/tira/git_task_repository_github_workflow.yml
+        # TODO: create readme template file for Github at tira/application/src/tira/templates/tira/git_task_repository_github_workflow.yml  # noqa: E501
         return render_to_string("tira/git_task_repository_github_readme.md", context={"task_name": task_id})
 
     def template_tira_cmd_script(self, project_id):

@@ -36,6 +36,12 @@ Quicklinks
    :margin: 4 4 0 0
    :gutter: 1
 
+   .. grid-item-card:: :octicon:`mortar-board` Tutorial: Your First Submission
+      :link: tutorial
+      :link-type: doc
+
+      Step by step from ``tira-cli verify-installation`` over a local dry-run to your first code submission.
+
    .. grid-item-card:: :octicon:`command-palette` TIRA-CLI
       :link: tiracli
       :link-type: doc

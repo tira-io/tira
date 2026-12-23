@@ -43,7 +43,7 @@ if __name__ == "__main__":
   [[92mo[0m] The file training-datasets-truth/clickbait-spoiling/task-2-spoiler-generation-validation-20220924-training/validation.jsonl is in JSONL format.
   [[92mo[0m] Spoiler generations have correct format. Found 800 Here I try to escape </pre><script>window.alert('Assasa')</script>
   [[92mo[0m] Spoiler generations have correct format. Found 800
-"""))
+"""))  # noqa: E501
 
     print(
         beautify_ansi_text(
@@ -52,6 +52,6 @@ if __name__ == "__main__":
 [1;32m    518 [0;34m
 [0;32m--> 519[0;31m             [0;32mraise ConnectionError[0;34m(e[0;34m, request[0;34m=request[0;34m)[0;34m[0;34m
 [1;32m    520 [0;34m
-[1;32m    521         [0;32mexcept ClosedPoolError [0;32mas e[0;34m:[0;34m[0;34m"""
+[1;32m    521         [0;32mexcept ClosedPoolError [0;32mas e[0;34m:[0;34m[0;34m"""  # noqa: E501
         )
     )

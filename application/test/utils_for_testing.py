@@ -250,7 +250,7 @@ def set_up_tira_environment():
         "w"
     ) as file:
         file.write(
-            '{"queries": {"q072210025": {"qid": "q072210025","query": "recipe spring roll","original_query": {"query_id":'
+            '{"queries": {"q072210025": {"qid": "q072210025","query": "recipe spring roll","original_query": {"query_id":'  # noqa: E501
             ' "q072210025","text": "recipe spring roll"}}}, "documents": {}, "qrels": {}}'
         )
 
@@ -266,7 +266,7 @@ def set_up_tira_environment():
         parents=True, exist_ok=True
     )
     gzip.open(
-        f"{TIRA_ROOT}/data/runs/dataset-1/example_participant/run-5-example_participant-eval/output/.data-top-10-for-rendering.jsonl.gz",
+        f"{TIRA_ROOT}/data/runs/dataset-1/example_participant/run-5-example_participant-eval/output/.data-top-10-for-rendering.jsonl.gz",  # noqa: E501
         "wt",
     ).write(
         '{"queries": {"q072210025": {"qid": "q072210025","query": "recipe spring roll","original_query": {"query_id":'
@@ -355,7 +355,7 @@ def route_to_test(
     metadata_for_groups = {}
 
     for group, expected_status_code in group_to_expected_status_code.items():
-        params_for_group = deepcopy({} if not params else params)
+        params_for_group: dict = deepcopy({} if not params else params)
         params_for_group["request"] = mock_request(group, url_pattern, method=method, body=body, params=params)
 
         metadata_for_groups[group] = {"params": params_for_group, "expected_status_code": expected_status_code}
