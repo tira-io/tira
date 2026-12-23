@@ -87,6 +87,81 @@ def _batch_mounts(review_directory: Path, batch_directory: Path) -> dict:
     return ret
 
 
+def _prepare_output_directory(review_directory: Path, output_directory: Optional[Path]) -> Path:
+    if output_directory is None:
+        output_directory = review_directory / "agent-output"
+        shutil.rmtree(output_directory, ignore_errors=True)
+    else:
+        output_directory = Path(output_directory) / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}"
+    output_directory = Path(output_directory).resolve()
+    output_directory.mkdir(parents=True, exist_ok=True)
+    return output_directory
+
+
+def _ensure_review_image(client: Any) -> None:
+    import docker
+
+    try:
+        client.images.get(REVIEW_AGENT_IMAGE)
+    except docker.errors.ImageNotFound:
+        logging.info(f"Building the image {REVIEW_AGENT_IMAGE} ...")
+        client.images.build(fileobj=io.BytesIO(REVIEW_AGENT_DOCKERFILE.encode()), tag=REVIEW_AGENT_IMAGE, rm=True)
+
+
+def _run_review_batch(
+    client: Any,
+    proxy: Any,
+    container_environment: dict,
+    output_directory: Path,
+    batch_mounts: dict,
+    number: int,
+    total: int,
+    logs: list[str],
+) -> None:
+    from tira.local_execution_integration import translate_tmp_dir_for_docker_mount
+
+    print(f"Reviewing batch {number}/{total} ...", flush=True)
+    container = None
+    try:
+        container = client.containers.run(
+            REVIEW_AGENT_IMAGE,
+            entrypoint="sh",
+            command=["-c", AGENT_SCRIPT],
+            environment=container_environment,
+            volumes={
+                translate_tmp_dir_for_docker_mount(output_directory): {"bind": OUTPUT_MOUNT, "mode": "rw"},
+                **batch_mounts,
+            },
+            user=f"{os.getuid()}:{os.getgid()}",
+            network=proxy.network.name,
+            detach=True,
+        )
+        exit_code = container.wait().get("StatusCode")  # the output of the agent is in the agent log
+        logs.append(f"===== batch {number}/{total} =====\n")
+        logs.append(container.logs().decode("utf-8", errors="replace"))
+        if exit_code != 0:
+            logging.warning(f"The review agent exited with code {exit_code} (batch {number}).")
+        else:
+            print(f"Batch {number}/{total} finished.", flush=True)
+    finally:
+        if container is not None:
+            try:
+                container.remove(force=True)
+            except Exception:
+                pass
+
+
+def _write_agent_log(output_directory: Path, logs: list[str]) -> None:
+    with tempfile.NamedTemporaryFile(mode="w", dir=output_directory, delete=False) as log:
+        try:
+            log.write("\n".join(logs))
+            log.close()
+            os.replace(log.name, output_directory / "agent-log.txt")
+        finally:
+            if os.path.lexists(log.name):
+                os.unlink(log.name)
+
+
 def run_review_agent(
     review_directory: Path,
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
@@ -104,7 +179,6 @@ def run_review_agent(
     of the callback are logged and do not stop the remaining batches)."""
     import docker
 
-    from tira.local_execution_integration import translate_tmp_dir_for_docker_mount
     from tira.network_proxy import start_network_proxy
 
     environment = dict(os.environ if environment is None else environment)
@@ -117,20 +191,10 @@ def run_review_agent(
         raise ValueError("COPILOT_PROVIDER_BASE_URL must be a URL with a hostname.")
 
     review_directory = Path(review_directory).resolve()
-    if output_directory is None:
-        output_directory = review_directory / "agent-output"
-        shutil.rmtree(output_directory, ignore_errors=True)
-    else:
-        output_directory = Path(output_directory) / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}"
-    output_directory = Path(output_directory).resolve()
-    output_directory.mkdir(parents=True, exist_ok=True)
+    output_directory = _prepare_output_directory(review_directory, output_directory)
 
     client = docker.from_env()
-    try:
-        client.images.get(REVIEW_AGENT_IMAGE)
-    except docker.errors.ImageNotFound:
-        logging.info(f"Building the image {REVIEW_AGENT_IMAGE} ...")
-        client.images.build(fileobj=io.BytesIO(REVIEW_AGENT_DOCKERFILE.encode()), tag=REVIEW_AGENT_IMAGE, rm=True)
+    _ensure_review_image(client)
 
     container_environment = {k: environment[k] for k in REQUIRED_ENVIRONMENT_VARIABLES}
     container_environment["AGENT_TIMEOUT_SECONDS"] = str(timeout_seconds)
@@ -144,39 +208,12 @@ def run_review_agent(
     proxy = start_network_proxy(client, [hostname], access_log_file=output_directory / "network-access.log")
     container_environment.update(proxy.environment_variables)
 
-    logs = []
+    logs: list[str] = []
     try:
         for number, batch_mounts in enumerate(batches, start=1):
-            print(f"Reviewing batch {number}/{len(batches)} ...", flush=True)
-            container = None
-            try:
-                container = client.containers.run(
-                    REVIEW_AGENT_IMAGE,
-                    entrypoint="sh",
-                    command=["-c", AGENT_SCRIPT],
-                    environment=container_environment,
-                    volumes={
-                        translate_tmp_dir_for_docker_mount(output_directory): {"bind": OUTPUT_MOUNT, "mode": "rw"},
-                        **batch_mounts,
-                    },
-                    user=f"{os.getuid()}:{os.getgid()}",
-                    network=proxy.network.name,
-                    detach=True,
-                )
-                exit_code = container.wait().get("StatusCode")  # the output of the agent is in the agent log
-                logs.append(f"===== batch {number}/{len(batches)} =====\n")
-                logs.append(container.logs().decode("utf-8", errors="replace"))
-                if exit_code != 0:
-                    logging.warning(f"The review agent exited with code {exit_code} (batch {number}).")
-                else:
-                    print(f"Batch {number}/{len(batches)} finished.", flush=True)
-            finally:
-                if container is not None:
-                    try:
-                        container.remove(force=True)
-                    except Exception:
-                        pass
-
+            _run_review_batch(
+                client, proxy, container_environment, output_directory, batch_mounts, number, len(batches), logs
+            )
             if on_batch_done is not None:
                 try:
                     on_batch_done(batch_directories[number - 1], output_directory)
@@ -184,14 +221,7 @@ def run_review_agent(
                     logging.exception(f"Processing the reviews of batch {number} failed.")
     finally:
         try:
-            with tempfile.NamedTemporaryFile(mode="w", dir=output_directory, delete=False) as log:
-                try:
-                    log.write("\n".join(logs))
-                    log.close()
-                    os.replace(log.name, output_directory / "agent-log.txt")
-                finally:
-                    if os.path.lexists(log.name):
-                        os.unlink(log.name)
+            _write_agent_log(output_directory, logs)
         finally:
             proxy.stop()
 
@@ -203,14 +233,8 @@ def _check_review(review: Any, run: dict) -> list[str]:
     if not isinstance(review, dict):
         return ["the review is not a JSON object"]
 
-    problems = []
     only_evaluations = bool(run.get("only_evaluations"))
-    for check in [] if only_evaluations else CHECKS:
-        value = review.get(check)
-        if not isinstance(value, dict) or value.get("status") not in OK_STATUSES[check]:
-            problems.append(f"'{check}' needs a 'status' of {sorted(OK_STATUSES[check])}")
-        elif value["status"] not in ("ok", "unclear") and not value.get("evidence"):
-            problems.append(f"'{check}' has status '{value['status']}' but no evidence")
+    problems = [] if only_evaluations else _check_checks(review)
 
     verdict = review.get("verdict")
     if verdict not in VERDICTS:
@@ -220,36 +244,53 @@ def _check_review(review: Any, run: dict) -> list[str]:
     if verdict == "valid" and any(not isinstance(c, dict) or c.get("status") != "ok" for c in checks):
         problems.append("'verdict' is 'valid' but not all checks are 'ok'")
 
-    tira_review = review.get("tira_review")
-    if only_evaluations:
-        tira_review = {}  # the run itself is already reviewed in TIRA
-    elif not isinstance(tira_review, dict) or not str(tira_review.get("comment", "")).strip():
-        problems.append("'tira_review' needs a non-empty 'comment'")
-    elif any(not isinstance(tira_review.get(k), bool) for k in ("no_errors", "output_error", "software_error")):
-        problems.append("'tira_review' needs boolean 'no_errors', 'output_error', and 'software_error'")
-    elif tira_review["no_errors"] and (tira_review["output_error"] or tira_review["software_error"]):
-        problems.append("'tira_review' has 'no_errors' together with an error flag")
-    elif verdict == "valid" and not tira_review["no_errors"]:
-        problems.append("'verdict' is 'valid' but 'tira_review' has no 'no_errors'")
-    elif verdict == "invalid" and not (tira_review["output_error"] or tira_review["software_error"]):
-        problems.append("'verdict' is 'invalid' but 'tira_review' has neither 'output_error' nor 'software_error'")
+    # the run itself is already reviewed in TIRA if only the evaluations are reviewed
+    if not only_evaluations:
+        problems.extend(_check_tira_review(review.get("tira_review"), verdict))
 
-    evaluations = review.get("evaluations")
-    expected = {e["run_id"] for e in run.get("evaluations", [])}
+    return problems + _check_evaluations(review.get("evaluations"), run)
+
+
+def _check_checks(review: dict) -> list[str]:
+    problems = []
+    for check in CHECKS:
+        value = review.get(check)
+        if not isinstance(value, dict) or value.get("status") not in OK_STATUSES[check]:
+            problems.append(f"'{check}' needs a 'status' of {sorted(OK_STATUSES[check])}")
+        elif value["status"] not in ("ok", "unclear") and not value.get("evidence"):
+            problems.append(f"'{check}' has status '{value['status']}' but no evidence")
+    return problems
+
+
+def _check_tira_review(tira_review: Any, verdict: Any) -> list[str]:
+    if not isinstance(tira_review, dict) or not str(tira_review.get("comment", "")).strip():
+        return ["'tira_review' needs a non-empty 'comment'"]
+    if any(not isinstance(tira_review.get(k), bool) for k in ("no_errors", "output_error", "software_error")):
+        return ["'tira_review' needs boolean 'no_errors', 'output_error', and 'software_error'"]
+    if tira_review["no_errors"] and (tira_review["output_error"] or tira_review["software_error"]):
+        return ["'tira_review' has 'no_errors' together with an error flag"]
+    if verdict == "valid" and not tira_review["no_errors"]:
+        return ["'verdict' is 'valid' but 'tira_review' has no 'no_errors'"]
+    if verdict == "invalid" and not (tira_review["output_error"] or tira_review["software_error"]):
+        return ["'verdict' is 'invalid' but 'tira_review' has neither 'output_error' nor 'software_error'"]
+    return []
+
+
+def _check_evaluations(evaluations: Any, run: dict) -> list[str]:
     if not isinstance(evaluations, list):
-        problems.append("'evaluations' must be a list")
-    else:
-        if not all(isinstance(e, dict) and isinstance(e.get("run_id"), str) for e in evaluations):
-            problems.append("each of the 'evaluations' must be an object with a 'run_id'")
-        else:
-            ids = [e["run_id"] for e in evaluations]
-            if len(ids) != len(set(ids)):
-                problems.append("'evaluations' contains duplicate run ids")
-            if expected - set(ids):
-                problems.append(f"evaluations not reviewed: {sorted(expected - set(ids))}")
-            if set(ids) - expected:
-                problems.append(f"evaluations that are not in the manifest: {sorted(set(ids) - expected)}")
+        return ["'evaluations' must be a list"]
+    if not all(isinstance(e, dict) and isinstance(e.get("run_id"), str) for e in evaluations):
+        return ["each of the 'evaluations' must be an object with a 'run_id'"]
 
+    problems = []
+    expected = {e["run_id"] for e in run.get("evaluations", [])}
+    ids = [e["run_id"] for e in evaluations]
+    if len(ids) != len(set(ids)):
+        problems.append("'evaluations' contains duplicate run ids")
+    if expected - set(ids):
+        problems.append(f"evaluations not reviewed: {sorted(expected - set(ids))}")
+    if set(ids) - expected:
+        problems.append(f"evaluations that are not in the manifest: {sorted(set(ids) - expected)}")
     return problems
 
 

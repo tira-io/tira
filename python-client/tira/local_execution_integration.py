@@ -10,7 +10,7 @@ import tempfile
 import uuid
 from copy import deepcopy
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 import docker
 import pandas as pd
@@ -94,10 +94,20 @@ def translate_tmp_dir_for_docker_mount(path: "str | Path") -> str:
     return docker_tmp_dir.rstrip("/") + path[len(host_tmp_dir) :]
 
 
+def _gpu_environment_and_device_requests() -> "Tuple[Dict[str, str], list]":
+    """The environment variables and docker device requests that pass the GPUs of NVIDIA_VISIBLE_DEVICES on."""
+    if "NVIDIA_VISIBLE_DEVICES" not in os.environ:
+        return {}, []
+
+    devices = os.environ["NVIDIA_VISIBLE_DEVICES"]
+    environment = {"NVIDIA_VISIBLE_DEVICES": devices, "CUDA_VISIBLE_DEVICES": devices}
+    return environment, [docker.types.DeviceRequest(device_ids=[str(devices)], capabilities=[["gpu"]])]
+
+
 class LocalExecutionIntegration:
-    def __init__(self, tira_client=None):
+    def __init__(self, tira_client: "Any" = None) -> None:
         self.tira_client = tira_client
-        self.running_docker_images = {}
+        self.running_docker_images: "Dict[Any, Any]" = {}
         self.docker_socket: Optional[str] = None
         self.__container_cli: Optional[str] = None
 
@@ -220,7 +230,7 @@ class LocalExecutionIntegration:
                 f"The platform {image_os}/{architecture} of the Docker image is not supported in the cluster for the task. Allowed platforms are {allowed}."
             )
 
-    def ensure_image_available_locally(self, image, client=None):
+    def ensure_image_available_locally(self, image: "Any", client: "Any" = None) -> "Any":
         container_cli = self.get_container_cli()
         try:
             output = subprocess.check_output([container_cli, "images", "-q", image])
@@ -467,7 +477,7 @@ class LocalExecutionIntegration:
             and auth_config["password"] == login_response["password"]
         ) or ("Status" in login_response and "login succeeded" == login_response["Status"].lower())
 
-    def login_docker_client(self, task_name, team_name, client=None):
+    def login_docker_client(self, task_name: "Any", team_name: "Any", client: "Any" = None) -> "Any":
         if not client:
             client = self.__docker_client()
 
@@ -662,17 +672,7 @@ class LocalExecutionIntegration:
             f" {output_dir}/:/tira-data/output --entrypoint sh {image} -c '{command}'"
         )
 
-        device_requests = []
-        environment = {}
-        if "NVIDIA_VISIBLE_DEVICES" in os.environ:
-            environment["NVIDIA_VISIBLE_DEVICES"] = os.environ["NVIDIA_VISIBLE_DEVICES"]
-            environment["CUDA_VISIBLE_DEVICES"] = os.environ["NVIDIA_VISIBLE_DEVICES"]
-            device_requests = [
-                docker.types.DeviceRequest(
-                    device_ids=[str(os.environ["NVIDIA_VISIBLE_DEVICES"])],
-                    capabilities=[["gpu"]],
-                )
-            ]
+        environment, device_requests = _gpu_environment_and_device_requests()
 
         if isinstance(evaluate_config, dict):
             environment.update(environment_variables_to_forward(evaluate_config.get("forward_environment_variable")))

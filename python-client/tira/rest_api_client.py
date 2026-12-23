@@ -431,7 +431,7 @@ class Client(TiraClient):
         )
         return ret["context"]
 
-    def submissions(self, task, dataset):
+    def submissions(self, task: "Any", dataset: "Any") -> "Any":
         response = self.json_response(f"/api/submissions/{task}/{dataset}")["context"]
         ret = []
 
@@ -659,10 +659,9 @@ class Client(TiraClient):
     def copy_upload_runs(self, source_dataset: str, target_dataset: str, dry_run: bool = False) -> "List[Dict]":
         """Copies all run uploads of the source dataset to the target dataset (same task, same teams, same upload
         groups, so that display name, description, and upload metadata are preserved). Upload groups that already
-        contain all runs for the target dataset are skipped (partially copied groups are an error). Fails if the source dataset has runs that are not uploads.
+        contain all runs for the target dataset are skipped (partially copied groups are an error). Fails if the
+        source dataset has runs that are not uploads.
         Returns the copied runs (source run id, team, upload group, new run)."""
-        from tira.io_utils import zip_dir
-
         task = self.get_dataset(source_dataset)["default_task"]
         target_task = self.get_dataset(target_dataset)["default_task"]
         if task != target_task:
@@ -679,52 +678,61 @@ class Client(TiraClient):
                 f" {not_uploaded.iloc[0]['run_id']}."
             )
 
-        copied = []
+        copied: "List[Dict]" = []
         for team in sorted(submissions["team"].unique()):
             groups = self.json_response(f"/api/submissions-for-task/{task}/{team}/upload")["context"][
                 "all_uploadgroups"
             ]
             for group in groups:
-                details = self.json_response(f"/api/upload-group-details/{task}/{team}/{group['id']}")["context"][
-                    "upload_group_details"
-                ]
-                # Upload groups also list evaluations (with an input run); only the uploaded runs are copied.
-                uploads = [r for r in details["runs"] if r["run_id"] and not r.get("input_run_id")]
-                source_runs = [r for r in uploads if r["dataset"] == source_dataset]
-                if not source_runs:
-                    continue
-                already_copied = [r for r in uploads if r["dataset"] == target_dataset]
-                if len(already_copied) >= len(source_runs):
-                    logging.warning(f"Skip upload group {group['id']} of {team}: already has runs on the target.")
-                    continue
-                if already_copied:
-                    # Runs do not record their source, so the missing ones can not be identified safely.
-                    raise ValueError(
-                        f"Upload group {group['id']} of {team} has only {len(already_copied)} of {len(source_runs)}"
-                        f" runs on {target_dataset} (an earlier copy was interrupted). Delete them and copy again."
-                    )
+                copied.extend(self._copy_upload_group(task, team, group, source_dataset, target_dataset, dry_run))
 
-                metadata = details.get("upload_metadata")
-                for run in source_runs:
-                    entry = {"source_run_id": run["run_id"], "team": team, "upload_group": group["id"]}
-                    if not dry_run:
-                        output = self.download_zip_to_cache_directory(task, source_dataset, team, run["run_id"])
-                        form_data = {
-                            "display_name": details["display_name"] or "",
-                            "description": details["description"] or "",
-                        }
-                        if metadata:
-                            form_data["upload_metadata"] = json.dumps(metadata)
-                        response = self.execute_post_return_json(
-                            f"/task/{task}/vm/{team}/upload/{target_dataset}/{group['id']}",
-                            file_path=zip_dir(Path(output)),
-                            form_data=form_data,
-                        )
-                        if response.get("status") != 0:
-                            raise ValueError(f"Upload of run {run['run_id']} failed: {response}")
-                        entry["new_run"] = response["new_run"]
-                    copied.append(entry)
+        return copied
 
+    def _copy_upload_group(
+        self, task: str, team: str, group: Dict, source_dataset: str, target_dataset: str, dry_run: bool
+    ) -> "List[Dict]":
+        from tira.io_utils import zip_dir
+
+        details = self.json_response(f"/api/upload-group-details/{task}/{team}/{group['id']}")["context"][
+            "upload_group_details"
+        ]
+        # Upload groups also list evaluations (with an input run); only the uploaded runs are copied.
+        uploads = [r for r in details["runs"] if r["run_id"] and not r.get("input_run_id")]
+        source_runs = [r for r in uploads if r["dataset"] == source_dataset]
+        if not source_runs:
+            return []
+        already_copied = [r for r in uploads if r["dataset"] == target_dataset]
+        if len(already_copied) >= len(source_runs):
+            logging.warning(f"Skip upload group {group['id']} of {team}: already has runs on the target.")
+            return []
+        if already_copied:
+            # Runs do not record their source, so the missing ones can not be identified safely.
+            raise ValueError(
+                f"Upload group {group['id']} of {team} has only {len(already_copied)} of {len(source_runs)}"
+                f" runs on {target_dataset} (an earlier copy was interrupted). Delete them and copy again."
+            )
+
+        metadata = details.get("upload_metadata")
+        copied = []
+        for run in source_runs:
+            entry = {"source_run_id": run["run_id"], "team": team, "upload_group": group["id"]}
+            if not dry_run:
+                output = self.download_zip_to_cache_directory(task, source_dataset, team, run["run_id"])
+                form_data = {
+                    "display_name": details["display_name"] or "",
+                    "description": details["description"] or "",
+                }
+                if metadata:
+                    form_data["upload_metadata"] = json.dumps(metadata)
+                response = self.execute_post_return_json(
+                    f"/task/{task}/vm/{team}/upload/{target_dataset}/{group['id']}",
+                    file_path=zip_dir(Path(output)),
+                    form_data=form_data,
+                )
+                if response.get("status") != 0:
+                    raise ValueError(f"Upload of run {run['run_id']} failed: {response}")
+                entry["new_run"] = response["new_run"]
+            copied.append(entry)
         return copied
 
     def evaluations(self, task, dataset, join_submissions=True):
@@ -961,7 +969,7 @@ class Client(TiraClient):
         else:
             return None
 
-    def public_system_details(self, team_name, system_name, force_reload=False):
+    def public_system_details(self, team_name: str, system_name: str, force_reload: bool = False) -> "Any":
         endpoint = f"/v1/systems/{team_name}/{system_name}".replace(" ", "%20")
         ret = None
 
@@ -983,7 +991,7 @@ class Client(TiraClient):
 
         return ret
 
-    def private_system_details(self, approach):
+    def private_system_details(self, approach: str) -> "Any":
         task, team, system = approach.split("/")
         docker_ids = set()
         for system_desc in _docker_software_submissions(self, task, team):

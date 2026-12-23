@@ -7,7 +7,7 @@ import shutil
 import time
 from pathlib import Path
 from platform import python_version
-from typing import TYPE_CHECKING, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, List, Optional, Tuple, Union
 
 from tira import __version__
 from tira.admin_rag_export import export_rag_responses
@@ -409,7 +409,7 @@ def build_remote_execution_payload(
     mount_combo: "Optional[dict[str, str]]" = None,
     allow_network_access: bool = False,
 ) -> dict:
-    payload = {}
+    payload: dict = {}
     if allow_network_access:
         payload["allow_network_access"] = True
 
@@ -957,7 +957,7 @@ def admin_re_run_evaluations(dataset: str, after: str, **kwargs) -> int:
 
 
 def admin_copy_submissions(source_dataset: str, target_dataset: str, dry_run: bool = False, **kwargs) -> int:
-    client: "TiraClient" = RestClient()
+    client = RestClient()
     try:
         copied = client.copy_upload_runs(source_dataset, target_dataset, dry_run)
     except ValueError as e:
@@ -1105,7 +1105,7 @@ def admin_review_software(
             else f"{i['display_name']}-{i['docker_software_id']}"
         )
 
-        def nested(directory, i=i, name=name):
+        def nested(directory: Optional[str], i: dict = i, name: str = name) -> Optional[str]:
             return str(Path(directory) / i["team"] / name) if directory else None
 
         code = _review_software(
@@ -1129,13 +1129,114 @@ def _review_software(*args, cleanup: bool = False, **kwargs) -> int:
     created: "list[Path]" = []
     code = 1
     try:
-        code = _review_software_in_directories(*args, created_directories=created, **kwargs)
+        code = _review_software_in_directories(*args, **{**kwargs, "created_directories": created})
         return code
     finally:
         # failed attempts are kept as they contain the only findings, logs, and evidence of the agent
         if cleanup and code == 0 and not kwargs.get("no_upload"):
             for directory in created:
                 shutil.rmtree(directory, ignore_errors=True)
+
+
+def _show_existing_software_review(
+    client: RestClient,
+    log: "Callable[[str, Any], None]",
+    existing: "list[dict]",
+    docker_software_id: int,
+    task: str,
+    team: str,
+    software: str,
+    output: Optional[str],
+    created_directories: "list[Path]",
+) -> int:
+    import tempfile
+    import zipfile
+
+    from tira.admin_review_software import extraction_summary, format_software_result, load_software_review
+    from tira.check_format import _fmt
+
+    log(
+        f"The software already has {len(existing)} review(s), use --force to add a new one (showing the newest)",
+        _fmt.OK,
+    )
+    base = Path(output) if output else Path(tempfile.mkdtemp(prefix=f"tira-review-{software}-"))
+    if not output:
+        created_directories.append(base)
+    for existing_review in existing[:1]:
+        review_id = existing_review["id"]
+        target = Path(client.tira_cache_dir) / "software-reviews" / f"{review_id}.zip"
+        extracted = base
+        try:
+            if not target.is_file():
+                client.download_software_review(docker_software_id, review_id, target)
+            with zipfile.ZipFile(target) as z:
+                z.extractall(extracted)
+        except Exception as e:
+            log(f"Could not load review {review_id}: {e}", _fmt.ERROR)
+            continue
+        result = load_software_review(extracted, task, team, software, renamed_software=True)
+        if not result["review"]:
+            log(f"Could not load review {review_id}: {'; '.join(result['problems'])}", _fmt.ERROR)
+            return 1
+        llm = (existing_review.get("details") or {}).get("llm", "unknown LLM")
+        when = existing_review["review_date"][:16].replace("T", " ")
+        log(f"Review {review_id} from {when} by {llm} is loaded from the cache", _fmt.OK)
+        if result["review"]:
+            log(f"Agent extracted {extraction_summary(result['review'])}", _fmt.OK)
+        review_file = next(iter(sorted((extracted / "reviews" / team).glob("*.json"))))
+        print("\n".join(format_software_result(result, review_file, extracted / "agent-log.txt")))
+    return 0
+
+
+def _upload_valid_software_review(
+    log: "Callable[[str, Any], None]",
+    client: RestClient,
+    docker_software_id: int,
+    directory: Path,
+    agent_output_directory: Path,
+    result: dict,
+    manifest: dict,
+) -> bool:
+    from tira.admin_review_software import upload_software_review
+    from tira.check_format import _fmt
+
+    try:
+        uploaded = upload_software_review(
+            client, docker_software_id, directory, agent_output_directory, result, manifest
+        )
+        log(f"Review is uploaded to TIRA (id {uploaded['id']})", _fmt.OK)
+        if result["review"].get("verdict") != "no_concerns":
+            log("The review needs human attention; see the verdict in the TIRA database", _fmt.WARN)
+        return True
+    except Exception as e:
+        log(f"Could not upload the review: {e}", _fmt.ERROR)
+        return False
+
+
+def _run_software_review_agent(
+    log: Callable, directory: Path, agent_output: Optional[str], agent_timeout: int, task: str, team: str, software: str
+) -> "Tuple[Path, Any, bool]":
+    from tira.admin_review_agent import run_review_agent
+    from tira.admin_review_software import extraction_summary, load_software_review
+
+    print("\nThe agent reviews the software in the TIRA sandbox (this can take a while) ...", flush=True)
+    agent_output_directory = run_review_agent(
+        directory, agent_timeout, output_directory=Path(agent_output) if agent_output else None
+    )
+    result = load_software_review(agent_output_directory, task, team, software)
+    review = result["review"] or {}
+    log("Agent reviewed the software in the TIRA sandbox", _fmt.OK if review else _fmt.ERROR)
+    if review:
+        log(f"Agent extracted {extraction_summary(review)}", _fmt.OK if not result["problems"] else _fmt.WARN)
+    return agent_output_directory, result, not result["problems"] and bool(review)
+
+
+def _lookup_software_reviews(client: Any, task: str, team: str, software: str, docker_software_id: Optional[int]):
+    from tira.admin_review_software import docker_software_id_of
+
+    if docker_software_id is None:
+        docker_software_id = docker_software_id_of(client, task, team, software)
+    return docker_software_id, client.software_reviews(docker_software_id)
 
 
 def _review_software_in_directories(
@@ -1154,16 +1255,11 @@ def _review_software_in_directories(
     created_directories = created_directories if created_directories is not None else []
     import os
     import tempfile
-    import zipfile
 
-    from tira.admin_review_agent import REQUIRED_ENVIRONMENT_VARIABLES, run_review_agent
+    from tira.admin_review_agent import REQUIRED_ENVIRONMENT_VARIABLES
     from tira.admin_review_software import (
-        docker_software_id_of,
-        extraction_summary,
         format_software_result,
-        load_software_review,
         prepare_software_review_directory,
-        upload_software_review,
     )
 
     id_hint = f" (docker software id {docker_software_id})" if docker_software_id is not None else ""
@@ -1173,47 +1269,17 @@ def _review_software_in_directories(
         log("The following environment variables must be set to review software: " + ", ".join(missing), _fmt.ERROR)
         return 1
 
-    client: "TiraClient" = RestClient()
+    client = RestClient()
     try:
-        if docker_software_id is None:
-            docker_software_id = docker_software_id_of(client, task, team, software)
-        existing = client.software_reviews(docker_software_id)
+        docker_software_id, existing = _lookup_software_reviews(client, task, team, software, docker_software_id)
     except Exception as e:
         log(f"Could not look up the existing reviews: {e}", _fmt.ERROR)
         return 1
 
     if existing and not force:
-        log(
-            f"The software already has {len(existing)} review(s), use --force to add a new one (showing the newest)",
-            _fmt.OK,
+        return _show_existing_software_review(
+            client, log, existing, docker_software_id, task, team, software, output, created_directories
         )
-        base = Path(output) if output else Path(tempfile.mkdtemp(prefix=f"tira-review-{software}-"))
-        if not output:
-            created_directories.append(base)
-        for existing_review in existing[:1]:
-            review_id = existing_review["id"]
-            target = Path(client.tira_cache_dir) / "software-reviews" / f"{review_id}.zip"
-            extracted = base
-            try:
-                if not target.is_file():
-                    client.download_software_review(docker_software_id, review_id, target)
-                with zipfile.ZipFile(target) as z:
-                    z.extractall(extracted)
-            except Exception as e:
-                log(f"Could not load review {review_id}: {e}", _fmt.ERROR)
-                continue
-            result = load_software_review(extracted, task, team, software, renamed_software=True)
-            if not result["review"]:
-                log(f"Could not load review {review_id}: {'; '.join(result['problems'])}", _fmt.ERROR)
-                return 1
-            llm = (existing_review.get("details") or {}).get("llm", "unknown LLM")
-            when = existing_review["review_date"][:16].replace("T", " ")
-            log(f"Review {review_id} from {when} by {llm} is loaded from the cache", _fmt.OK)
-            if result["review"]:
-                log(f"Agent extracted {extraction_summary(result['review'])}", _fmt.OK)
-            review_file = next(iter(sorted((extracted / "reviews" / team).glob("*.json"))))
-            print("\n".join(format_software_result(result, review_file, extracted / "agent-log.txt")))
-        return 0
 
     if not output:
         output = tempfile.mkdtemp(prefix=f"tira-review-software-{task}-")
@@ -1225,7 +1291,7 @@ def _review_software_in_directories(
             task,
             team,
             software,
-            output,
+            Path(output),
             log=lambda message: log(message, _fmt.OK),
             docker_software_id=docker_software_id,
         )
@@ -1233,28 +1299,13 @@ def _review_software_in_directories(
         log(f"Could not prepare the review: {e}", _fmt.ERROR)
         return 1
 
-    print("\nThe agent reviews the software in the TIRA sandbox (this can take a while) ...", flush=True)
-    agent_output_directory = run_review_agent(
-        directory, agent_timeout, output_directory=Path(agent_output) if agent_output else None
+    agent_output_directory, result, ok = _run_software_review_agent(
+        log, directory, agent_output, agent_timeout, task, team, software
     )
-    result = load_software_review(agent_output_directory, task, team, software)
-    review = result["review"] or {}
-    log("Agent reviewed the software in the TIRA sandbox", _fmt.OK if review else _fmt.ERROR)
-    if review:
-        log(f"Agent extracted {extraction_summary(review)}", _fmt.OK if not result["problems"] else _fmt.WARN)
-
-    ok = not result["problems"] and bool(review)
     if ok and not no_upload:
-        try:
-            uploaded = upload_software_review(
-                client, docker_software_id, directory, agent_output_directory, result, manifest
-            )
-            log(f"Review is uploaded to TIRA (id {uploaded['id']})", _fmt.OK)
-            if review.get("verdict") != "no_concerns":
-                log("The review needs human attention; see the verdict in the TIRA database", _fmt.WARN)
-        except Exception as e:
-            log(f"Could not upload the review: {e}", _fmt.ERROR)
-            ok = False
+        ok = _upload_valid_software_review(
+            log, client, docker_software_id, directory, agent_output_directory, result, manifest
+        )
     elif not ok:
         log("Review is not uploaded because the agent did not produce a valid review", _fmt.WARN)
 
@@ -1501,7 +1552,7 @@ def run_local(
     from tira.check_format import check_format
     from tira.io_utils import MonitoredExecution, get_tira_id
 
-    client: "TiraClient" = RestClient()
+    client = RestClient()
     log_message_clean = clean_logger(f"TIRA executes {approach} on {input}")
     import json
 

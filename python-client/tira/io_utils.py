@@ -989,7 +989,7 @@ NETWORK_ACCESS_HOSTNAME_VARIABLE_BY_GROUP = {
 }
 
 
-def environment_variables_require_network_access(environment):
+def environment_variables_require_network_access(environment: "Any") -> bool:
     """Returns True if the passed environment (a dict or any other object supporting 'in') contains
     all environment variables of at least one of the NETWORK_ACCESS_ENVIRONMENT_VARIABLE_GROUPS,
     i.e., if network access is required to use the passed environment variables."""
@@ -1024,8 +1024,8 @@ def hostnames_required_for_network_access(environment) -> "List[str]":
     return hostnames
 
 
-def environment_variables_to_forward(required_variables=None):
-    ret = {}
+def environment_variables_to_forward(required_variables: "Optional[List[str]]" = None) -> "Dict[str, str]":
+    ret: "Dict[str, str]" = {}
     if not required_variables or len(required_variables) == 0:
         return ret
 

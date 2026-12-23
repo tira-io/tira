@@ -5,7 +5,6 @@ from pathlib import Path
 from statistics import mean
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-CONF_ID_FIELD = "id_field"
 from tira.check_format import (
     CONF_ID_FIELD,
     CONF_MAX_SIZE_MB,

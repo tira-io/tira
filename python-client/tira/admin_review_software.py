@@ -234,6 +234,35 @@ def extract_image_metadata(image_file: Path, target: Path) -> dict:
     return {"layers": len(layers), "files": total_files}
 
 
+def _download_and_extract_image(
+    client: Any,
+    task: str,
+    team: str,
+    image: str,
+    image_file: Path,
+    software_directory: Path,
+    log: Callable[[str], None],
+) -> dict:
+    image_file.unlink(missing_ok=True)  # a leftover archive in a reused directory may belong to another software
+    for attempt in range(1, IMAGE_ATTEMPTS + 1):
+        try:
+            if not image_file.exists():
+                _download_image(client, task, team, image, image_file, **({"refresh": True} if attempt > 1 else {}))
+            return extract_image_metadata(image_file, software_directory / EXTRACTED_DIRECTORY)
+        except (KeyError, tarfile.TarError, json.JSONDecodeError) as e:
+            # An incomplete image archive, e.g., from an interrupted or concurrent pull: pull it again.
+            if image_file.exists():
+                image_file.unlink()
+            if attempt == IMAGE_ATTEMPTS:
+                raise RuntimeError(f"The saved docker image {image} is incomplete after {attempt} attempts: {e}")
+            log(f"The saved docker image is incomplete ({e}), pulling it again (attempt {attempt + 1})")
+        except Exception:
+            if image_file.exists():
+                image_file.unlink()
+            raise
+    raise RuntimeError(f"The docker image {image} could not be extracted.")
+
+
 def prepare_software_review_directory(
     client: Any,
     task: str,
@@ -262,26 +291,7 @@ def prepare_software_review_directory(
     log("Metadata is downloaded")
 
     image_file = software_directory / IMAGE_FILE
-    image_file.unlink(missing_ok=True)  # a leftover archive in a reused directory may belong to another software
-    extracted = None
-    for attempt in range(1, IMAGE_ATTEMPTS + 1):
-        try:
-            if not image_file.exists():
-                _download_image(client, task, team, image, image_file, **({"refresh": True} if attempt > 1 else {}))
-            extracted = extract_image_metadata(image_file, software_directory / EXTRACTED_DIRECTORY)
-            break
-        except (KeyError, tarfile.TarError, json.JSONDecodeError) as e:
-            # An incomplete image archive, e.g., from an interrupted or concurrent pull: pull it again.
-            if image_file.exists():
-                image_file.unlink()
-            if attempt == IMAGE_ATTEMPTS:
-                raise RuntimeError(f"The saved docker image {image} is incomplete after {attempt} attempts: {e}")
-            log(f"The saved docker image is incomplete ({e}), pulling it again (attempt {attempt + 1})")
-        except Exception:
-            if image_file.exists():
-                image_file.unlink()
-            raise
-
+    extracted = _download_and_extract_image(client, task, team, image, image_file, software_directory, log)
     log(
         f"Docker image is downloaded and extracted ({_size(image_file)}, {extracted['layers']} layers,"
         f" {extracted['files']} files)"
@@ -311,6 +321,58 @@ def prepare_software_review_directory(
     return output, manifest
 
 
+def _check_software_review(review: dict) -> list[str]:
+    problems = []
+    if not str(review.get("description", "")).strip():
+        problems.append("'description' must be a non-empty string")
+
+    for check in CHECKS:
+        value = review.get(check)
+        if not isinstance(value, dict) or value.get("status") not in CHECK_STATUSES:
+            problems.append(f"'{check}' needs a 'status' of {sorted(CHECK_STATUSES)}")
+        elif value["status"] == "suspicious" and not value.get("evidence"):
+            problems.append(f"'{check}' has status 'suspicious' but no evidence")
+
+    for field in LIST_FIELDS:
+        if not isinstance(review.get(field), list):
+            problems.append(f"'{field}' must be a list")
+
+    if review.get("verdict") not in VERDICTS:
+        problems.append(f"'verdict' must be one of {sorted(VERDICTS)}")
+    elif review["verdict"] == "no_concerns" and any(
+        not isinstance(review.get(c), dict) or review[c].get("status") != "ok" for c in CHECKS
+    ):
+        problems.append("'verdict' is 'no_concerns' but not all checks are 'ok'")
+    return problems
+
+
+def _check_snippets(review: dict, snippets: Path, output_directory: Path) -> list[str]:
+    problems = []
+    key_snippets = review.get("key_snippets")
+    for snippet in key_snippets if isinstance(key_snippets, list) else []:
+        name = snippet.get("snippet_file") if isinstance(snippet, dict) else None
+        if name and not (snippets / name).resolve().is_relative_to(snippets.resolve()):
+            problems.append(f"snippet_file '{name}' is outside of the snippets directory")
+        elif name and not (snippets / name).is_file():
+            problems.append(f"snippet_file '{name}' does not exist in {snippets.name}")
+
+    if (snippets.exists() or snippets.is_symlink()) and not _is_directory_inside(snippets, output_directory):
+        problems.append("snippets directory must be a real directory inside the output directory")
+    return problems
+
+
+def _archive_snippets(snippets: Path, review_file: Path) -> None:
+    with tempfile.NamedTemporaryFile(dir=review_file.parent, delete=False) as temporary:
+        try:
+            with tarfile.open(fileobj=temporary, mode="w:gz") as archive:
+                archive.add(snippets, arcname=snippets.name)
+            temporary.close()
+            os.replace(temporary.name, review_file.parent / f"{review_file.stem}-snippets.tar.gz")
+        finally:
+            if os.path.lexists(temporary.name):
+                os.unlink(temporary.name)
+
+
 def load_software_review(
     output_directory: Path, task: str, team: str, software: str, renamed_software: bool = False
 ) -> dict:
@@ -331,51 +393,14 @@ def load_software_review(
     except json.JSONDecodeError as e:
         return {"review": None, "problems": [f"invalid JSON: {e}"]}
 
-    problems = []
     if not isinstance(review, dict):
         return {"review": None, "problems": ["the review is not a JSON object"]}
 
-    if not str(review.get("description", "")).strip():
-        problems.append("'description' must be a non-empty string")
-
-    for check in CHECKS:
-        value = review.get(check)
-        if not isinstance(value, dict) or value.get("status") not in CHECK_STATUSES:
-            problems.append(f"'{check}' needs a 'status' of {sorted(CHECK_STATUSES)}")
-        elif value["status"] == "suspicious" and not value.get("evidence"):
-            problems.append(f"'{check}' has status 'suspicious' but no evidence")
-
-    for field in LIST_FIELDS:
-        if not isinstance(review.get(field), list):
-            problems.append(f"'{field}' must be a list")
-
+    problems = _check_software_review(review)
     snippets = path.parent / f"{path.stem}-snippets"
-    for snippet in review.get("key_snippets") if isinstance(review.get("key_snippets"), list) else []:
-        name = snippet.get("snippet_file") if isinstance(snippet, dict) else None
-        if name and not (snippets / name).resolve().is_relative_to(snippets.resolve()):
-            problems.append(f"snippet_file '{name}' is outside of the snippets directory")
-        elif name and not (snippets / name).is_file():
-            problems.append(f"snippet_file '{name}' does not exist in {snippets.name}")
-
-    if (snippets.exists() or snippets.is_symlink()) and not _is_directory_inside(snippets, Path(output_directory)):
-        problems.append("snippets directory must be a real directory inside the output directory")
+    problems.extend(_check_snippets(review, snippets, Path(output_directory)))
     if snippets.is_dir() and not problems:
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
-            try:
-                with tarfile.open(fileobj=temporary, mode="w:gz") as archive:
-                    archive.add(snippets, arcname=snippets.name)
-                temporary.close()
-                os.replace(temporary.name, path.parent / f"{path.stem}-snippets.tar.gz")
-            finally:
-                if os.path.lexists(temporary.name):
-                    os.unlink(temporary.name)
-
-    if review.get("verdict") not in VERDICTS:
-        problems.append(f"'verdict' must be one of {sorted(VERDICTS)}")
-    elif review["verdict"] == "no_concerns" and any(
-        not isinstance(review.get(c), dict) or review[c].get("status") != "ok" for c in CHECKS
-    ):
-        problems.append("'verdict' is 'no_concerns' but not all checks are 'ok'")
+        _archive_snippets(snippets, path)
 
     return {"review": review, "problems": problems}
 
