@@ -62,24 +62,25 @@ class TestAdminEditDataset(TestCase):
         result = self._post(evaluation_queue="has whitespace")
 
         self.assertEqual(1, result["status"])
-        self.assertIn("Invalid evaluation configuration", result["message"])
+        self.assertEqual("Invalid dataset configuration.", result["message"])
 
     def test_invalid_dataset_format_is_rejected(self):
         result = self._post(format="no-such-format", format_configuration="{not json")
 
         self.assertEqual(1, result["status"])
-        self.assertIn("dataset format is invalid", result["message"])
+        self.assertEqual("Invalid dataset configuration.", result["message"])
 
     def test_invalid_truth_format_is_rejected(self):
         result = self._post(truth_format="no-such-format", truth_format_configuration="{not json")
 
         self.assertEqual(1, result["status"])
-        self.assertIn("truth format is invalid", result["message"])
+        self.assertEqual("Invalid dataset configuration.", result["message"])
 
     def test_invalid_trusted_evaluator_is_rejected(self):
         result = self._post(trusted_measures=["no-such-measure"], additional_args="{not json")
 
         self.assertEqual(1, result["status"])
+        self.assertEqual("Invalid dataset configuration.", result["message"])
 
     def test_unknown_task_is_rejected(self):
         result = self._post(task="does-not-exist")
