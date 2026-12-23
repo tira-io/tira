@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from django.http import HttpRequest, HttpResponseNotFound, JsonResponse
 from django.urls import path
 
-from ...model import DockerSoftware, Run, Upload
+from ...model import DockerSoftware, HuggingFaceModelsOfSoftware, Run, Upload
 from ...tira_model import model
 
 if TYPE_CHECKING:
@@ -52,6 +52,7 @@ def serialize_docker_software(ds: "DockerSoftware") -> "dict[str, Any]":
                 input_docker_software.append(serialize_docker_software(ds_inp))
     vm = ds.vm
     task = ds.task
+    hf_models = HuggingFaceModelsOfSoftware.objects.filter(docker_software=ds).first()
 
     return {
         "public_image_name": ds.public_image_name,
@@ -69,6 +70,7 @@ def serialize_docker_software(ds: "DockerSoftware") -> "dict[str, Any]":
         "forward_environment_variable": ds.get_forward_environment_variable(),
         "allow_network_access_on_request": ds.allow_network_access_on_request,
         "mount_config": ds.get_mount_config(),
+        "mount_hf_model": hf_models.mount_hf_model if hf_models and hf_models.mount_hf_model else None,
     }
 
 

@@ -105,3 +105,16 @@ class TestTryRunMetadataOnDockerSoftware(TestCase):
 
         context = json.loads(response.content)["context"]
         self.assertIsNone(context["docker_software_details"]["try_run_metadata"])
+
+    def test_public_system_serialization_includes_mounted_hf_models(self):
+        from tira_app.endpoints.v1._systems import serialize_docker_software
+
+        self.assertIsNone(serialize_docker_software(self.software_without_try_run_metadata)["mount_hf_model"])
+
+        modeldb.HuggingFaceModelsOfSoftware.objects.create(
+            docker_software=self.software_without_try_run_metadata, mount_hf_model="org/model"
+        )
+
+        self.assertEqual(
+            "org/model", serialize_docker_software(self.software_without_try_run_metadata)["mount_hf_model"]
+        )

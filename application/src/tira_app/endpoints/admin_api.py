@@ -6,6 +6,7 @@ import os
 import tempfile
 import traceback
 import zipfile
+from dataclasses import dataclass
 from http import HTTPStatus
 from os import PathLike
 from pathlib import Path
@@ -16,6 +17,7 @@ from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponseNotAllowed, JsonResponse
 from slugify import slugify
+from tira.evaluation_output import validate_output_format
 
 from .. import model as modeldb
 from .. import tira_model as model
@@ -245,6 +247,19 @@ def admin_add_dataset(request: "HttpRequest", task_id: str) -> "HttpResponse":  
         auto_unblind_evaluation = bool(data.get("auto_unblind_evaluation", False))
         is_visible_to_participants = bool(data.get("is_visible_to_participants", True))
 
+        try:
+            output_format = validate_output_format(data.get("evaluation_output_format"))
+            forward_environment_variable = _forward_environment_variable(data) or None
+            evaluation_queue = _evaluation_queue(data)
+        except ValueError:
+            return JsonResponse(
+                {
+                    "status": 1,
+                    "message": "Invalid evaluation configuration: check evaluation_output_format, "
+                    "forward_environment_variable, and evaluation_queue.",
+                }
+            )
+
         is_git_runner = data.get("is_git_runner", False)
         git_runner_image = data.get("git_runner_image", "")
         git_runner_command = data.get("git_runner_command", "")
@@ -380,7 +395,11 @@ def admin_add_dataset(request: "HttpRequest", task_id: str) -> "HttpResponse":  
                 git_runner_command,
                 git_repository_id,
                 trusted_evaluation,
+                output_format,
+                forward_environment_variable,
             )
+            if evaluation_queue is not None:
+                modeldb.Dataset.objects.filter(dataset_id=ds["dataset_id"]).update(queue=evaluation_queue or None)
 
             if system_inputs or truth_data:
                 dataset = modeldb.Dataset.objects.get(dataset_id=ds["dataset_id"])
@@ -473,6 +492,36 @@ def admin_add_dataset(request: "HttpRequest", task_id: str) -> "HttpResponse":  
     return JsonResponse({"status": 1, "message": "GET is not implemented for add dataset"})
 
 
+def _evaluation_queue(data: "dict[str, Any]") -> "Optional[str]":
+    """The worker queue of the evaluator of a dataset. None if the key is absent, "" to reset to the default."""
+    if "evaluation_queue" not in data or data["evaluation_queue"] is None:
+        return None
+
+    queue = data["evaluation_queue"]
+    if not isinstance(queue, str) or len(queue) > 50 or any(c.isspace() for c in queue):
+        raise ValueError("The evaluation queue must be a string without whitespace and at most 50 characters.")
+
+    return queue
+
+
+def _forward_environment_variable(data: dict) -> "Optional[str]":
+    """Return the names of the environment variables to forward to the evaluator as normalized json list.
+
+    Returns None if the request does not specify the variables, so that existing values are kept on edit.
+    """
+    if "forward_environment_variable" not in data:
+        return None
+
+    names = data["forward_environment_variable"]
+    if isinstance(names, str):
+        names = json.loads(names) if names.strip() else []
+
+    if not isinstance(names, list) or not all(isinstance(i, str) and i.strip() for i in names):
+        raise ValueError("The forward_environment_variable must be a list of environment variable names.")
+
+    return json.dumps(sorted({i.strip() for i in names})) if names else ""
+
+
 def _evaluator_config(data: dict) -> "Optional[Any]":
     if "trusted_measures" not in data:
         return None
@@ -530,6 +579,78 @@ def _format_and_configuration(data: "dict[str, str]", field: str) -> "tuple[Opti
     return ret_name, ret_config
 
 
+class _InvalidDatasetConfiguration(Exception):
+    pass
+
+
+@dataclass
+class _EditDatasetConfiguration:
+    output_format: "Optional[str]"
+    forward_environment_variable: "Optional[str]"
+    evaluation_queue: "Optional[str]"
+    dataset_format: "Any"
+    dataset_format_configuration: "Any"
+    truth_format: "Any"
+    truth_format_configuration: "Any"
+    description: str
+    chatnoir_id: "Optional[str]"
+    ir_datasets_id: "Optional[str]"
+    trusted_evaluation: "Optional[Any]"
+
+
+def _edit_dataset_configuration(data: "dict[str, Any]") -> _EditDatasetConfiguration:
+    """Parses and validates the evaluation and format configuration of an edit-dataset request."""
+    try:
+        output_format = data.get("evaluation_output_format") or None
+        if output_format:
+            validate_output_format(output_format)
+        forward_environment_variable = _forward_environment_variable(data)
+        evaluation_queue = _evaluation_queue(data)
+    except ValueError:
+        raise _InvalidDatasetConfiguration(
+            "Invalid evaluation configuration: check evaluation_output_format, "
+            "forward_environment_variable, and evaluation_queue."
+        )
+
+    try:
+        dataset_format, dataset_format_configuration = _format_and_configuration(data, "format")
+    except Exception:
+        logger.info("Invalid dataset format configuration.", exc_info=True)
+        raise _InvalidDatasetConfiguration(
+            "The configuration of the dataset format is invalid. Details are in the server log."
+        )
+
+    try:
+        truth_format, truth_format_configuration = _format_and_configuration(data, "truth_format")
+    except Exception:
+        logger.info("Invalid truth format configuration.", exc_info=True)
+        raise _InvalidDatasetConfiguration(
+            "The configuration of the truth format is invalid. Details are in the server log."
+        )
+
+    try:
+        trusted_evaluation = _evaluator_config(data)
+    except Exception:
+        logger.info("Invalid evaluator configuration.", exc_info=True)
+        raise _InvalidDatasetConfiguration(
+            "The configuration of the evaluator is invalid. Details are in the server log."
+        )
+
+    return _EditDatasetConfiguration(
+        output_format=output_format,
+        forward_environment_variable=forward_environment_variable,
+        evaluation_queue=evaluation_queue,
+        dataset_format=dataset_format,
+        dataset_format_configuration=dataset_format_configuration,
+        truth_format=truth_format,
+        truth_format_configuration=truth_format_configuration,
+        description=data.get("description", ""),
+        chatnoir_id=data.get("chatnoir_id", None),
+        ir_datasets_id=data.get("ir_datasets_id", None),
+        trusted_evaluation=trusted_evaluation,
+    )
+
+
 @check_permissions
 @check_resources_exist("json")
 def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse":
@@ -581,29 +702,10 @@ def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse
         git_repository_id = data["git_repository_id"]
 
         try:
-            dataset_format, dataset_format_configuration = _format_and_configuration(data, "format")
-        except Exception as e:
-            logger.info(e)
-            return JsonResponse(
-                {"status": 1, "message": "The configuration of the dataset format is invalid:" + str(e.args[0])}
-            )
-
-        try:
-            truth_format, truth_format_configuration = _format_and_configuration(data, "truth_format")
-        except Exception as e:
-            logger.info(e)
-            return JsonResponse(
-                {"status": 1, "message": "The configuration of the truth format is invalid:" + str(e.args[0])}
-            )
-
-        description = data.get("description", "")
-        chatnoir_id = data.get("chatnoir_id", None)
-        ir_datasets_id = data.get("ir_datasets_id", None)
-        try:
-            trusted_evaluation = _evaluator_config(data)
-        except Exception as e:
-            logger.info(e)
-            return JsonResponse({"status": 1, "message": e.args[0]})
+            config = _edit_dataset_configuration(data)
+        except _InvalidDatasetConfiguration:
+            logger.exception("Invalid dataset configuration provided while editing dataset.")
+            return JsonResponse({"status": 1, "message": "Invalid dataset configuration."})
 
         if not data["use_existing_repository"]:
             git_repository_id = model.get_git_integration(task_id=task_id).create_task_repository(task_id)
@@ -626,19 +728,23 @@ def admin_edit_dataset(request: "HttpRequest", dataset_id: str) -> "HttpResponse
             git_runner_image,
             git_runner_command,
             git_repository_id,
-            dataset_format,
-            description,
-            chatnoir_id,
-            ir_datasets_id,
-            truth_format,
-            trusted_evaluation,
-            dataset_format_configuration,
-            truth_format_configuration,
+            config.dataset_format,
+            config.description,
+            config.chatnoir_id,
+            config.ir_datasets_id,
+            config.truth_format,
+            config.trusted_evaluation,
+            config.dataset_format_configuration,
+            config.truth_format_configuration,
             leaderboard_is_public,
             auto_unblind_runs,
             auto_unblind_evaluation,
             is_visible_to_participants,
+            config.output_format,
+            config.forward_environment_variable,
         )
+        if config.evaluation_queue is not None:
+            modeldb.Dataset.objects.filter(dataset_id=dataset_id).update(queue=config.evaluation_queue or None)
 
         from django.core.cache import cache
 
