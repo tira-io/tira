@@ -412,6 +412,9 @@ your task:</p>
 <span class="w">  </span><span class="nt">evaluator</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ghcr.io/&lt;owner&gt;/&lt;evaluator&gt;:&lt;version&gt;&quot;</span>
 <span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;&lt;evaluator-command&gt;</span><span class="nv"> </span><span class="s">--input</span><span class="nv"> </span><span class="s">${inputRun}</span><span class="nv"> </span><span class="s">--truths</span><span class="nv"> </span><span class="s">${inputDataset}</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">${outputDir}&quot;</span>
+<span class="w">    </span><span class="nt">output_format</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;prototext&quot;</span><span class="w">  </span><span class="c1"># optional: prototext (default), json, *.jsonl, *.tsv, or trec-eval-leaderboard</span>
+<span class="w">    </span><span class="nt">forward_environment_variable</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;OPENAI_API_KEY&quot;</span><span class="p p-Indicator">]</span><span class="w">  </span><span class="c1"># optional: names of variables forwarded to the evaluator</span>
+<span class="w">    </span><span class="nt">queue</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;my-evaluator-worker&quot;</span><span class="w">  </span><span class="c1"># optional: worker queue on which the evaluator runs (default: evaluator)</span>
 <span class="nn">---</span>
 
 <span class="c1"># My Task Smoke Test</span>
@@ -419,6 +422,14 @@ your task:</p>
 <span class="l l-Scalar l-Scalar-Plain">Explain the task, file formats, license, and origin of the data here.</span>
 </pre></div>
 </div>
+<p>The optional <code class="docutils literal notranslate"><span class="pre">evaluator.output_format</span></code> configures the format in which the evaluator writes its results (see
+<a class="reference internal" href="organizing-tasks.html"><span class="doc">Organizing Tasks</span></a>). The optional <code class="docutils literal notranslate"><span class="pre">evaluator.forward_environment_variable</span></code> lists the names of environment
+variables that are forwarded to the evaluator; only the names are stored in TIRA, and the values are read from the
+environment that runs the evaluation (e.g., your shell for <code class="docutils literal notranslate"><span class="pre">tira-cli</span></code> or the TIRA worker).</p>
+<p>The optional <code class="docutils literal notranslate"><span class="pre">evaluator.queue</span></code> pins the evaluator to a worker queue: evaluations of this dataset are only executed by
+workers that listen on this queue (default: <code class="docutils literal notranslate"><span class="pre">evaluator</span></code>). Start a dedicated worker for that queue to run the
+evaluator always on a specific machine, e.g., <code class="docutils literal notranslate"><span class="pre">celery</span> <span class="pre">-A</span> <span class="pre">tira_worker:app</span> <span class="pre">worker</span> <span class="pre">-Q</span> <span class="pre">my-evaluator-worker</span> <span class="pre">--concurrency=1</span></code>
+(see the worker README).</p>
 <p><code class="docutils literal notranslate"><span class="pre">default_upload_name</span></code> is required and specifies the filename TIRA suggests for participant uploads. The
 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> configuration is exposed to submitted systems. The <code class="docutils literal notranslate"><span class="pre">truths</span></code> configuration is only exposed to the
 evaluator.</p>
