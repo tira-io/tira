@@ -614,21 +614,27 @@ def _edit_dataset_configuration(data: "dict[str, Any]") -> _EditDatasetConfigura
 
     try:
         dataset_format, dataset_format_configuration = _format_and_configuration(data, "format")
-    except Exception as e:
-        logger.info(e)
-        raise _InvalidDatasetConfiguration("The configuration of the dataset format is invalid:" + str(e.args[0]))
+    except Exception:
+        logger.info("Invalid dataset format configuration.", exc_info=True)
+        raise _InvalidDatasetConfiguration(
+            "The configuration of the dataset format is invalid. Details are in the server log."
+        )
 
     try:
         truth_format, truth_format_configuration = _format_and_configuration(data, "truth_format")
-    except Exception as e:
-        logger.info(e)
-        raise _InvalidDatasetConfiguration("The configuration of the truth format is invalid:" + str(e.args[0]))
+    except Exception:
+        logger.info("Invalid truth format configuration.", exc_info=True)
+        raise _InvalidDatasetConfiguration(
+            "The configuration of the truth format is invalid. Details are in the server log."
+        )
 
     try:
         trusted_evaluation = _evaluator_config(data)
-    except Exception as e:
-        logger.info(e)
-        raise _InvalidDatasetConfiguration(e.args[0])
+    except Exception:
+        logger.info("Invalid evaluator configuration.", exc_info=True)
+        raise _InvalidDatasetConfiguration(
+            "The configuration of the evaluator is invalid. Details are in the server log."
+        )
 
     return _EditDatasetConfiguration(
         output_format=output_format,

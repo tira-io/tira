@@ -1036,7 +1036,7 @@ def environment_variables_to_forward(required_variables=None):
     errors = []
 
     for k in required_variables:
-        if k not in ret:
+        if k not in os.environ:
             errors.append(f"\n\t- Please pass the environment variable {k}  E.g., run export {k}=YOUR-VALUE")
 
     if len(errors) > 0:
