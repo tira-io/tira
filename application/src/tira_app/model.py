@@ -39,7 +39,7 @@ def _validate_transition_state(value):
         raise ValidationError("%(value)s is not a transition state", params={"value": value})
 
 
-def normalize_upload_form_fields(upload_form_fields: Any) -> "Optional[List[Dict[str, Any]]]":
+def normalize_upload_form_fields(upload_form_fields: Any) -> "Optional[List[Dict[str, Any]]]":  # noqa: C901
     if upload_form_fields in (None, ""):
         return None
 

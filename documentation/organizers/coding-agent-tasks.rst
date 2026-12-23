@@ -73,7 +73,9 @@ The general workflow follows the same steps as :doc:`organizing-tasks`:
 2. Build an evaluator that consumes the docker image and command produced by the agent, executes them on the
    ``test`` split, and produces a score, as described in the dataset card.
 3. Optionally provide a baseline ``Agents.md`` that participants can use as a starting point.
-4. Add the task and dataset to TIRA as described in :doc:`organizing-tasks`.
+4. Validate the setup locally and add the task and dataset to TIRA as described in :doc:`organizing-tasks`. The
+   :doc:`tutorial` explains the dataset card, baseline, and evaluator concepts that this setup builds on, and
+   ``tira-cli dataset-submission --dry-run`` validates them before the upload.
 
 .. hint:: No dedicated example task is available yet. If you are organizing a shared task that evaluates coding
    agents, please reach out so we can document your setup here.

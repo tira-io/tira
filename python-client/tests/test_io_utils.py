@@ -160,6 +160,75 @@ class TestIoUtils(unittest.TestCase):
         build_and_push.assert_not_called()
         image_format.assert_not_called()
 
+    def _verify_local_installation_with_tracker_result(self, tracker_result):
+        with (
+            patch("tira.io_utils.tira_home_exists", return_value=(_fmt.OK, "home")),
+            patch("tira.io_utils.verify_docker_installation", return_value=(_fmt.OK, "docker")),
+            patch("tira.io_utils.verify_docker_mounts_are_read_and_writable", return_value=(_fmt.OK, "mounts")),
+            patch("tira.io_utils.verify_tirex_tracker", return_value=tracker_result),
+            patch("tira.io_utils.os.system"),
+            patch("tira.io_utils.log_message") as log_message,
+            redirect_stdout(io.StringIO()),
+        ):
+            return verify_tira_installation(local_only=True), log_message
+
+    def test_verify_tira_installation_stays_ok_when_tracker_is_unsupported_on_non_linux(self):
+        tracker_result = (
+            _fmt.OK,
+            "The tirex-tracker is optional and not supported on this operating system. It will not be used.",
+        )
+        for platform in ["darwin", "win32"]:
+            with (
+                self.subTest(platform=platform),
+                patch("tira.io_utils.sys.platform", platform),
+                patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=None),
+                patch("tira.io_utils.tira_home_exists", return_value=(_fmt.OK, "home")),
+                patch("tira.io_utils.verify_docker_installation", return_value=(_fmt.OK, "docker")),
+                patch("tira.io_utils.verify_docker_mounts_are_read_and_writable", return_value=(_fmt.OK, "mounts")),
+                patch("tira.io_utils.os.system"),
+                patch("tira.io_utils.log_message") as log_message,
+                redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(_fmt.OK, verify_tira_installation(local_only=True))
+                log_message.assert_any_call(tracker_result[1], _fmt.OK)
+
+    def test_verify_tira_installation_warns_when_tracker_is_missing_on_linux(self):
+        with (
+            patch("tira.io_utils.sys.platform", "linux"),
+            patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=None),
+            patch("tira.io_utils.tira_home_exists", return_value=(_fmt.OK, "home")),
+            patch("tira.io_utils.verify_docker_installation", return_value=(_fmt.OK, "docker")),
+            patch("tira.io_utils.verify_docker_mounts_are_read_and_writable", return_value=(_fmt.OK, "mounts")),
+            patch("tira.io_utils.os.system"),
+            patch("tira.io_utils.log_message") as log_message,
+            redirect_stdout(io.StringIO()),
+        ):
+            actual = verify_tira_installation(local_only=True)
+
+        self.assertEqual(_fmt.WARN, actual)
+        log_message.assert_any_call(
+            "The tirex-tracker is not available. Experimental metadata will not be tracked.", _fmt.WARN
+        )
+
+    def test_verify_tira_installation_warns_when_tracker_is_broken(self):
+        actual, _ = self._verify_local_installation_with_tracker_result((_fmt.WARN, "broken"))
+        self.assertEqual(_fmt.WARN, actual)
+
+    def test_verify_tira_installation_stops_at_first_error_and_skips_tracker(self):
+        with (
+            patch("tira.io_utils.tira_home_exists", return_value=(_fmt.OK, "home")),
+            patch("tira.io_utils.verify_docker_installation", return_value=(_fmt.ERROR, "no docker")),
+            patch("tira.io_utils.verify_docker_mounts_are_read_and_writable") as mounts,
+            patch("tira.io_utils.verify_tirex_tracker") as tracker,
+            patch("tira.io_utils.os.system"),
+            patch("tira.io_utils.log_message"),
+        ):
+            actual = verify_tira_installation(local_only=True)
+
+        self.assertEqual(_fmt.ERROR, actual)
+        mounts.assert_not_called()
+        tracker.assert_not_called()
+
     def test_tee_string_io_writes_to_internal_io_and_buffer(self):
         sink = io.StringIO()
         tee = TeeStringIO(sink)
@@ -263,12 +332,36 @@ scores"""
             verify_tirex_tracker(),
         )
 
+    @patch("tira.io_utils.sys.platform", "linux")
     @patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=None)
     def test_verify_tirex_tracker_warns_when_tracker_is_missing(self, _tracker_path):
         self.assertEqual(
             (_fmt.WARN, "The tirex-tracker is not available. Experimental metadata will not be tracked."),
             verify_tirex_tracker(),
         )
+
+    @patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=None)
+    def test_verify_tirex_tracker_is_ok_when_unsupported_on_non_linux(self, _tracker_path):
+        expected = (
+            _fmt.OK,
+            "The tirex-tracker is optional and not supported on this operating system. It will not be used.",
+        )
+        for platform in ["darwin", "win32"]:
+            with self.subTest(platform=platform), patch("tira.io_utils.sys.platform", platform):
+                self.assertEqual(expected, verify_tirex_tracker())
+
+    @patch("tira.io_utils.sys.platform", "darwin")
+    @patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=Path("/tmp/tracked"))
+    @patch(
+        "tira.io_utils.check_output",
+        return_value=b"Measures runtime, energy, and many other metrics of a specifed command.\n",
+    )
+    def test_verify_tirex_tracker_probes_available_tracker_on_non_linux(self, check_output, _tracker_path):
+        self.assertEqual(
+            (_fmt.OK, "The tirex-tracker works and will track experimental metadata."),
+            verify_tirex_tracker(),
+        )
+        check_output.assert_called_once_with(["/tmp/tracked", "--help"])
 
     @patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=Path("/tmp/tracked"))
     @patch("tira.io_utils.check_output", side_effect=CalledProcessError(1, ["/tmp/tracked", "--help"]))

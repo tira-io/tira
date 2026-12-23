@@ -5,6 +5,9 @@ on:
   workflow_dispatch: {}
   pull_request: {}
 
+permissions:
+  contents: read
+
 jobs:
   backend-tests:
     runs-on: ubuntu-24.04
@@ -39,6 +42,7 @@ jobs:
         working-directory: ${{github.workspace}}/application
         run: |
           pip3 install .[dev,test]
+          pip3 install --no-deps git+https://github.com/mam10eks/diffir
           echo -e '\ntira_s3_config:\n  s3_bucket: none' >> ./config/tira-application-config.yml
           touch ~/.s3cfg
           make setup

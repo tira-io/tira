@@ -160,6 +160,12 @@ def api_key_is_valid():
 
 def verify_tirex_tracker():
     tracker = find_tirex_tracker_executable_or_none()
+    if tracker is None and sys.platform != "linux":
+        return (
+            _fmt.OK,
+            "The tirex-tracker is optional and not supported on this operating system. It will not be used.",
+        )
+
     if tracker is None:
         return (
             _fmt.WARN,

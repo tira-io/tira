@@ -7,10 +7,10 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
 from ... import tira_model as model
-
-logger = logging.getLogger("cache_daemon")
 from ...git_runner import all_git_runners
 from ...tira_model import get_all_reranking_datasets, get_git_integration
+
+logger = logging.getLogger("cache_daemon")
 
 
 class Command(BaseCommand):
@@ -20,7 +20,7 @@ class Command(BaseCommand):
         while True:
             time.sleep(int(sleep_time))
             print(
-                f"{datetime.datetime.now()}: Start loop to keep the running softwares fresh (slept for {int(sleep_time)} seconds)..."
+                f"{datetime.datetime.now()}: Start loop to keep the running softwares fresh (slept for {int(sleep_time)} seconds)..."  # noqa: E501
             )
             for task in model.get_tasks():
                 if task is None:

@@ -601,7 +601,7 @@ def add_docker_software_mounts(docker_software: "dict[str, Any]", mounts: str) -
     model.add_docker_software_mounts(docker_software, mounts)
 
 
-def add_docker_software(
+def add_docker_software(  # noqa: C901
     task_id: str,
     vm_id: str,
     image: str,
@@ -1194,8 +1194,8 @@ def create_re_rank_output_on_dataset(
     raw_command = raw_command.replace("$outputDir", "/tira-output/current-output")
     raw_command = raw_command.replace("$inputDataset", "/tira-input/current-input")
 
-    # docker run --rm -ti --entrypoint sh -v ${PWD}:/data -v /mnt/ceph/tira/data/datasets/training-datasets/ir-benchmarks/clueweb12-trec-misinfo-2019-20240214-training/:/irds-data/:ro docker.io/webis/tira-ir-datasets-starter:0.0.56
-    # export TIRA_INPUT_DATASET=/irds-data/ /irds_cli.sh --ir_datasets_id ignored --rerank /data/output-run/ --input_dataset_directory /irds-data/
+    # docker run --rm -ti --entrypoint sh -v ${PWD}:/data -v /mnt/ceph/tira/data/datasets/training-datasets/ir-benchmarks/clueweb12-trec-misinfo-2019-20240214-training/:/irds-data/:ro docker.io/webis/tira-ir-datasets-starter:0.0.56  # noqa: E501
+    # export TIRA_INPUT_DATASET=/irds-data/ /irds_cli.sh --ir_datasets_id ignored --rerank /data/output-run/ --input_dataset_directory /irds-data/  # noqa: E501
     # command = [
     #    [
     #        "sudo",

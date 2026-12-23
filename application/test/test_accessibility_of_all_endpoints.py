@@ -42,7 +42,7 @@ class TestAccessibilityOfEndpoints(TestCase):
     @classmethod
     def tearDownClass(cls):
         pass
-"""
+"""  # noqa: E501
 
 
 class TestAccessibilityOfEndpointsForAdminUser(TestCase):

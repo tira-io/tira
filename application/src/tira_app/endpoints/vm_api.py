@@ -487,7 +487,7 @@ def load_notebook(upload_dir: Path) -> "Optional[dict[str, Optional[str]]]":
     return None
 
 
-def _parse_metadata_from_upload(upload_dir: Path) -> "dict[str, Any]":
+def _parse_metadata_from_upload(upload_dir: Path) -> "dict[str, Any]":  # noqa: C901
     has_metadata = False
     metadata_git_repo = None
     metadata_has_notebook = False
@@ -550,7 +550,7 @@ def _parse_metadata_from_upload(upload_dir: Path) -> "dict[str, Any]":
 @csrf_exempt
 @permission_classes([])
 @authentication_classes([])
-def anonymous_upload(request: "HttpRequest", dataset_id: str) -> HttpResponse:
+def anonymous_upload(request: "HttpRequest", dataset_id: str) -> HttpResponse:  # noqa: C901
     if request.method == "POST":
         try:
             if not dataset_id or dataset_id is None or dataset_id == "None":
@@ -588,7 +588,7 @@ def anonymous_upload(request: "HttpRequest", dataset_id: str) -> HttpResponse:
                     json.dumps(
                         {
                             "status": 1,
-                            "message": f"The dataset {html.escape(dataset_id)} is deprecated and therefore allows no uploads.",
+                            "message": f"The dataset {html.escape(dataset_id)} is deprecated and therefore allows no uploads.",  # noqa: E501
                         }
                     )
                 )
@@ -599,7 +599,7 @@ def anonymous_upload(request: "HttpRequest", dataset_id: str) -> HttpResponse:
                     json.dumps(
                         {
                             "status": 1,
-                            "message": f"The dataset {html.escape(dataset_id)} is deprecated and therefore allows no uploads.",
+                            "message": f"The dataset {html.escape(dataset_id)} is deprecated and therefore allows no uploads.",  # noqa: E501
                         }
                     )
                 )
@@ -689,7 +689,7 @@ def add_upload(request: "HttpRequest", task_id: str, vm_id: str) -> HttpResponse
 @csrf_exempt
 @check_permissions
 @check_resources_exist("json")
-def docker_software_add(request: "HttpRequest", task_id: str, vm_id: str) -> HttpResponse:
+def docker_software_add(request: "HttpRequest", task_id: str, vm_id: str) -> HttpResponse:  # noqa: C901
     if request.method == "POST":
         if not task_id or task_id is None or task_id == "None":
             return JsonResponse({"status": 1, "message": "Please specify the associated task_id."})
@@ -1022,7 +1022,7 @@ def __rendered_references(task_id: str, vm_id: str, run: dict[str, str]) -> tupl
   title =                    {{The Information Retrieval Experiment Platform}},
   todo =                     {annote, doi, editor, pages, url, videourl},
   year =                     2023
-}"""
+}"""  # noqa: E501
 
     if run["software"] == "MonoT5 3b (tira-ir-starter-gygaggle)":
         markdown_references["run"] = (
@@ -1056,7 +1056,7 @@ def __rendered_references(task_id: str, vm_id: str, run: dict[str, str]) -> tupl
   timestamp = {Mon, 20 Mar 2023 15:35:34 +0100},
   biburl    = {https://dblp.org/rec/conf/sigir/LinMLYPN21.bib},
   bibsource = {dblp computer science bibliography, https://dblp.org}
-}"""
+}"""  # noqa: E501
 
     if run["software"] == "DLH (tira-ir-starter-pyterrier)":
         markdown_references["run"] = (
@@ -1094,7 +1094,7 @@ def __rendered_references(task_id: str, vm_id: str, run: dict[str, str]) -> tupl
   timestamp = {Tue, 02 Nov 2021 12:01:17 +0100},
   biburl    = {https://dblp.org/rec/conf/cikm/MacdonaldTMO21.bib},
   bibsource = {dblp computer science bibliography, https://dblp.org}
-}"""
+}"""  # noqa: E501
 
     print(run)
     ret_bib = ""
@@ -1224,7 +1224,7 @@ def software_details(request: "HttpRequest", task_id: str, vm_id: str, software_
 
 @check_permissions
 @check_resources_exist("json")
-def run_execute_docker_software(
+def run_execute_docker_software(  # noqa: C901
     request: "HttpRequest",
     task_id: "Optional[str]",
     vm_id: "Optional[str]",
@@ -1411,7 +1411,7 @@ def run_execute_docker_software(
                         return JsonResponse(
                             {
                                 "status": 1,
-                                "message": f"Run {run_id} must be from your own submission on this dataset or published by administrators.",
+                                "message": f"Run {run_id} must be from your own submission on this dataset or published by administrators.",  # noqa: E501
                             }
                         )
 
@@ -1493,7 +1493,7 @@ def run_execute_docker_software(
         return JsonResponse(
             {
                 "status": 1,
-                "message": "No worker queue is registered for the requested resources. This might be a short term hiccup.",
+                "message": "No worker queue is registered for the requested resources. This might be a short term hiccup.",  # noqa: E501
             }
         )
 

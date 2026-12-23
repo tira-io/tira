@@ -81,7 +81,7 @@ class TestTaskSubmissions(unittest.TestCase):
 
             self.assertEqual("evaluator-docker-tag", actual)
             client.build_docker_image_from_code.assert_called_once_with(
-                evaluator_dir.resolve(), unittest.mock.ANY, False, docker_file=None
+                evaluator_dir.resolve(), unittest.mock.ANY, False, docker_file=None, allow_without_git=False
             )
 
     def test_evaluator_image_is_built_with_configured_dockerfile(self):
@@ -103,6 +103,7 @@ class TestTaskSubmissions(unittest.TestCase):
                 unittest.mock.ANY,
                 False,
                 docker_file=evaluator_dir.resolve() / "Dockerfile.eval",
+                allow_without_git=False,
             )
 
     @patch.object(TiraClient, "clone_git_repository")
@@ -122,7 +123,11 @@ class TestTaskSubmissions(unittest.TestCase):
 
         self.assertEqual("evaluator-docker-tag", actual)
         client.build_docker_image_from_code.assert_called_once_with(
-            Path("/tmp/cloned-repository/evaluator"), unittest.mock.ANY, False, docker_file=None
+            Path("/tmp/cloned-repository/evaluator"),
+            unittest.mock.ANY,
+            False,
+            docker_file=None,
+            allow_without_git=False,
         )
 
     def test_fails_for_non_existing_directory(self):

@@ -11,7 +11,7 @@ from tqdm import tqdm
 
 from .. import model as modeldb
 from ..proto import TiraClientWebMessages_pb2 as modelpb
-from ..util import auto_reviewer, extract_year_from_dataset_id
+from ..util import auto_reviewer
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger("tira")
 
 
-def _parse_run(run_id: str, task_id: str, run_proto: modelpb.Run, vm: str, dataset: str) -> modeldb.Run:
+def _parse_run(run_id: str, task_id: str, run_proto: modelpb.Run, vm: str, dataset: str) -> modeldb.Run:  # noqa: C901
     def __get_docker_software() -> "Optional[modeldb.DockerSoftware]":
         if "docker-software-" not in run_proto.softwareId:
             return None
@@ -196,7 +196,7 @@ def parse_runs_for_vm(runs_dir_path: "Path", dataset_id: str, vm_id: str, verbos
             logger.exception(e)
 
 
-def parse_run(runs_dir_path: "Path", dataset_id: str, vm_id: str, run_id: str) -> str:
+def parse_run(runs_dir_path: "Path", dataset_id: str, vm_id: str, run_id: str) -> str:  # noqa: C901
     run_dir = runs_dir_path / dataset_id / vm_id / run_id
     return_message = ""
 

@@ -285,6 +285,10 @@ available, run the same command without ``--skip-baseline``:
 The task is locally ready when this command successfully packages both data partitions, builds and executes the
 baseline, validates its output, and evaluates it with the configured evaluator.
 
+A dry-run works in any directory, also without Git. The real upload requires a Git repository with a commit, a remote,
+and a clean working tree. TIRA only stores the *reference* to the evaluator image, so publish the image and use its
+pullable name in ``tira_configs.evaluator.image`` before the real upload. A directory is only built locally.
+
 Record the successful command, evaluator image digest, and relevant tool versions in the repository README so another
 person or agent can reproduce the result.
 

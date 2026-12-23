@@ -184,7 +184,7 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="task/<str:task_id>/user/<str:vm_id>/dataset/<str:dataset_id>/view/<str:run_id>/metadata/<str:metadata>",
+        url_pattern="task/<str:task_id>/user/<str:vm_id>/dataset/<str:dataset_id>/view/<str:run_id>/metadata/<str:metadata>",  # noqa: E501
         params={
             "task_id": "shared-task-1",
             "dataset_id": f"dataset-1-{now}-training",
@@ -879,7 +879,7 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="grpc/<str:task_id>/<str:vm_id>/run_execute/docker/<str:dataset_id>/<str:docker_software_id>/<str:docker_resources>/<str:rerank_dataset>",
+        url_pattern="grpc/<str:task_id>/<str:vm_id>/run_execute/docker/<str:dataset_id>/<str:docker_software_id>/<str:docker_resources>/<str:rerank_dataset>",  # noqa: E501
         params={
             "task_id": "shared-task-1",
             "vm_id": "does-not-exist",
@@ -897,7 +897,7 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="grpc/<str:task_id>/<str:vm_id>/run_execute/docker/<str:dataset_id>/<str:docker_software_id>/<str:docker_resources>/<str:rerank_dataset>",
+        url_pattern="grpc/<str:task_id>/<str:vm_id>/run_execute/docker/<str:dataset_id>/<str:docker_software_id>/<str:docker_resources>/<str:rerank_dataset>",  # noqa: E501
         params={
             "task_id": "shared-task-1",
             "vm_id": PARTICIPANT.split("_")[-1],
@@ -932,7 +932,7 @@ API_ACCESS_MATRIX = [
     # TODO Add later
     # route_to_test(
     #    url_pattern='grpc/<str:vm_id>/run_eval/<str:dataset_id>/<str:run_id>',
-    #    params={'vm_id': PARTICIPANT.split('_')[-1], 'dataset_id': f'dataset-1-{now}-training', 'run_id': 'run-1-example_participant'},
+    #    params={'vm_id': PARTICIPANT.split('_')[-1], 'dataset_id': f'dataset-1-{now}-training', 'run_id': 'run-1-example_participant'},  # noqa: E501
     #    group_to_expected_status_code={
     #        ADMIN: 200,
     #        GUEST: 302,
@@ -1613,9 +1613,9 @@ API_ACCESS_MATRIX = [
         group_to_expected_status_code={
             ADMIN: 200,
             GUEST: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
-            PARTICIPANT: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
+            PARTICIPANT: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?  # noqa: E501
             ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
+            ORGANIZER_WRONG_TASK: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?  # noqa: E501
         },
     ),
     route_to_test(
@@ -1630,7 +1630,7 @@ API_ACCESS_MATRIX = [
             GUEST: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
             PARTICIPANT: 302,
             # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
-            ORGANIZER: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
+            ORGANIZER: 302,  # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?  # noqa: E501
             ORGANIZER_WRONG_TASK: 302,
             # TODO: Is this inconsistent with api/review/<str:dataset_id>/<str:vm_id>/<str:run_id> above?
         },

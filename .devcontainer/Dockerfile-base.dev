@@ -118,7 +118,7 @@ WORKDIR /workspaces/tira
 RUN cd frontend && yarn install --frozen-lockfile
 RUN cd python-client && pip3 install -e .[test,dev,ir]
 RUN cd worker && pip3 install -e .[test]
-RUN cd application && pip3 install -e .[test,dev]
+RUN cd application && pip3 install -e .[test,dev] && pip3 install --no-deps git+https://github.com/mam10eks/diffir
 
 # Delete the source again now that all dependencies are installed (see comment above).
 RUN rm -rf /workspaces/tira && mkdir -p /workspaces/tira && chown ubuntu:ubuntu /workspaces/tira
