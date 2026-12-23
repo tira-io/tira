@@ -1,0 +1,680 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Participating in a Shared Task" href="participate.html"><link rel="prev" title="Introduction" href="intro.html">
+        <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Tutorial: Your First Submission to TIRA - TIRA</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/umlet.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=55730460" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">TIRA</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="https://assets.tira.io/tira-icons/tira-logo.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Tutorial: Your First Submission to TIRA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="participate.html">Participating in a Shared Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tiracli.html">TIRA CLI</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="python-client.html">Python Client</a><input aria-label="Toggle navigation of Python Client" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="python-client/tiraclient.html">TIRA Client</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python-client/pyterrier.html">Pyterrier Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="python-client/ir-datasets.html">IR-Datasets Integration</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/organizing-tasks.html">Organizing Tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/hot-phase-routine.html">Routine Tasks During the Hot Phase</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../organizers/deployment/index.html">Deployment</a><input aria-label="Toggle navigation of Deployment" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/application.html">Deploying the Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/frontend.html">Deploying the Frontend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/demo.html">Demo Deployment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/contributing/index.html">Contributing</a><input aria-label="Toggle navigation of Contributing" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/contributing/internals.html">Internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/contributing/guidelines.html">Code Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../development/devenvironment.html">Development Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/frontend/index.html">Frontend Development</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/backend/index.html">Backend Development</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/python-client/index.html">Developing the Python Client</a><input aria-label="Toggle navigation of Developing the Python Client" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/python-client/workflow.html">Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/python-client/subcommands.html">CLI Commands</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../development/documentation.html">Adding Documentation</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/specification/index.html">Specification</a><input aria-label="Toggle navigation of Specification" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/specification/userstories.html">User Stories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/specification/architecture.html">Architecture</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../development/specification/restapi/index.html">REST-API</a><input aria-label="Toggle navigation of REST-API" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../development/specification/restapi/guidelines.html">Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../development/specification/technology/index.html">Technology</a><input aria-label="Toggle navigation of Technology" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../development/specification/technology/jwt.html">JSON Web Token (JWT)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../development/changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/license.html">License</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Indices</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/tira-io/tira/blob/development/documentation/participants/tutorial.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/tira-io/tira/edit/development/documentation/participants/tutorial.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="tutorial-your-first-submission-to-tira">
+<span id="participant-tutorial"></span><h1>Tutorial: Your First Submission to TIRA<a class="headerlink" href="#tutorial-your-first-submission-to-tira" title="Link to this heading">¶</a></h1>
+<p>This tutorial takes you from a fresh machine to a code submission on TIRA. You first build and test everything locally,
+and you only need an account for the last levels:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 8.0%" />
+<col style="width: 32.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Goal</p></th>
+<th class="head"><p>What you learn</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>Install and verify</p></td>
+<td><p>Install <code class="docutils literal notranslate"><span class="pre">tira-cli</span></code> and check with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code> that your machine can run TIRA submissions.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>A first approach</p></td>
+<td><p>The contract of every approach: read <code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code>, write <code class="docutils literal notranslate"><span class="pre">$outputDir</span></code>, and bundle everything in a Docker
+image.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>Test locally</p></td>
+<td><p>A <strong>dry-run</strong> builds your image, runs it on a public dataset of the task, and validates the output format.
+Nothing is uploaded.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>Fix problems</p></td>
+<td><p>How to read the validation messages.</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Submit</p></td>
+<td><p>Register, log in, and upload your code with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>Execute and inspect</p></td>
+<td><p>Run the approach on TIRA, look at the evaluation, and download the results.</p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>Real-world approaches</p></td>
+<td><p>Models, LLMs, environment variables, and extra data.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The example approach lives in the TIRA repository at
+<a class="reference external" href="https://github.com/tira-io/tira/tree/main/documentation/participants/tutorial-example">documentation/participants/tutorial-example</a>
+and was tested against the public smoke test of the task <code class="docutils literal notranslate"><span class="pre">wows-eval</span></code>. All steps work the same for every other task,
+only the output format differs. Organizers can follow the <a class="reference internal" href="../organizers/tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> to see the other side.</p>
+<section id="level-0-install-and-verify">
+<h2>Level 0: Install and Verify<a class="headerlink" href="#level-0-install-and-verify" title="Link to this heading">¶</a></h2>
+<p>You need Python 3, Git, and a running Docker (Docker Desktop, or Docker Engine with your user in the <code class="docutils literal notranslate"><span class="pre">docker</span></code>
+group).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>tira
+tira-cli<span class="w"> </span>verify-installation<span class="w"> </span>--local-only
+</pre></div>
+</div>
+<p>A valid installation prints:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>✓ TIRA home is writable.
+✓ Docker is installed (socket: unix:///var/run/docker.sock).
+✓ Docker mounts are read- and writable.
+✓ The tirex-tracker works and will track experimental metadata.
+
+Result:
+✓ Your TIRA installation is valid.
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--local-only</span></code> skips the checks that need an account. Without it, <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code> also checks your
+API key and that your Docker images can be built and pushed to TIRA, so run it once more at level 4.</p>
+</section>
+<section id="level-1-a-first-approach">
+<h2>Level 1: A First Approach<a class="headerlink" href="#level-1-a-first-approach" title="Link to this heading">¶</a></h2>
+<p>TIRA makes minimal requirements. An approach is a directory with a <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code>. When the container starts, TIRA
+sets two environment variables:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">inputDataset</span></code>: the directory with the inputs. The format depends on the task.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputDir</span></code>: the (empty) directory where your approach must write its predictions.</p></li>
+</ul>
+<p>The task description tells you which files to read and write. In this tutorial, we use the smoke test of the task
+<code class="docutils literal notranslate"><span class="pre">wows-eval</span></code>: <code class="docutils literal notranslate"><span class="pre">inputs.jsonl</span></code> contains one JSON object per line with an <code class="docutils literal notranslate"><span class="pre">id</span></code>, a <code class="docutils literal notranslate"><span class="pre">query</span></code>, and a passage
+(<code class="docutils literal notranslate"><span class="pre">unknown</span></code>). The approach must write <code class="docutils literal notranslate"><span class="pre">outputs.jsonl</span></code> with an <code class="docutils literal notranslate"><span class="pre">id</span></code> and a <code class="docutils literal notranslate"><span class="pre">probability_relevant</span></code> for each line.</p>
+<p>The approach estimates the relevance by the fraction of query terms that occur in the passage:</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">my-approach/run.py</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;A first approach: the relevance of a passage is the fraction of query terms that it contains.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">input_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;inputDataset&quot;</span><span class="p">])</span>
+<span class="n">output_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">&quot;outputDir&quot;</span><span class="p">])</span>
+<span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">terms</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;\w+&quot;</span><span class="p">,</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()))</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">input_dir</span> <span class="o">/</span> <span class="s2">&quot;inputs.jsonl&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;outputs.jsonl&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">src</span><span class="p">:</span>
+        <span class="n">instance</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="n">query_terms</span> <span class="o">=</span> <span class="n">terms</span><span class="p">(</span><span class="n">instance</span><span class="p">[</span><span class="s2">&quot;query&quot;</span><span class="p">])</span>
+        <span class="n">overlap</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">query_terms</span> <span class="o">&amp;</span> <span class="n">terms</span><span class="p">(</span><span class="n">instance</span><span class="p">[</span><span class="s2">&quot;unknown&quot;</span><span class="p">]))</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">query_terms</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">target</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">instance</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">],</span> <span class="s2">&quot;probability_relevant&quot;</span><span class="p">:</span> <span class="n">overlap</span><span class="p">})</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">my-approach/Dockerfile</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-docker notranslate"><div class="highlight"><pre><span></span><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+
+<span class="k">COPY</span><span class="w"> </span>run.py<span class="w"> </span>/run.py
+
+<span class="c"># TIRA passes the data via the environment variables inputDataset and outputDir.</span>
+<span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;python3&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;/run.py&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">ENTRYPOINT</span></code> is the command that TIRA runs. If your image has no entrypoint, pass the full command via
+<code class="docutils literal notranslate"><span class="pre">--command</span></code>, e.g., <code class="docutils literal notranslate"><span class="pre">--command</span> <span class="pre">'python3</span> <span class="pre">/run.py'</span></code>.</p>
+</div>
+</section>
+<section id="level-2-test-locally-with-a-dry-run">
+<h2>Level 2: Test Locally with a Dry-Run<a class="headerlink" href="#level-2-test-locally-with-a-dry-run" title="Link to this heading">¶</a></h2>
+<p>Run the approach on the task’s public dataset without uploading anything:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>code-submission<span class="w"> </span>--path<span class="w"> </span>my-approach<span class="w"> </span>--task<span class="w"> </span>wows-eval<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> downloads the dataset into your TIRA cache, builds the Docker image, runs it on the dataset
+(<code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code> and <code class="docutils literal notranslate"><span class="pre">$outputDir</span></code> point to temporary directories), and validates the output:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>✓ The dataset pointwise-smoke-test-20250128-training is available locally.
+✓ The code in my-approach is not in a git repository (fine for a dry-run).
+✓ The code is embedded into the docker image my-approach-e7a3d.
+✓ The docker image produced valid outputs on the dataset pointwise-smoke-test-20250128-training.
+  (You can verify them at /tmp/tira-262_ab82)
+</pre></div>
+</div>
+<p>A dry-run works in any directory. It does not need a Git repository, commits, a remote, or a clean working tree, so
+you can iterate quickly. Use <code class="docutils literal notranslate"><span class="pre">--dataset</span> <span class="pre">&lt;dataset-id&gt;</span></code> to select a specific dataset, otherwise a public dataset of the
+task is used.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>The sandbox on TIRA has <strong>no internet access</strong>. A dry-run does not enforce this, so test with your network disabled
+or make sure that models and data are part of the image (see level 6).</p>
+</div>
+</section>
+<section id="level-3-fix-problems">
+<h2>Level 3: Fix Problems<a class="headerlink" href="#level-3-fix-problems" title="Link to this heading">¶</a></h2>
+<p>Validation errors name the problem and the offending line. If the example forgets the output field, the dry-run stops
+with:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>The output is not valid. Problems: The json line misses the required field &quot;probability_relevant&quot;: &quot;{&quot;id&quot;: ...}&quot;.
+</pre></div>
+</div>
+<p>Typical problems:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Cause and fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">output</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">valid</span></code></p></td>
+<td><p>The output does not match the format of the task. Compare your output (the path is printed) with the task
+description.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Building</span> <span class="pre">the</span> <span class="pre">docker</span> <span class="pre">image</span> <span class="pre">failed</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">build</span></code> output above the message tells you what failed.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">dockerfile</span> <span class="pre">...</span> <span class="pre">exists</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--path</span></code> must be the directory with the <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code>, or pass <code class="docutils literal notranslate"><span class="pre">--file</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Neither</span> <span class="pre">Docker</span> <span class="pre">nor</span> <span class="pre">Podman</span> <span class="pre">is</span> <span class="pre">installed</span></code></p></td>
+<td><p>Start Docker and run <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code> again.</p></td>
+</tr>
+<tr class="row-even"><td><p>Images build but TIRA rejects them</p></td>
+<td><p>Docker Desktop with containerd can produce incompatible images, see level 4.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For a fast edit-run cycle, run your code directly on the data you find in the printed output directory and use
+<code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">evaluate</span></code> to evaluate your predictions locally, if the truths of the dataset are public:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>evaluate<span class="w"> </span>--predictions<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;
+</pre></div>
+</div>
+</section>
+<section id="level-4-submit">
+<h2>Level 4: Submit<a class="headerlink" href="#level-4-submit" title="Link to this heading">¶</a></h2>
+<ol class="arabic">
+<li><p>Create an account on <a class="reference external" href="https://www.tira.io">tira.io</a> (or on the TIRA instance of your shared task), open the
+task page, and click <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code>, and later <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>.</p></li>
+<li><p>Log in with your token from the <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code> page. This stores it in your TIRA home directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>login<span class="w"> </span>--token<span class="w"> </span>&lt;YOUR-TOKEN&gt;
+</pre></div>
+</div>
+</li>
+<li><p>Put your approach into a Git repository, commit everything, and add a remote. TIRA records where the code came
+from, so a real submission requires a <strong>clean</strong> repository:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>my-approach
+git<span class="w"> </span>init<span class="w"> </span>-b<span class="w"> </span>main
+git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>https://github.com/&lt;you&gt;/my-approach.git
+git<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;My first approach&quot;</span>
+git<span class="w"> </span>status<span class="w">    </span><span class="c1"># nothing to commit, working tree clean</span>
+</pre></div>
+</div>
+</li>
+<li><p>Verify the complete installation, including the credentials:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>verify-installation<span class="w"> </span>--task<span class="w"> </span>wows-eval<span class="w"> </span>--team<span class="w"> </span>&lt;YOUR-TEAM-ID&gt;
+</pre></div>
+</div>
+<p>Use your team ID from the task on TIRA.</p>
+</li>
+<li><p>Upload. Without <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>, TIRA also runs the image on a spot-check dataset before the upload:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>code-submission<span class="w"> </span>--path<span class="w"> </span>.<span class="w"> </span>--task<span class="w"> </span>wows-eval
+</pre></div>
+</div>
+</li>
+</ol>
+<p>Resubmit after every change (commit first). Each submission records the Git repository and commit, so that the
+organizers and you can reproduce it.</p>
+</section>
+<section id="level-5-execute-and-inspect">
+<h2>Level 5: Execute and Inspect<a class="headerlink" href="#level-5-execute-and-inspect" title="Link to this heading">¶</a></h2>
+<p>An uploaded approach is just a registered image, and it must still be executed on datasets:</p>
+<ul>
+<li><p>In the web interface, open the task page, select your approach, choose a dataset and the resources, and click
+<code class="docutils literal notranslate"><span class="pre">RUN</span></code>.</p></li>
+<li><p>Or from the command line:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>run<span class="w"> </span>remote<span class="w"> </span>--approach<span class="w"> </span>wows-eval/&lt;your-team&gt;/&lt;approach-name&gt;<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;
+</pre></div>
+</div>
+</li>
+</ul>
+<p>For public datasets, you directly see outputs and evaluation. For private test datasets, organizers review the
+outputs and contact you if there are errors. Download your outputs and evaluations later with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>download<span class="w"> </span>--approach<span class="w"> </span>wows-eval/&lt;your-team&gt;/&lt;approach-name&gt;<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;<span class="w"> </span>--all-runs<span class="w"> </span>--output<span class="w"> </span>runs
+</pre></div>
+</div>
+<p>To re-run any registered approach on your own machine, see <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">run</span> <span class="pre">local</span></code> in <a class="reference internal" href="tiracli.html"><span class="doc">TIRA CLI</span></a>.</p>
+</section>
+<section id="level-6-real-world-approaches">
+<h2>Level 6: Real-World Approaches<a class="headerlink" href="#level-6-real-world-approaches" title="Link to this heading">¶</a></h2>
+<p>Real approaches need more than the standard library. Because the sandbox has no internet, everything must be
+available offline:</p>
+<ul class="simple">
+<li><p><strong>Python dependencies</strong>: install them in the <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> (<code class="docutils literal notranslate"><span class="pre">RUN</span> <span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">-r</span> <span class="pre">requirements.txt</span></code>).</p></li>
+<li><p><strong>Hugging Face models</strong>: either download them in the <code class="docutils literal notranslate"><span class="pre">Dockerfile</span></code> or reuse your local cache. With
+<code class="docutils literal notranslate"><span class="pre">--mount-hf-model</span> <span class="pre">&lt;model&gt;</span> <span class="pre">...</span></code> models from <code class="docutils literal notranslate"><span class="pre">$HOME/.cache/huggingface/hub</span></code> are mounted into the container, so
+that the image stays small. The integrations for Hugging Face, PyTerrier, and <code class="docutils literal notranslate"><span class="pre">ir_datasets</span></code> work inside and outside
+the sandbox, see <a class="reference internal" href="intro.html"><span class="doc">Introduction</span></a>.</p></li>
+<li><p><strong>Hosted LLMs</strong>: the sandbox offers a REST API for models, see <a class="reference internal" href="llms-via-rest-api.html"><span class="doc">Usage of LLMs via REST API</span></a>. Pass secrets (e.g., an API
+key for local tests) with <code class="docutils literal notranslate"><span class="pre">--forward-environment-variable</span> <span class="pre">NAME</span></code>.</p></li>
+<li><p><strong>Other runs and data</strong>: <code class="docutils literal notranslate"><span class="pre">--mount-directory</span> <span class="pre">'$variable=DIRECTORY/RUN'</span></code> mounts a local directory or the output of
+another approach (read-only), available as <code class="docutils literal notranslate"><span class="pre">$variable</span></code>. <code class="docutils literal notranslate"><span class="pre">--mount-cache</span></code> does the same on a writable copy.</p></li>
+<li><p><strong>Network access</strong>: if the task allows it, mark the approach with <code class="docutils literal notranslate"><span class="pre">--allow-network</span></code>.</p></li>
+<li><p><strong>Different platform</strong>: <code class="docutils literal notranslate"><span class="pre">--platform</span> <span class="pre">host</span></code> builds for your CPU architecture to test locally (e.g., on Apple
+Silicon). Only <code class="docutils literal notranslate"><span class="pre">linux/amd64</span></code> images run on TIRA.</p></li>
+<li><p><strong>Workflows</strong>: a few tasks (e.g., TREC AutoJudge or PAN watermarking) need properties set via
+<code class="docutils literal notranslate"><span class="pre">--set</span> <span class="pre">'key=value'</span></code>. The task description says so.</p></li>
+</ul>
+<p>Check all options with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span> <span class="pre">--help</span></code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Automate submissions with GitHub Actions or another CI system: install <code class="docutils literal notranslate"><span class="pre">tira</span></code>, run <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">login</span> <span class="pre">--token</span>
+<span class="pre">$TIRA_TOKEN</span></code>, and call <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span></code> on every commit to your main branch.</p>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="participate.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Participating in a Shared Task</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="intro.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Introduction</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2024, Webis
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/tira-io/tira" aria-label="GitHub">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Tutorial: Your First Submission to TIRA</a><ul>
+<li><a class="reference internal" href="#level-0-install-and-verify">Level 0: Install and Verify</a></li>
+<li><a class="reference internal" href="#level-1-a-first-approach">Level 1: A First Approach</a></li>
+<li><a class="reference internal" href="#level-2-test-locally-with-a-dry-run">Level 2: Test Locally with a Dry-Run</a></li>
+<li><a class="reference internal" href="#level-3-fix-problems">Level 3: Fix Problems</a></li>
+<li><a class="reference internal" href="#level-4-submit">Level 4: Submit</a></li>
+<li><a class="reference internal" href="#level-5-execute-and-inspect">Level 5: Execute and Inspect</a></li>
+<li><a class="reference internal" href="#level-6-real-world-approaches">Level 6: Real-World Approaches</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=8a448e45"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    </body>
+</html>

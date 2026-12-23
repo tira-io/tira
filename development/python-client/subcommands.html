@@ -6,12 +6,12 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Adding Documentation" href="../documentation.html"><link rel="prev" title="Workflow" href="workflow.html">
         <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>CLI Commands - TIRA</title>
-      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/umlet.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=55730460" />
     
@@ -199,6 +199,7 @@
   <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../participants/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../participants/tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../participants/participate.html">Participating in a Shared Task</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../participants/llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../participants/tiracli.html">TIRA CLI</a></li>
@@ -212,6 +213,7 @@
 <p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../organizers/tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/organizing-tasks.html">Organizing Tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
@@ -221,6 +223,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/frontend.html">Deploying the Frontend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/demo.html">Demo Deployment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
 </ul>
 </li>
 </ul>
@@ -309,7 +313,7 @@
 <p>Currently, all TIRA CLI subcommands live within <code class="docutils literal notranslate"><span class="pre">python-client/tira/tira_cli.py</span></code>. For this tutorial we will create a
 new subcommand <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">repeat</span> <span class="pre">&lt;number&gt;</span> <span class="pre">--text</span> <span class="pre">&lt;text&gt;</span></code> that is supposed to print the given text, <code class="docutils literal notranslate"><span class="pre">&lt;text&gt;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&lt;number&gt;</span></code> times to the console and exit. We already implemented this functionality in the following function</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">repeat_command</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">repeat_command</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">number</span><span class="p">):</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
     <span class="k">return</span> <span class="mi">0</span>
@@ -328,7 +332,7 @@ it better.</p>
 </div>
 <p>Now, we only need to register this command with TIRA and tell it the arguments we need. We do this by creating a new
 method within <code class="docutils literal notranslate"><span class="pre">python-client/tira/tira_run.py</span></code> like this:</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">setup_repeat_command</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">setup_repeat_command</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;number&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The number of times the chosen text should be printed&quot;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;-t&quot;</span><span class="p">,</span> <span class="s2">&quot;--text&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;Hi&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The text that should be printed&quot;</span><span class="p">)</span>
 
@@ -404,7 +408,7 @@ arguments (<code class="docutils literal notranslate"><span class="pre">--quiet<
 <code class="docutils literal notranslate"><span class="pre">setup_logging_args</span></code> for logging) such that they can be reused. In effect this means that adding such functionality to
 our subcommand is as simple as calling these setup-functions. Concretely, for logging, this means that we can configure
 logging for our Subcommand simply by modifying the <code class="docutils literal notranslate"><span class="pre">setup_repeat_command</span></code> method such that it reads</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">setup_repeat_command</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">setup_repeat_command</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="hll">    <span class="n">setup_logging_args</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
 </span>    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;number&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The number of times the chosen text should be printed&quot;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;-t&quot;</span><span class="p">,</span> <span class="s2">&quot;--text&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;Hi&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The text that should be printed&quot;</span><span class="p">)</span>
@@ -431,7 +435,7 @@ or must be printed to the console should not be logged but printed instead.</p>
 check if the argument follows the correct format, this does not follow the philosphy behind Python’s <code class="docutils literal notranslate"><span class="pre">argparse</span></code> API
 and should be avoided (unless it is more readable). To illustrate this, we want to create the CLI for the following
 function:</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">writestuff_command</span><span class="p">(</span><span class="nb">input</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">approach</span><span class="p">:</span> <span class="n">Approach</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">writestuff_command</span><span class="p">(</span><span class="nb">input</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">approach</span><span class="p">:</span> <span class="n">Approach</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Creates a new file at the specified output path and writes the following lines to it:</span>
 <span class="sd">    &lt;first line of the input file&gt;\\n</span>
@@ -443,7 +447,7 @@ function:</p>
 </pre></div>
 </div>
 <p>Here, <code class="docutils literal notranslate"><span class="pre">Approach</span></code> is a <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.NamedTuple">named tuple</a>:</p>
-<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">Approach</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Approach</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
     <span class="n">taskid</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">userid</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
@@ -453,13 +457,13 @@ function:</p>
 behavior, we generally do the same as for <code class="docutils literal notranslate"><span class="pre">repeat_command</span></code> but we use the <code class="docutils literal notranslate"><span class="pre">type</span></code> argument to convert the arguments
 from strings and enforce constraints (e.g., that the input-path must exist). This may look like this:</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="c1"># Please don&#39;t place me with the setup_..._command methods but somewhere else to keep tira_cli.py clutter free :)</span>
-<span class="k">def</span> <span class="nf">approach_from_str</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Approach</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">approach_from_str</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Approach</span><span class="p">:</span>
     <span class="n">split</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentTypeError</span><span class="p">(</span><span class="s2">&quot;Approaches MUST be encoded as &#39;&lt;task-id&gt;/&lt;user-id&gt;/&lt;approach-name&gt;&#39;&quot;</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">Approach</span><span class="p">(</span><span class="n">taskid</span><span class="o">=</span><span class="n">split</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">userid</span><span class="o">=</span><span class="n">split</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="n">split</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
 
-<span class="k">def</span> <span class="nf">setup_writestuff_command</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">setup_writestuff_command</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;input&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">FileType</span><span class="p">(</span><span class="s1">&#39;r&#39;</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;-o&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">FileType</span><span class="p">(</span><span class="s1">&#39;w&#39;</span><span class="p">),</span> <span class="n">dest</span><span class="o">=</span><span class="s2">&quot;output&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--approach&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">approach_from_str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
@@ -581,6 +585,6 @@ other than the protected names.</p></li>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     </body>
 </html>

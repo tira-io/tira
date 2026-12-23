@@ -6,12 +6,12 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Deployment" href="deployment/index.html"><link rel="prev" title="TIRA for Evaluating Coding Agents" href="coding-agent-tasks.html">
         <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Routine Tasks During the Hot Phase - TIRA</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/umlet.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=55730460" />
     
@@ -199,6 +199,7 @@
   <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../participants/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../participants/tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participants/participate.html">Participating in a Shared Task</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participants/llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participants/tiracli.html">TIRA CLI</a></li>
@@ -212,6 +213,7 @@
 <p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
 <li class="toctree-l1"><a class="reference internal" href="organizing-tasks.html">Organizing Tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
@@ -221,6 +223,8 @@
 <li class="toctree-l2"><a class="reference internal" href="deployment/frontend.html">Deploying the Frontend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment/demo.html">Demo Deployment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
 </ul>
 </li>
 </ul>
@@ -312,6 +316,16 @@
 about two weeks) during which an organizer should perform some tasks on a regular basis, e.g., once every morning
 and/or evening (so usually daily). This page lists these routine tasks as a checklist you can go through during the
 hot phase.</p>
+<section id="before-the-hot-phase">
+<h2>Before the Hot Phase<a class="headerlink" href="#before-the-hot-phase" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Make sure that a <strong>public smoke-test dataset</strong> with about ten instances exists so that participants can test their
+approaches with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span> <span class="pre">--dry-run</span></code>.</p></li>
+<li><p>Point participants to the <a class="reference internal" href="../participants/tutorial.html"><span class="doc">Tutorial: Your First Submission to TIRA</span></a> and to the baselines of your task.</p></li>
+<li><p>Test the complete path once yourself: submit a baseline as a participant would and check that the evaluation
+works.</p></li>
+</ul>
+</section>
 <section id="daily-checklist">
 <h2>Daily Checklist<a class="headerlink" href="#daily-checklist" title="Link to this heading">¶</a></h2>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3" open="open">
@@ -321,21 +335,21 @@ hot phase.</p>
 these notifications and, if needed, follow up with newly registered teams (e.g., to confirm they have access to
 the task and datasets they need). We recommend to send a short welcome message to each newly registered team:</p>
 <ol class="arabic">
-<li><p class="sd-card-text">You get an email for every new registration, and the notification is also visible in your TIRA inbox (the bell icon):</p>
+<li><p>You get an email for every new registration, and the notification is also visible in your TIRA inbox (the bell icon):</p>
 <a class="reference internal image-reference" href="../_images/new-team-registered.png"><img alt="A notification about a new team registration in the TIRA inbox." src="../_images/new-team-registered.png" width="300" />
 </a>
 </li>
-<li><p class="sd-card-text">Open the menu and click on “Groups” to see the list of all user groups:</p>
+<li><p>Open the menu and click on “Groups” to see the list of all user groups:</p>
 <a class="reference internal image-reference" href="../_images/navigate-to-groups.png"><img alt="The main menu with the &quot;Groups&quot; entry highlighted." src="../_images/navigate-to-groups.png" width="450" />
 </a>
 </li>
-<li><p class="sd-card-text">Search for the newly registered group (its name usually matches the team name) and open it. On the group’s
+<li><p>Search for the newly registered group (its name usually matches the team name) and open it. On the group’s
 “Members” page, click on a member to open their profile card, and click “Message” to start writing a message
 to them. Add the remaining members of the team as well as the other members of your organizer team in cc:</p>
 <a class="reference internal image-reference" href="../_images/write-message-to-members.png"><img alt="A group's member list with a member's profile card open and the &quot;Message&quot; button highlighted." src="../_images/write-message-to-members.png" width="500" />
 </a>
 </li>
-<li><p class="sd-card-text">Write a short welcome message to the newly registered team, e.g., thanking them for registering and pointing
+<li><p>Write a short welcome message to the newly registered team, e.g., thanking them for registering and pointing
 them to the resources (datasets, submission instructions, etc.) they need to get started.</p></li>
 </ol>
 </div>
@@ -347,20 +361,20 @@ produced the expected output. If you notice a problem with a submission (e.g., i
 unexpected results), contact the corresponding team so that they can fix and resubmit their software before the
 deadline.</p>
 <ol class="arabic">
-<li><p class="sd-card-text">Navigate to your task in TIRA and open the “Admin” panel:</p>
+<li><p>Navigate to your task in TIRA and open the “Admin” panel:</p>
 <a class="reference internal image-reference" href="../_images/admin-section.png"><img alt="The admin panel of a task with the &quot;Overview Missing Reviews&quot; entry highlighted." src="../_images/admin-section.png" width="500" />
 </a>
 </li>
-<li><p class="sd-card-text">Expand “Overview Missing Reviews”. It shows, for each dataset, how many submissions are still missing a
+<li><p>Expand “Overview Missing Reviews”. It shows, for each dataset, how many submissions are still missing a
 review:</p>
 <a class="reference internal image-reference" href="../_images/look-at-missing-reviews-01.png"><img alt="The &quot;Overview Missing Reviews&quot; table listing datasets with their number of missing reviews and submissions." src="../_images/look-at-missing-reviews-01.png" width="700" />
 </a>
-<p class="sd-card-text">Click on a dataset to expand it and list its individual submissions. The button to start reviewing a
+<p>Click on a dataset to expand it and list its individual submissions. The button to start reviewing a
 submission is on the right of its row:</p>
 <a class="reference internal image-reference" href="../_images/look-at-missing-reviews-02.png"><img alt="An expanded dataset row showing the individual submissions that still need a review." src="../_images/look-at-missing-reviews-02.png" width="700" />
 </a>
 </li>
-<li><p class="sd-card-text">For each submission, review both the run and its evaluation. By default, participants cannot see the outputs
+<li><p>For each submission, review both the run and its evaluation. By default, participants cannot see the outputs
 of their run or evaluation (so that experiments stay blinded if desired). Typical cases where you unblind a
 run or evaluation are when an error occurred and the team needs to see the output to fix it, or after the
 shared task has ended and all runs and evaluations are published. Aside from unblinding, a normal review
@@ -372,7 +386,14 @@ simply records whether there was an error or not:</p>
 </li>
 </ol>
 </div>
-</details><div class="admonition hint">
+</details></section>
+<section id="after-the-hot-phase">
+<h2>After the Hot Phase<a class="headerlink" href="#after-the-hot-phase" title="Link to this heading">¶</a></h2>
+<p>Download all submissions together with their evaluations, e.g., for analyses or for archiving:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>download<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;<span class="w"> </span>--all-submissions<span class="w"> </span>--all-evaluations<span class="w"> </span>--output<span class="w"> </span>submissions
+</pre></div>
+</div>
+<div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p>This checklist will be extended over time. If you have additional routine tasks that you perform during
 the hot phase of your shared task, please let us know so we can document them here.</p>
@@ -443,7 +464,9 @@ the hot phase of your shared task, please let us know so we can document them he
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Routine Tasks During the Hot Phase</a><ul>
+<li><a class="reference internal" href="#before-the-hot-phase">Before the Hot Phase</a></li>
 <li><a class="reference internal" href="#daily-checklist">Daily Checklist</a></li>
+<li><a class="reference internal" href="#after-the-hot-phase">After the Hot Phase</a></li>
 </ul>
 </li>
 </ul>
@@ -459,6 +482,6 @@ the hot phase of your shared task, please let us know so we can document them he
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     </body>
 </html>

@@ -6,12 +6,12 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Python Client" href="python-client.html"><link rel="prev" title="Usage of LLMs via REST API" href="llms-via-rest-api.html">
         <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>TIRA CLI - TIRA</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/umlet.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=55730460" />
     
@@ -199,6 +199,7 @@
   <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="participate.html">Participating in a Shared Task</a></li>
 <li class="toctree-l1"><a class="reference internal" href="llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">TIRA CLI</a></li>
@@ -212,6 +213,7 @@
 <p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/organizing-tasks.html">Organizing Tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
@@ -221,6 +223,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/frontend.html">Deploying the Frontend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/demo.html">Demo Deployment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
 </ul>
 </li>
 </ul>
@@ -351,10 +355,13 @@ this information as well whenever you file a bug ticket for the CLI.</p>
 </section>
 <section id="tira-cli-login">
 <h2>tira-cli login<a class="headerlink" href="#tira-cli-login" title="Link to this heading">¶</a></h2>
-<div class="admonition-todo admonition" id="id1">
-<p class="admonition-title">Todo</p>
-<p>TODO</p>
+<p>Store your API key (the token from the <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code> page of a task) so that all other commands are authenticated.
+The token is checked against the server and saved in the TIRA home directory:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>login<span class="w"> </span>--token<span class="w"> </span>&lt;YOUR-TOKEN&gt;
+</pre></div>
 </div>
+<p>With <code class="docutils literal notranslate"><span class="pre">--print-docker-auth</span></code>, the command also prints the credentials of the Docker registry of TIRA
+(<code class="docutils literal notranslate"><span class="pre">TIRA_DOCKER_REGISTRY_USER</span></code> and <code class="docutils literal notranslate"><span class="pre">TIRA_DOCKER_REGISTRY_TOKEN</span></code>), e.g., for CI systems.</p>
 </section>
 <section id="tira-cli-verify-installation">
 <h2>tira-cli verify-installation<a class="headerlink" href="#tira-cli-verify-installation" title="Link to this heading">¶</a></h2>
@@ -395,9 +402,22 @@ are still missing are started on all given datasets:</p>
 </section>
 <section id="tira-cli-upload">
 <h2>tira-cli upload<a class="headerlink" href="#tira-cli-upload" title="Link to this heading">¶</a></h2>
-<div class="admonition-todo admonition" id="id2">
-<p class="admonition-title">Todo</p>
-<p>TODO</p>
+<p>Upload the predictions (a run) of your system for a dataset. Check first that the predictions are valid:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>upload<span class="w"> </span>--directory<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;<span class="w"> </span>--system<span class="w"> </span>my-system<span class="w"> </span>--dry-run
+tira-cli<span class="w"> </span>upload<span class="w"> </span>--directory<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;<span class="w"> </span>--system<span class="w"> </span>my-system
+</pre></div>
+</div>
+<p>The dataset and the system can also be read from an <a class="reference external" href="https://ir-metadata.org">ir-metadata</a> file in the directory.
+Use <code class="docutils literal notranslate"><span class="pre">--tira-vm-id</span></code> to select the team, <code class="docutils literal notranslate"><span class="pre">--metadata</span> <span class="pre">key=value</span></code> for custom upload fields of the task, and
+<code class="docutils literal notranslate"><span class="pre">--anonymous</span></code> to upload without authentication. See <a class="reference internal" href="participate.html"><span class="doc">Participating in a Shared Task</span></a> for when to prefer a code submission.</p>
+</section>
+<section id="tira-cli-code-submission">
+<h2>tira-cli code-submission<a class="headerlink" href="#tira-cli-code-submission" title="Link to this heading">¶</a></h2>
+<p>Build a Docker image from a Git repository, test it, and upload it to a task. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> tests everything locally
+without uploading and does not need a clean Git repository. The <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: Your First Submission to TIRA</span></a> explains all steps:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>code-submission<span class="w"> </span>--path<span class="w"> </span>my-approach<span class="w"> </span>--task<span class="w"> </span>&lt;task-id&gt;<span class="w"> </span>--dry-run
+tira-cli<span class="w"> </span>code-submission<span class="w"> </span>--path<span class="w"> </span>my-approach<span class="w"> </span>--task<span class="w"> </span>&lt;task-id&gt;
+</pre></div>
 </div>
 </section>
 <section id="tira-cli-download">
@@ -483,6 +503,7 @@ subdirectory named after its TIRA run ID:</p>
 <li><a class="reference internal" href="#tira-cli-run-local">tira-cli run local</a></li>
 <li><a class="reference internal" href="#tira-cli-run-remote">tira-cli run remote</a></li>
 <li><a class="reference internal" href="#tira-cli-upload">tira-cli upload</a></li>
+<li><a class="reference internal" href="#tira-cli-code-submission">tira-cli code-submission</a></li>
 <li><a class="reference internal" href="#tira-cli-download">tira-cli download</a></li>
 </ul>
 </li>
@@ -499,6 +520,6 @@ subdirectory named after its TIRA run ID:</p>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     </body>
 </html>

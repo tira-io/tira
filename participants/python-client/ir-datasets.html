@@ -6,12 +6,12 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Introduction" href="../../organizers/intro.html"><link rel="prev" title="Pyterrier Integration" href="pyterrier.html">
         <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>IR-Datasets Integration - TIRA</title>
-      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/umlet.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=55730460" />
     
@@ -199,6 +199,7 @@
   <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participate.html">Participating in a Shared Task</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tiracli.html">TIRA CLI</a></li>
@@ -212,6 +213,7 @@
 <p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../organizers/tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/organizing-tasks.html">Organizing Tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../organizers/coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
@@ -221,6 +223,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/frontend.html">Deploying the Frontend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/demo.html">Demo Deployment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../organizers/deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
 </ul>
 </li>
 </ul>
@@ -313,10 +317,29 @@ ir_datasets like so:</p>
 <p>Now you can work with ir_datasets <strong>exactly</strong> like you usually would. The entire rest of this page only contains
 background information on what happens behind the scenes and you can safely skip it if you are not interested.</p>
 <p class="rubric">Behind the Scenes</p>
-<div class="admonition-todo admonition" id="id1">
-<p class="admonition-title">Todo</p>
-<p>TODO</p>
+<p>The import <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">tira.third_party_integrations</span> <span class="pre">import</span> <span class="pre">ir_datasets</span></code> returns an object that behaves differently
+inside and outside the TIRA sandbox:</p>
+<p><strong>Inside the sandbox</strong> (when a submission is executed in TIRA), <code class="docutils literal notranslate"><span class="pre">ir_datasets.load(...)</span></code> ignores the passed id and
+always returns the single input dataset that TIRA mounted into the container (<code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code>). Your code
+therefore runs unchanged on every dataset of a task, without internet access. A log message tells you that
+<code class="docutils literal notranslate"><span class="pre">ir_datasets</span></code> is patched.</p>
+<p><strong>Outside the sandbox</strong> (on your machine), <code class="docutils literal notranslate"><span class="pre">ir_datasets.load(dataset_id)</span></code> first tries the original <code class="docutils literal notranslate"><span class="pre">ir_datasets</span></code>.
+If the id is not known there, it loads the dataset in this order:</p>
+<ol class="arabic simple">
+<li><p>A local directory that contains a <code class="docutils literal notranslate"><span class="pre">queries.jsonl</span></code> (documents and qrels are loaded from the same directory).</p></li>
+<li><p>A dataset in TIRA, passed as <code class="docutils literal notranslate"><span class="pre">&lt;task-id&gt;/&lt;dataset-id&gt;</span></code>. Documents are downloaded from the inputs partition.
+Both queries and qrels are downloaded from the truths partition, so even <code class="docutils literal notranslate"><span class="pre">queries_iter()</span></code> requires access to
+truths and a <code class="docutils literal notranslate"><span class="pre">queries.jsonl</span></code> file in that partition. For example, the mini-retrieval tutorial dataset puts
+its queries only in inputs, so its truths partition must also contain them to use this fallback.</p></li>
+</ol>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tira.third_party_integrations</span><span class="w"> </span><span class="kn">import</span> <span class="n">ir_datasets</span>
+
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">ir_datasets</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;&lt;task-id&gt;/&lt;dataset-id&gt;&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">query</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">queries_iter</span><span class="p">():</span>
+    <span class="o">...</span>
+</pre></div>
 </div>
+<p>This works for datasets that are organized as information retrieval tasks, see <a class="reference internal" href="../../organizers/organizing-tasks.html"><span class="doc">Organizing Tasks</span></a>.</p>
 </section>
 
         </article>
@@ -379,6 +402,6 @@ background information on what happens behind the scenes and you can safely skip
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     </body>
 </html>

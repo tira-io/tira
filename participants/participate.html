@@ -3,15 +3,15 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Usage of LLMs via REST API" href="llms-via-rest-api.html"><link rel="prev" title="Introduction" href="intro.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Usage of LLMs via REST API" href="llms-via-rest-api.html"><link rel="prev" title="Tutorial: Your First Submission to TIRA" href="tutorial.html">
         <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Participating in a Shared Task - TIRA</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/umlet.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=55730460" />
     
@@ -199,6 +199,7 @@
   <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Participating in a Shared Task</a></li>
 <li class="toctree-l1"><a class="reference internal" href="llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tiracli.html">TIRA CLI</a></li>
@@ -212,6 +213,7 @@
 <p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../organizers/tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/organizing-tasks.html">Organizing Tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../organizers/coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
@@ -221,6 +223,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/frontend.html">Deploying the Frontend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/demo.html">Demo Deployment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../organizers/deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
 </ul>
 </li>
 </ul>
@@ -304,28 +308,30 @@
         <article role="main" id="furo-main-content">
           <section id="participating-in-a-shared-task">
 <span id="participatepage"></span><h1>Participating in a Shared Task<a class="headerlink" href="#participating-in-a-shared-task" title="Link to this heading">¶</a></h1>
+<p>This page is the reference for participating in a shared task. If you submit for the first time, follow the
+<a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: Your First Submission to TIRA</span></a>, which goes from <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code> over a local dry-run to your first submission.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This tutorial assumes that you already created a user account. For the sake of the tutorial, we will create
-submissions for the <code class="docutils literal notranslate"><span class="pre">ir-benchmarks</span></code> task but it works the same for any other task.</p>
+<p>This page assumes that you already created a user account. The examples use the task <code class="docutils literal notranslate"><span class="pre">wows-eval</span></code>, but it
+works the same for any other task.</p>
 </div>
-<section id="joining-a-task-and-preparing-your-environment">
-<span id="jointask"></span><h2>Joining a Task and preparing your Environment<a class="headerlink" href="#joining-a-task-and-preparing-your-environment" title="Link to this heading">¶</a></h2>
+<section id="joining-a-task">
+<span id="jointask"></span><h2>Joining a Task<a class="headerlink" href="#joining-a-task" title="Link to this heading">¶</a></h2>
 <p>To join a task, visit <a class="reference external" href="https://www.tira.io/tasks">tira.io/tasks</a>, search for the task you would like to submit to,
 and click its name to find the task’s page.</p>
 <p>Now you either have a button titled <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>, since you already
 registered a group for this task, or it says <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code>. In the latter case, click on <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code>, fill out the form
 that pops up appropriately, and confirm the registration by pressing <code class="docutils literal notranslate"><span class="pre">Submit</span> <span class="pre">Registration</span></code>. After a reload, you should
 see a <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code> button.</p>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../_images/irbenchmarks_task_view.png"><img alt="../_images/irbenchmarks_task_view.png" src="../_images/irbenchmarks_task_view.png" width="300" />
 </a>
 <figcaption>
-<p><span class="caption-text">The task view for <code class="docutils literal notranslate"><span class="pre">ir-benchmarks</span></code>. The <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> button could read <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>, if you are part of a group already.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The task view for <code class="docutils literal notranslate"><span class="pre">ir-benchmarks</span></code>. The <code class="docutils literal notranslate"><span class="pre">REGISTER</span></code> button could read <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>, if you are part of a group already.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Click on <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>. As you can see now, TIRA has three choices for submission (click on each respective tab to find
-out more):</p>
+<p>Click on <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code>. TIRA offers different types of submissions (see <a class="reference internal" href="#preparesubmission"><span class="std std-ref">Types of Submissions</span></a>). Your API key (token)
+for the command line is on the <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code> page.</p>
 </section>
 <section id="requirements-to-your-software">
 <span id="requirements"></span><h2>Requirements to your Software<a class="headerlink" href="#requirements-to-your-software" title="Link to this heading">¶</a></h2>
@@ -342,18 +348,18 @@ out more):</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">outputDir</span></code>:  Points to the POSIX path containing where your software should store its predictions. The expected format structure how your software should store its predictions depends on your task.</p></li>
 </ul>
 </div>
-<p>If your approach depends on hosted language models, see <a class="reference internal" href="llms-via-rest-api.html"><span class="doc">Usage of LLMs via REST API</span></a>.</p>
+<p>For reproducibility and confidentiality reasons, the sandbox in TIRA has no internet access, so models and data must be part of the image (or mounted, see <a class="reference internal" href="tiracli.html"><span class="doc">TIRA CLI</span></a>). If your approach depends on hosted language models, see <a class="reference internal" href="llms-via-rest-api.html"><span class="doc">Usage of LLMs via REST API</span></a>.</p>
 </section>
-<section id="prepare-your-submission">
-<span id="preparesubmission"></span><h2>Prepare your Submission<a class="headerlink" href="#prepare-your-submission" title="Link to this heading">¶</a></h2>
+<section id="types-of-submissions">
+<span id="preparesubmission"></span><h2>Types of Submissions<a class="headerlink" href="#types-of-submissions" title="Link to this heading">¶</a></h2>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="code-submission" for="sd-tab-item-0">
-Code Submission</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="code-submission" for="sd-tab-item-0">
+Code Submission</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
 <p>Code submissions are the recommended form of submitting to TIRA. Code submissions are compatible with CI/CD systems like <a class="reference external" href="https://github.com/features/actions">Github Actions</a> and build a docker image from a git repository while collecting important experimental metadata to improve transparency and reproducibility.</p>
 <p>The requirements for code submissions are:</p>
 <ol class="arabic simple">
-<li><p>Your approach is in a git repository.</p></li>
+<li><p>Your approach is in a git repository (with a commit and a remote).</p></li>
 <li><p>Your git repository is complete, i.e., contains all code and a Dockerfile to bundle the code.</p></li>
 <li><p>Your git repository is clean.
 E.g., <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">status</span></code> reports “nothing to commit, working tree clean”.</p></li>
@@ -364,88 +370,109 @@ E.g., <code class="docutils literal notranslate"><span class="pre">git</span> <s
 <li><p>Run the docker image on a small spot check dataset to ensure it produces valid outputs.</p></li>
 <li><p>Upload the docker image together with the meta data to TIRA.</p></li>
 </ol>
+<p>With <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>, the first two steps run on your machine without uploading anything, and the requirements
+(1) to (3) do not apply. This is the fastest way to develop and debug your approach.</p>
 </div>
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="docker-submission" for="sd-tab-item-1">
-Docker Submission</label><div class="sd-tab-content docutils">
-<div class="admonition-todo admonition" id="id1">
-<p class="admonition-title">Todo</p>
-<p>TODO</p>
-</div>
-</div>
-<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="upload-submission" for="sd-tab-item-2">
-Run Upload</label><div class="sd-tab-content docutils">
-<p>The upload submission is the simplest form of submitting and requires you to run the evaluation yourself and
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="upload-submission" for="sd-tab-item-1">
+Run Upload</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<p>The run upload is the simplest form of submitting and requires you to run the evaluation yourself and
 upload the <a class="reference internal" href="../glossary.html#term-Runfile"><span class="xref std std-term">runfile</span></a>. As such it has two notable drawbacks such that we discourage from using it:</p>
 <ol class="arabic simple">
 <li><p>Participants need access to the dataset. This may not be possible (e.g., due to legal reasons) or desirable
 (e.g., to avoid that future models profit from the author’s analysis of the dataset).</p></li>
 <li><p>The result is not verifiable – the organizer can not ensure that your model actually produced the runfile.</p></li>
 </ol>
+<p>Run uploads are only possible for tasks that enable them.</p>
 </div>
 </div>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
-<p>If you want to use the simplest type of submission, we recommend a <strong>Code Submission</strong> as this works with Github Actions or other CI/CD automations.</p>
+<p>If you want to use the simplest type of submission that the organizers can verify, we recommend a <strong>Code Submission</strong> as this works with Github Actions or other CI/CD automations.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Images that you built yourself (e.g., in your own CI) are also submitted via <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span></code>.
+With <code class="docutils literal notranslate"><span class="pre">--external-docker-registry</span></code> you can upload the image to another public registry instead of the registry of
+TIRA.</p>
 </div>
 </section>
-<section id="submitting-your-submission">
-<span id="submitsubmission"></span><h2>Submitting your Submission<a class="headerlink" href="#submitting-your-submission" title="Link to this heading">¶</a></h2>
+<section id="submitting">
+<span id="submitsubmission"></span><h2>Submitting<a class="headerlink" href="#submitting" title="Link to this heading">¶</a></h2>
 <p>At this point, you came up with a brilliant idea and would like to submit it to TIRA for evaluation and to take pride in
 your leaderboard position.</p>
-<ol class="arabic">
-<li><p>Optional: Uploading Artifacts (e.g., Hugging Face models required by your code)</p></li>
-<li><p>Submitting</p>
 <div class="sd-tab-set docutils">
-<input checked="checked" id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="code-submission" for="sd-tab-item-3">
-Code Submission</label><div class="sd-tab-content docutils">
-<ol class="arabic simple">
-<li><p>Please install the TIRA client via <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">tira</span></code>.</p></li>
-<li><p>Please authenticate your tira client using your API key. You get your API key after registration on TIRA on your submit page.</p></li>
-<li><p>Ensure that your TIRA installation is valid by running <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code>. A valid output should look like:</p></li>
-</ol>
+<input checked="checked" id="sd-tab-item-2" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="code-submission" for="sd-tab-item-2">
+Code Submission</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<ol class="arabic">
+<li><p>Install the TIRA client via <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">tira</span></code>.</p></li>
+<li><p>Authenticate your tira client using your API key (token) from your <code class="docutils literal notranslate"><span class="pre">SUBMIT</span></code> page:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>login<span class="w"> </span>--token<span class="w"> </span>&lt;YOUR-TOKEN&gt;
+</pre></div>
+</div>
+</li>
+<li><p>Ensure that your TIRA installation is valid by running <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code>. A valid output should look like:</p>
 <figure class="align-center">
 <a class="reference internal image-reference" href="../_images/tira-verify-installation.png"><img alt="../_images/tira-verify-installation.png" src="../_images/tira-verify-installation.png" width="700" />
 </a>
 </figure>
-<ol class="arabic simple" start="4">
-<li><p>Now you are ready to upload your code submission to TIRA. Assuming that you want to upload to your code in a directory <code class="docutils literal notranslate"><span class="pre">approach-xyz</span></code> to the task <code class="docutils literal notranslate"><span class="pre">wows-eval</span></code>, the command <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span> <span class="pre">--path</span> <span class="pre">some-directory/</span> <span class="pre">--task</span> <span class="pre">wows-eval</span></code> would do the code submission. A valid output should look like:</p></li>
-</ol>
+</li>
+<li><p>Optional: test with a dry-run (see the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: Your First Submission to TIRA</span></a>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>code-submission<span class="w"> </span>--path<span class="w"> </span>approach-xyz/<span class="w"> </span>--task<span class="w"> </span>wows-eval<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+</li>
+<li><p>Commit all changes and upload. Assuming that your code is in the directory <code class="docutils literal notranslate"><span class="pre">approach-xyz</span></code> and you submit
+to the task <code class="docutils literal notranslate"><span class="pre">wows-eval</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>code-submission<span class="w"> </span>--path<span class="w"> </span>approach-xyz/<span class="w"> </span>--task<span class="w"> </span>wows-eval
+</pre></div>
+</div>
+<p>A valid output should look like:</p>
 <figure class="align-center">
 <a class="reference internal image-reference" href="../_images/tira-code-submission.png"><img alt="../_images/tira-code-submission.png" src="../_images/tira-code-submission.png" width="900" />
 </a>
 </figure>
-</div>
-<input id="sd-tab-item-4" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="docker-submission" for="sd-tab-item-4">
-Docker Submission</label><div class="sd-tab-content docutils">
-<div class="admonition-todo admonition" id="id2">
-<p class="admonition-title">Todo</p>
-<p>TODO</p>
-</div>
-</div>
-<input id="sd-tab-item-5" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" data-sync-group="tab" data-sync-id="upload-submission" for="sd-tab-item-5">
-Run Upload</label><div class="sd-tab-content docutils">
-<div class="admonition-todo admonition" id="id3">
-<p class="admonition-title">Todo</p>
-<p>TODO</p>
-</div>
-</div>
-</div>
 </li>
 </ol>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--command</span></code> if your image has no entrypoint, <code class="docutils literal notranslate"><span class="pre">--mount-hf-model</span></code> to reuse local Hugging Face models,
+and <code class="docutils literal notranslate"><span class="pre">--forward-environment-variable</span></code> for secrets. All options are explained by
+<code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span> <span class="pre">--help</span></code>.</p>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="upload-submission" for="sd-tab-item-3">
+Run Upload</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<ol class="arabic">
+<li><p>Install the TIRA client via <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">tira</span></code> and log in via <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">login</span> <span class="pre">--token</span> <span class="pre">&lt;YOUR-TOKEN&gt;</span></code>.</p></li>
+<li><p>Run your system on the dataset yourself. Download the inputs of a public dataset via
+<code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">download</span> <span class="pre">--dataset</span> <span class="pre">&lt;task-id&gt;/&lt;dataset-id&gt;</span></code>.</p></li>
+<li><p>Check that your predictions are valid without uploading them:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>upload<span class="w"> </span>--directory<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;<span class="w"> </span>--system<span class="w"> </span>my-system<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+</li>
+<li><p>Upload the predictions (remove <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>upload<span class="w"> </span>--directory<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>&lt;dataset-id&gt;<span class="w"> </span>--system<span class="w"> </span>my-system
+</pre></div>
+</div>
+<p>The dataset and the system name can also come from an <a class="reference external" href="https://ir-metadata.org">ir-metadata</a> file in
+the directory. <code class="docutils literal notranslate"><span class="pre">--tira-vm-id</span></code> selects the team if you are in several teams, <code class="docutils literal notranslate"><span class="pre">--metadata</span> <span class="pre">key=value</span></code> adds
+custom fields that the task’s upload form defines, and <code class="docutils literal notranslate"><span class="pre">--anonymous</span></code> uploads without authentication (you
+get a code to claim the submission later).</p>
+</li>
+</ol>
+</div>
+</div>
 </section>
 <section id="execute-your-submission">
 <span id="executesubmission"></span><h2>Execute Your Submission<a class="headerlink" href="#execute-your-submission" title="Link to this heading">¶</a></h2>
-<p>Now that you have uploaded your code or docker submission, you can execute it within TIRA (this is not needed for run uploads). Navigate to your task page and select your submission. Then, select the resources and dataset on which your submission should, and click “RUN”:</p>
+<p>Now that you have uploaded your code submission, you can execute it within TIRA (this is not needed for run uploads). Navigate to your task page and select your submission. Then, select the resources and dataset on which your submission should run, and click “RUN”:</p>
 <figure class="align-center">
 <a class="reference internal image-reference" href="../_images/tira-execute-sandboxed.png"><img alt="../_images/tira-execute-sandboxed.png" src="../_images/tira-execute-sandboxed.png" width="700" />
 </a>
 </figure>
-<p>After your software was executed, you can directly see the outputs and evaluation scores for public training datasets. For private or test datasets, the organizers will manually review the output of your system and will contact you and in case there are errors.</p>
+<p>You can also start executions with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">run</span> <span class="pre">remote</span></code> (see <a class="reference internal" href="tiracli.html"><span class="doc">TIRA CLI</span></a>).</p>
+<p>After your software was executed, you can directly see the outputs and evaluation scores for public training datasets. For private or test datasets, the organizers will manually review the output of your system and will contact you in case there are errors.</p>
 </section>
 </section>
 
@@ -463,14 +490,14 @@ Run Upload</label><div class="sd-tab-content docutils">
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="intro.html">
+          <a class="prev-page" href="tutorial.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Introduction</div>
+                <div class="title">Tutorial: Your First Submission to TIRA</div>
                 
               </div>
             </a>
@@ -512,10 +539,10 @@ Run Upload</label><div class="sd-tab-content docutils">
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Participating in a Shared Task</a><ul>
-<li><a class="reference internal" href="#joining-a-task-and-preparing-your-environment">Joining a Task and preparing your Environment</a></li>
+<li><a class="reference internal" href="#joining-a-task">Joining a Task</a></li>
 <li><a class="reference internal" href="#requirements-to-your-software">Requirements to your Software</a></li>
-<li><a class="reference internal" href="#prepare-your-submission">Prepare your Submission</a></li>
-<li><a class="reference internal" href="#submitting-your-submission">Submitting your Submission</a></li>
+<li><a class="reference internal" href="#types-of-submissions">Types of Submissions</a></li>
+<li><a class="reference internal" href="#submitting">Submitting</a></li>
 <li><a class="reference internal" href="#execute-your-submission">Execute Your Submission</a></li>
 </ul>
 </li>
@@ -532,6 +559,6 @@ Run Upload</label><div class="sd-tab-content docutils">
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     </body>
 </html>

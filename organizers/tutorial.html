@@ -1,0 +1,1196 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Set Up a Shared Task Locally with a Coding Agent" href="local-shared-task.html"><link rel="prev" title="Introduction" href="intro.html">
+        <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Tutorial: From Zero to a Shared Task in TIRA - TIRA</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/umlet.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=55730460" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">TIRA</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="https://assets.tira.io/tira-icons/tira-logo.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../participants/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../participants/tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../participants/participate.html">Participating in a Shared Task</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../participants/llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../participants/tiracli.html">TIRA CLI</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../participants/python-client.html">Python Client</a><input aria-label="Toggle navigation of Python Client" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../participants/python-client/tiraclient.html">TIRA Client</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../participants/python-client/pyterrier.html">Pyterrier Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../participants/python-client/ir-datasets.html">IR-Datasets Integration</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Tutorial: From Zero to a Shared Task in TIRA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="organizing-tasks.html">Organizing Tasks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hot-phase-routine.html">Routine Tasks During the Hot Phase</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="deployment/index.html">Deployment</a><input aria-label="Toggle navigation of Deployment" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="deployment/application.html">Deploying the Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/frontend.html">Deploying the Frontend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/demo.html">Demo Deployment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/contributing/index.html">Contributing</a><input aria-label="Toggle navigation of Contributing" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/contributing/internals.html">Internals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/contributing/guidelines.html">Code Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../development/devenvironment.html">Development Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/frontend/index.html">Frontend Development</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/backend/index.html">Backend Development</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/python-client/index.html">Developing the Python Client</a><input aria-label="Toggle navigation of Developing the Python Client" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/python-client/workflow.html">Workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/python-client/subcommands.html">CLI Commands</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../development/documentation.html">Adding Documentation</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/specification/index.html">Specification</a><input aria-label="Toggle navigation of Specification" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../development/specification/userstories.html">User Stories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/specification/architecture.html">Architecture</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../development/specification/restapi/index.html">REST-API</a><input aria-label="Toggle navigation of REST-API" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../development/specification/restapi/guidelines.html">Guidelines</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../development/specification/technology/index.html">Technology</a><input aria-label="Toggle navigation of Technology" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../development/specification/technology/jwt.html">JSON Web Token (JWT)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../development/changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/license.html">License</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Indices</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Glossary</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/tira-io/tira/blob/development/documentation/organizers/tutorial.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/tira-io/tira/edit/development/documentation/organizers/tutorial.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="tutorial-from-zero-to-a-shared-task-in-tira">
+<span id="organizer-tutorial"></span><h1>Tutorial: From Zero to a Shared Task in TIRA<a class="headerlink" href="#tutorial-from-zero-to-a-shared-task-in-tira" title="Link to this heading">¶</a></h1>
+<p>This tutorial takes you from a fresh machine to a shared task that is ready to be uploaded to TIRA. You start with the
+smallest possible task and add one feature per level:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 8.0%" />
+<col style="width: 32.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Dataset</p></th>
+<th class="head"><p>What you learn</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>(none)</p></td>
+<td><p>Install the client and verify that your machine can run TIRA with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">verify-installation</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spam-smoke-test</span></code></p></td>
+<td><p>A complete task with a baseline and <strong>built-in evaluation measures</strong>. No evaluator code is needed.</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spam-custom-evaluator</span></code></p></td>
+<td><p>A <strong>custom evaluator</strong> in a Docker image, with unit tests and helpful error messages for invalid runs.</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mini-retrieval</span></code></p></td>
+<td><p>A <strong>retrieval task</strong>: several input files, the TREC <code class="docutils literal notranslate"><span class="pre">run.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">qrels.txt</span></code> formats, and IR measures.</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">spam-test</span></code></p></td>
+<td><p>A <strong>confidential test split</strong>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>(none)</p></td>
+<td><p>Publish the evaluator, create the task on tira.io, and upload.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Everything is validated locally, and nothing is uploaded until level 5. All example code of this tutorial is
+tested and lives in the TIRA repository at
+<a class="reference external" href="https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example">documentation/organizers/tutorial-example</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>If you prefer to let a coding agent do the work, <a class="reference internal" href="local-shared-task.html"><span class="doc">Set Up a Shared Task Locally with a Coding Agent</span></a> contains the same workflow as a checklist
+and prompt for agents. This tutorial explains the <em>why</em> behind each step.</p>
+</div>
+<section id="level-0-install-and-verify">
+<h2>Level 0: Install and Verify<a class="headerlink" href="#level-0-install-and-verify" title="Link to this heading">¶</a></h2>
+<p>You need Python 3, Git, and a running Docker (Docker Desktop, or Docker Engine with your user in the
+<code class="docutils literal notranslate"><span class="pre">docker</span></code> group). Install the TIRA client, dataset-card libraries, and evaluation backends:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>tira<span class="w"> </span>datasets<span class="w"> </span>huggingface_hub<span class="w"> </span>evaluate<span class="w"> </span>trectools
+</pre></div>
+</div>
+<p>Then run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>verify-installation<span class="w"> </span>--local-only
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--local-only</span></code> checks only your machine and needs no account. A healthy installation looks like this:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tira-cli verify-installation
+✓ TIRA home is writable.
+✓ Docker is installed (socket: unix:///var/run/docker.sock).
+✓ Docker mounts are read- and writable.
+✓ The tirex-tracker works and will track experimental metadata.
+
+Result:
+✓ Your TIRA installation is valid.
+</pre></div>
+</div>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Failing check</p></th>
+<th class="head"><p>Typical fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>TIRA home is writable</p></td>
+<td><p>Set <code class="docutils literal notranslate"><span class="pre">TIRA_CACHE_DIR</span></code> to a directory that you can write to.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Docker is installed</p></td>
+<td><p>Install Docker and start the daemon (<code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">ps</span></code> must work without <code class="docutils literal notranslate"><span class="pre">sudo</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p>Docker mounts are read- and writable</p></td>
+<td><p>Directories of your machine must be mountable into containers (on Docker Desktop, allow the file sharing of
+your temporary directory).</p></td>
+</tr>
+<tr class="row-odd"><td><p>The tirex-tracker works</p></td>
+<td><p>The tracker records metadata of experiments. If it fails, re-run with <code class="docutils literal notranslate"><span class="pre">-v</span></code> and check the reported error.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Without <code class="docutils literal notranslate"><span class="pre">--local-only</span></code>, the command additionally checks that your API key is valid and that Docker images can be
+built and pushed to the TIRA registry. Run the full verification at the end of the tutorial (level 5) after you
+have created the task and logged in via <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">login</span> <span class="pre">--token</span> <span class="pre">&lt;TOKEN&gt;</span></code>.</p>
+</section>
+<section id="set-up-the-repository">
+<h2>Set Up the Repository<a class="headerlink" href="#set-up-the-repository" title="Link to this heading">¶</a></h2>
+<p>Copy the example into a Git repository of your own. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> works in any directory (also without Git, commits,
+or a remote), but a real upload requires a repository with a commit, a remote, and a clean working tree, because TIRA
+records the commit from which the image is built. Version control is also the best way to share your task with your
+co-organizers:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/tira-io/tira.git
+cp<span class="w"> </span>-r<span class="w"> </span>tira/documentation/organizers/tutorial-example<span class="w"> </span>shared-task
+<span class="nb">cd</span><span class="w"> </span>shared-task
+git<span class="w"> </span>init<span class="w"> </span>-b<span class="w"> </span>main
+git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>origin<span class="w"> </span>https://github.com/&lt;you&gt;/shared-task.git
+git<span class="w"> </span>add<span class="w"> </span>-A<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Initial shared task&quot;</span>
+</pre></div>
+</div>
+<p>The repository has this layout. Each dataset is a directory with a dataset card (<code class="docutils literal notranslate"><span class="pre">README.md</span></code>) and the data. The
+baselines and the evaluator are independent directories next to the datasets, so that all datasets can share them:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>shared-task/
+|-- datasets/
+|   |-- spam-smoke-test/          # level 1
+|   |   |-- README.md             #   the dataset card
+|   |   |-- inputs/instances.jsonl
+|   |   `-- truths/labels.jsonl
+|   |-- spam-custom-evaluator/    # level 2
+|   |-- mini-retrieval/           # level 3
+|   `-- spam-test/                # level 4
+|-- baseline/                     # the spam baseline
+|-- baseline-retrieval/           # the retrieval baseline
+`-- evaluator/                    # the spam evaluator (level 2 and 4)
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The name of a dataset directory is used as the dataset’s name in TIRA. Do not pass <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">..</span></code> as
+<code class="docutils literal notranslate"><span class="pre">--path</span></code>.</p>
+</div>
+<section id="how-tira-sees-a-dataset">
+<h3>How TIRA Sees a Dataset<a class="headerlink" href="#how-tira-sees-a-dataset" title="Link to this heading">¶</a></h3>
+<p>Every dataset has two partitions, and they are the heart of the setup:</p>
+<ul class="simple">
+<li><p><strong>System inputs</strong> (<code class="docutils literal notranslate"><span class="pre">inputs</span></code>) are mounted into submitted systems as <code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code>.</p></li>
+<li><p><strong>Truths</strong> (<code class="docutils literal notranslate"><span class="pre">truths</span></code>) are only visible to the evaluator. Participants never see them.</p></li>
+</ul>
+<p>TIRA runs a software on the inputs, validates its output, and hands the output (<code class="docutils literal notranslate"><span class="pre">$inputRun</span></code>) and the truths
+(<code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code> of the evaluator) to the evaluator, which writes its results to <code class="docutils literal notranslate"><span class="pre">$outputDir</span></code>.</p>
+</section>
+</section>
+<section id="level-1-the-smallest-possible-task">
+<h2>Level 1: The Smallest Possible Task<a class="headerlink" href="#level-1-the-smallest-possible-task" title="Link to this heading">¶</a></h2>
+<p>The task: classify short messages as spam (label <code class="docutils literal notranslate"><span class="pre">1</span></code>) or ham (label <code class="docutils literal notranslate"><span class="pre">0</span></code>). The system inputs are <code class="docutils literal notranslate"><span class="pre">id</span></code> and <code class="docutils literal notranslate"><span class="pre">text</span></code>
+pairs, the truths are <code class="docutils literal notranslate"><span class="pre">id</span></code> and <code class="docutils literal notranslate"><span class="pre">label</span></code> pairs, and a system must produce <code class="docutils literal notranslate"><span class="pre">predictions.jsonl</span></code> with <code class="docutils literal notranslate"><span class="pre">id</span></code> and
+<code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+<p>The data is tiny, so that local runs take seconds. Keep the same names and structure when you later add the real
+data:</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">datasets/spam-smoke-test/inputs/instances.jsonl</span><a class="headerlink" href="#id1" title="Link to this code">¶</a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Win a free prize now, click here&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Meeting moved to 3pm, see agenda attached&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;FREE money, no strings attached&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;4&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Are you free to review my pull request today?&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;5&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Claim your free vacation before midnight&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;6&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Lunch tomorrow at the usual place?&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;7&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Limited offer: free shipping on everything&quot;</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;8&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;The paper deadline was extended by one week&quot;</span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text">datasets/spam-smoke-test/truths/labels.jsonl</span><a class="headerlink" href="#id2" title="Link to this code">¶</a></div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;4&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;5&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;6&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;7&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;8&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<p>The baseline is a program in a Docker image. It reads <code class="docutils literal notranslate"><span class="pre">instances.jsonl</span></code> from the input directory and writes
+<code class="docutils literal notranslate"><span class="pre">predictions.jsonl</span></code> to the output directory:</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text">baseline/predict.py</span><a class="headerlink" href="#id3" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Naive spam baseline: a message that contains the word &quot;free&quot; is spam (label 1), everything else is ham (label 0).&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--input&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The directory with instances.jsonl ($inputDataset).&quot;</span><span class="p">)</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--output&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The directory for predictions.jsonl ($outputDir).&quot;</span><span class="p">)</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+<span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">input</span> <span class="o">/</span> <span class="s2">&quot;instances.jsonl&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span> <span class="o">/</span> <span class="s2">&quot;predictions.jsonl&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">src</span><span class="p">:</span>
+        <span class="n">instance</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="s2">&quot;free&quot;</span> <span class="ow">in</span> <span class="n">instance</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">target</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">instance</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">],</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="n">label</span><span class="p">})</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text">baseline/Dockerfile</span><a class="headerlink" href="#id4" title="Link to this code">¶</a></div>
+<div class="highlight-docker notranslate"><div class="highlight"><pre><span></span><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+<span class="k">COPY</span><span class="w"> </span>predict.py<span class="w"> </span>/predict.py
+</pre></div>
+</div>
+</div>
+<p>Now the dataset card. Its YAML front matter tells TIRA which files are inputs and truths and how to validate and
+evaluate them:</p>
+<div class="literal-block-wrapper docutils container" id="id5">
+<div class="code-block-caption"><span class="caption-text">datasets/spam-smoke-test/README.md</span><a class="headerlink" href="#id5" title="Link to this code">¶</a></div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nn">---</span>
+<span class="nt">configs</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">config_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs</span>
+<span class="w">  </span><span class="nt">data_files</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">train</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inputs/**&quot;</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">config_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">truths</span>
+<span class="w">  </span><span class="nt">data_files</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">train</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;truths/**&quot;</span>
+
+<span class="nt">tira_configs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">resolve_inputs_to</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inputs&quot;</span>
+<span class="w">  </span><span class="nt">resolve_truths_to</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;truths&quot;</span>
+<span class="w">  </span><span class="nt">default_upload_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;predictions.jsonl&quot;</span>
+
+<span class="w">  </span><span class="nt">input_format</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;*.jsonl&quot;</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">required_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;id&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;text&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">truth_format</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;*.jsonl&quot;</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">required_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;id&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;label&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">id_field</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;id&quot;</span>
+<span class="w">      </span><span class="nt">value_field</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;label&quot;</span>
+
+<span class="w">  </span><span class="nt">baseline</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">link</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;../../baseline&quot;</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;python3</span><span class="nv"> </span><span class="s">/predict.py</span><span class="nv"> </span><span class="s">--input</span><span class="nv"> </span><span class="s">$inputDataset</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">$outputDir&quot;</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;*.jsonl&quot;</span>
+<span class="w">      </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">required_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;id&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;label&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">id_field</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;id&quot;</span>
+<span class="w">        </span><span class="nt">value_field</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;label&quot;</span>
+
+<span class="w">  </span><span class="nt">evaluator</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">measures</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;accuracy&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;precision&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;recall&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;f1&quot;</span><span class="p p-Indicator">]</span>
+<span class="nn">---</span>
+</pre></div>
+</div>
+</div>
+<p>The most important fields:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">configs</span></code> / <code class="docutils literal notranslate"><span class="pre">data_files</span></code></dt><dd><p>Hugging Face style definition of the two partitions. <code class="docutils literal notranslate"><span class="pre">split:</span> <span class="pre">train</span></code> marks the dataset as a training dataset.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">resolve_inputs_to</span></code> / <code class="docutils literal notranslate"><span class="pre">resolve_truths_to</span></code></dt><dd><p>The directory that becomes the root of the partition. Files are packaged relative to it, so the baseline finds
+<code class="docutils literal notranslate"><span class="pre">instances.jsonl</span></code> directly in <code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">default_upload_name</span></code></dt><dd><p>The file name that TIRA suggests to participants who upload runs. It is required.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">input_format</span></code>, <code class="docutils literal notranslate"><span class="pre">truth_format</span></code>, <code class="docutils literal notranslate"><span class="pre">baseline.format</span></code></dt><dd><p>Validators. TIRA rejects data and runs that do not match, which gives participants fast feedback. <code class="docutils literal notranslate"><span class="pre">*.jsonl</span></code>
+needs at least two lines and supports <code class="docutils literal notranslate"><span class="pre">required_fields</span></code>. The complete list of formats is in
+<code class="docutils literal notranslate"><span class="pre">tira.check_format.SUPPORTED_FORMATS</span></code> (run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-c</span> <span class="pre">&quot;from</span> <span class="pre">tira.check_format</span> <span class="pre">import</span> <span class="pre">SUPPORTED_FORMATS;</span>
+<span class="pre">print(sorted(SUPPORTED_FORMATS))&quot;</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">baseline.command</span></code></dt><dd><p>The <strong>complete</strong> command that is executed in the container (it replaces the image’s entrypoint, so start with
+<code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">/predict.py</span></code>). <code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code> and <code class="docutils literal notranslate"><span class="pre">$outputDir</span></code> are replaced by TIRA.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">baseline.link</span></code></dt><dd><p>The directory with the baseline’s Dockerfile, relative to the dataset card (or a public GitHub <code class="docutils literal notranslate"><span class="pre">/tree/main/</span></code>
+URL).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">evaluator.measures</span></code></dt><dd><p>Built-in measures. For classification, <code class="docutils literal notranslate"><span class="pre">accuracy</span></code>, <code class="docutils literal notranslate"><span class="pre">precision</span></code>, <code class="docutils literal notranslate"><span class="pre">recall</span></code>, and <code class="docutils literal notranslate"><span class="pre">f1</span></code> are computed with the
+Hugging Face <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> library. These metrics need integer labels, so the truths and the predictions use <code class="docutils literal notranslate"><span class="pre">1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">0</span></code> instead of strings (if you must keep string labels, <code class="docutils literal notranslate"><span class="pre">re_map</span></code> in the run format <code class="docutils literal notranslate"><span class="pre">config</span></code> translates them).
+<code class="docutils literal notranslate"><span class="pre">id_field</span></code> and <code class="docutils literal notranslate"><span class="pre">value_field</span></code> identify the instance id and the predicted label.</p>
+</dd>
+</dl>
+<p>Validate the packaging of the data first. <code class="docutils literal notranslate"><span class="pre">--skip-baseline</span></code> skips the Docker build and run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/spam-smoke-test<span class="w"> </span>--task<span class="w"> </span>spam<span class="w"> </span>--split<span class="w"> </span>train<span class="w"> </span>--dry-run<span class="w"> </span>--skip-baseline
+</pre></div>
+</div>
+<p>Then run the complete workflow: package data, build the baseline, run it in a sandbox, validate its output, and
+evaluate it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/spam-smoke-test<span class="w"> </span>--task<span class="w"> </span>spam<span class="w"> </span>--split<span class="w"> </span>train<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+<p>On success, the last line shows the evaluation of your baseline:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>✓ The configuration of the dataset datasets/spam-smoke-test is valid.
+✓ The system inputs are valid.
+✓ The truth data is valid.
+✓ The baseline is loaded from .../baseline.
+✓ The baseline .../baseline is embedded in a Docker image.
+✓ The evaluation of the baseline produced valid outputs: {&#39;accuracy&#39;: 0.875, &#39;precision&#39;: 0.8, &#39;recall&#39;: 1.0, &#39;f1&#39;: 0.8889}.
+</pre></div>
+</div>
+<p>The baseline is not perfect on purpose: it flags message 4 (“Are you free to review my pull request today?”) as spam,
+which shows that the evaluation does what you expect. <code class="docutils literal notranslate"><span class="pre">--task</span></code> is only used for the upload, so any name works in a
+dry run.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The built-in Hugging Face measures download the metric definitions on first use, so the machine that runs this
+step needs internet access. These measures are computed by trusted code of the TIRA client, not in a container.</p>
+</div>
+</section>
+<section id="level-2-a-custom-evaluator">
+<h2>Level 2: A Custom Evaluator<a class="headerlink" href="#level-2-a-custom-evaluator" title="Link to this heading">¶</a></h2>
+<p>Built-in measures are the easiest option and the right choice for standard tasks. As soon as your task needs
+different measures (e.g., a domain-specific score), you write an evaluator. An evaluator is a program in a Docker
+image that gets:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">$inputRun</span></code></dt><dd><p>the directory with the run (the output of a system or the baseline),</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code></dt><dd><p>the directory with the truths, and</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">$outputDir</span></code></dt><dd><p>the directory in which it writes <code class="docutils literal notranslate"><span class="pre">evaluation.prototext</span></code>.</p>
+</dd>
+</dl>
+<p>The prototext file contains one block per measure:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>measure {
+  key: &quot;accuracy&quot;
+  value: &quot;0.875&quot;
+}
+</pre></div>
+</div>
+<p>A good evaluator tells participants what is wrong with an invalid run. They can see its output for their own runs, so
+print a clear message and exit with a non-zero code instead of failing with a stack trace:</p>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-text">evaluator/evaluator.py</span><a class="headerlink" href="#id6" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Evaluator of the spam tutorial: computes accuracy, precision, recall, and F1 of the label 1 (spam), ham is 0.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_labels</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">ret</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line_number</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                <span class="k">continue</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">entry</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                <span class="n">ret</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">])]</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">]</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">, line </span><span class="si">{</span><span class="n">line_number</span><span class="si">}</span><span class="s1">: expected a json object with &quot;id&quot; and &quot;label&quot;.&#39;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ret</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">predictions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">truths</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">truths</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">predictions</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;The run misses predictions for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> instances, e.g., the id </span><span class="si">{</span><span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+
+    <span class="n">invalid</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">predictions</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">invalid</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;The label </span><span class="si">{</span><span class="n">invalid</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s1"> is invalid, the labels must be 0 (ham) or 1 (spam).&#39;</span><span class="p">)</span>
+
+    <span class="n">tp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">truths</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">predictions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">fp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">truths</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">predictions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">fn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">truths</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">predictions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">correct</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">truths</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">predictions</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">label</span><span class="p">)</span>
+
+    <span class="n">precision</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span><span class="p">)</span> <span class="k">if</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">recall</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="p">(</span><span class="n">tp</span> <span class="o">+</span> <span class="n">fn</span><span class="p">)</span> <span class="k">if</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">fn</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">f1</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">precision</span> <span class="o">*</span> <span class="n">recall</span> <span class="o">/</span> <span class="p">(</span><span class="n">precision</span> <span class="o">+</span> <span class="n">recall</span><span class="p">)</span> <span class="k">if</span> <span class="n">precision</span> <span class="o">+</span> <span class="n">recall</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;accuracy&quot;</span><span class="p">:</span> <span class="n">correct</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">truths</span><span class="p">),</span> <span class="s2">&quot;precision&quot;</span><span class="p">:</span> <span class="n">precision</span><span class="p">,</span> <span class="s2">&quot;recall&quot;</span><span class="p">:</span> <span class="n">recall</span><span class="p">,</span> <span class="s2">&quot;f1&quot;</span><span class="p">:</span> <span class="n">f1</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_evaluation</span><span class="p">(</span><span class="n">evaluation</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">output_format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">output</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">output_format</span> <span class="o">==</span> <span class="s2">&quot;json&quot;</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s2">&quot;evaluation.json&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">evaluation</span><span class="p">))</span>
+        <span class="k">return</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s2">&quot;evaluation.prototext&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;measure </span><span class="se">{{\n</span><span class="s1">  key: &quot;</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s1">&quot;</span><span class="se">\n</span><span class="s1">  value: &quot;</span><span class="si">{</span><span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s1">&quot;</span><span class="se">\n}}\n</span><span class="s1">&#39;</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--run&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The directory with predictions.jsonl ($inputRun).&quot;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--truths&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The directory with labels.jsonl ($inputDataset).&quot;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--output&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The output directory ($outputDir).&quot;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--output-format&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;prototext&quot;</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;prototext&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">])</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">load_labels</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">run</span> <span class="o">/</span> <span class="s2">&quot;predictions.jsonl&quot;</span><span class="p">),</span> <span class="n">load_labels</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">truths</span> <span class="o">/</span> <span class="s2">&quot;labels.jsonl&quot;</span><span class="p">))</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># TIRA shows the output of the evaluator to participants, so explain the problem instead of a stack trace</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;The run is not valid: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">write_evaluation</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">output_format</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Test the scoring logic without Docker. Include tests for valid, malformed, and incomplete runs:</p>
+<div class="literal-block-wrapper docutils container" id="id7">
+<div class="code-block-caption"><span class="caption-text">evaluator/test_evaluator.py</span><a class="headerlink" href="#id7" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">evaluate</span>
+
+<span class="n">TRUTHS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;1&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;2&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;3&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;4&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">EvaluatorTest</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_perfect_run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">evaluate</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">TRUTHS</span><span class="p">),</span> <span class="n">TRUTHS</span><span class="p">)[</span><span class="s2">&quot;f1&quot;</span><span class="p">])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_run_with_one_false_positive</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">run</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">TRUTHS</span><span class="p">,</span> <span class="s2">&quot;2&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">TRUTHS</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="mf">0.75</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;accuracy&quot;</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertAlmostEqual</span><span class="p">(</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;precision&quot;</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;recall&quot;</span><span class="p">])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_incomplete_run_is_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">evaluate</span><span class="p">({</span><span class="s2">&quot;1&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="n">TRUTHS</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_invalid_label_is_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">evaluate</span><span class="p">({</span><span class="o">**</span><span class="n">TRUTHS</span><span class="p">,</span> <span class="s2">&quot;1&quot;</span><span class="p">:</span> <span class="s2">&quot;maybe&quot;</span><span class="p">},</span> <span class="n">TRUTHS</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_malformed_labels_are_rejected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">labels</span> <span class="ow">in</span> <span class="p">([[],</span> <span class="p">{}],</span> <span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;spam&quot;</span><span class="p">]):</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">subTest</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">):</span>
+                <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaisesRegex</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="s2">&quot;is invalid&quot;</span><span class="p">):</span>
+                    <span class="n">evaluate</span><span class="p">({</span><span class="o">**</span><span class="n">TRUTHS</span><span class="p">,</span> <span class="s2">&quot;1&quot;</span><span class="p">:</span> <span class="n">labels</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;2&quot;</span><span class="p">:</span> <span class="n">labels</span><span class="p">[</span><span class="mi">1</span><span class="p">]},</span> <span class="n">TRUTHS</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_cli_reports_malformed_label_without_traceback</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+            <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
+            <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">&quot;predictions.jsonl&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;1&quot;</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="p">[]})</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">&quot;labels.jsonl&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;1&quot;</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">&quot;evaluator.py&quot;</span><span class="p">)),</span>
+                 <span class="s2">&quot;--run&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">&quot;--truths&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">&quot;--output&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">&quot;output&quot;</span><span class="p">)],</span>
+                <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">returncode</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">assertIn</span><span class="p">(</span><span class="s2">&quot;The run is not valid:&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">assertNotIn</span><span class="p">(</span><span class="s2">&quot;Traceback&quot;</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">unittest</span><span class="o">.</span><span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>evaluator<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>-v<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>..
+</pre></div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id8">
+<div class="code-block-caption"><span class="caption-text">evaluator/Dockerfile</span><a class="headerlink" href="#id8" title="Link to this code">¶</a></div>
+<div class="highlight-docker notranslate"><div class="highlight"><pre><span></span><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+<span class="k">COPY</span><span class="w"> </span>evaluator.py<span class="w"> </span>/evaluator.py
+</pre></div>
+</div>
+</div>
+<p>The dataset card differs from level 1 only in the <code class="docutils literal notranslate"><span class="pre">evaluator</span></code> block:</p>
+<div class="literal-block-wrapper docutils container" id="id9">
+<div class="code-block-caption"><span class="caption-text">datasets/spam-custom-evaluator/README.md (excerpt)</span><a class="headerlink" href="#id9" title="Link to this code">¶</a></div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="nt">evaluator</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;../../evaluator&quot;</span><span class="w">  </span><span class="c1"># a directory with a Dockerfile is built locally; use image:tag for a published image</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;python3</span><span class="nv"> </span><span class="s">/evaluator.py</span><span class="nv"> </span><span class="s">--run</span><span class="nv"> </span><span class="s">${inputRun}</span><span class="nv"> </span><span class="s">--truths</span><span class="nv"> </span><span class="s">${inputDataset}</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">${outputDir}&quot;</span>
+</pre></div>
+</div>
+</div>
+<p>An <code class="docutils literal notranslate"><span class="pre">image</span></code> that is a directory (relative to the dataset card) is built locally. This lets you iterate without
+publishing anything. Run the complete workflow:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/spam-custom-evaluator<span class="w"> </span>--task<span class="w"> </span>spam<span class="w"> </span>--split<span class="w"> </span>train<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+<p>The evaluator runs in a sandbox without network access, with the run as <code class="docutils literal notranslate"><span class="pre">$inputRun</span></code>, the truths as
+<code class="docutils literal notranslate"><span class="pre">$inputDataset</span></code>, and a writable <code class="docutils literal notranslate"><span class="pre">$outputDir</span></code>. Expect:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>✓ The evaluation of the baseline produced valid outputs: {&quot;accuracy&quot;: 0.875, &quot;precision&quot;: 0.8, &quot;recall&quot;: 1.0, &quot;f1&quot;: 0.8889}.
+</pre></div>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The directory shortcut is for local development only. A real upload needs an image that TIRA can pull. You publish
+it in level 5.</p>
+</div>
+<p>Evaluators that are not written in Python work the same way.</p>
+</section>
+<section id="level-3-a-retrieval-task">
+<h2>Level 3: A Retrieval Task<a class="headerlink" href="#level-3-a-retrieval-task" title="Link to this heading">¶</a></h2>
+<p>Many shared tasks are retrieval tasks. They differ in three ways: the system inputs consist of several files, runs are
+TREC <code class="docutils literal notranslate"><span class="pre">run.txt</span></code> files, and the truths are <code class="docutils literal notranslate"><span class="pre">qrels.txt</span></code> files. For these standard formats you do not need an
+evaluator.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>datasets/mini-retrieval/
+|-- README.md
+|-- inputs/
+|   |-- queries.jsonl       {&quot;qid&quot;: &quot;q1&quot;, &quot;query&quot;: &quot;solar panels&quot;}
+|   `-- documents.jsonl     {&quot;docno&quot;: &quot;d01&quot;, &quot;text&quot;: &quot;Solar panels convert ...&quot;}
+`-- truths/
+    `-- qrels.txt           q1 0 d01 2     (qid, 0, docno, graded relevance)
+</pre></div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id10">
+<div class="code-block-caption"><span class="caption-text">baseline-retrieval/retrieve.py</span><a class="headerlink" href="#id10" title="Link to this code">¶</a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Naive retrieval baseline: ranks documents by the number of query terms they contain.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--input&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The directory with queries and documents ($inputDataset).&quot;</span><span class="p">)</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--output&quot;</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The directory for run.txt ($outputDir).&quot;</span><span class="p">)</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_jsonl</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+
+
+<span class="n">queries</span> <span class="o">=</span> <span class="n">read_jsonl</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">input</span> <span class="o">/</span> <span class="s2">&quot;queries.jsonl&quot;</span><span class="p">)</span>
+<span class="n">documents</span> <span class="o">=</span> <span class="n">read_jsonl</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">input</span> <span class="o">/</span> <span class="s2">&quot;documents.jsonl&quot;</span><span class="p">)</span>
+
+<span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span> <span class="o">/</span> <span class="s2">&quot;run.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">query</span> <span class="ow">in</span> <span class="n">queries</span><span class="p">:</span>
+        <span class="n">terms</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">query</span><span class="p">[</span><span class="s2">&quot;query&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="n">scored</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">len</span><span class="p">(</span><span class="n">terms</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())),</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;docno&quot;</span><span class="p">])</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">documents</span><span class="p">]</span>
+        <span class="n">scored</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">docno</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">scored</span><span class="p">[:</span><span class="mi">10</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">query</span><span class="p">[</span><span class="s1">&#39;qid&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> Q0 </span><span class="si">{</span><span class="n">docno</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">score</span><span class="si">}</span><span class="s2"> naive-term-overlap</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="literal-block-wrapper docutils container" id="id11">
+<div class="code-block-caption"><span class="caption-text">datasets/mini-retrieval/README.md</span><a class="headerlink" href="#id11" title="Link to this code">¶</a></div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nn">---</span>
+<span class="nt">configs</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">config_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inputs</span>
+<span class="w">  </span><span class="nt">data_files</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">train</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inputs/**&quot;</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">config_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">truths</span>
+<span class="w">  </span><span class="nt">data_files</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">train</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;truths/**&quot;</span>
+
+<span class="nt">tira_configs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">resolve_inputs_to</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inputs&quot;</span>
+<span class="w">  </span><span class="nt">resolve_truths_to</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;truths&quot;</span>
+<span class="w">  </span><span class="nt">default_upload_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;run.txt&quot;</span>
+
+<span class="w">  </span><span class="nt">input_format</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;arbitrary&quot;</span><span class="w">  </span><span class="c1"># two jsonl files (queries and documents) are no *.jsonl format</span>
+<span class="w">  </span><span class="nt">truth_format</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;qrels.txt&quot;</span>
+
+<span class="w">  </span><span class="nt">baseline</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">link</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;../../baseline-retrieval&quot;</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;python3</span><span class="nv"> </span><span class="s">/retrieve.py</span><span class="nv"> </span><span class="s">--input</span><span class="nv"> </span><span class="s">$inputDataset</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">$outputDir&quot;</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;run.txt&quot;</span>
+<span class="w">      </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">minimum_queries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+
+<span class="w">  </span><span class="nt">evaluator</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">measures</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;nDCG@10&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;P@10&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;RR&quot;</span><span class="p p-Indicator">]</span>
+<span class="nn">---</span>
+</pre></div>
+</div>
+</div>
+<p>What changed compared to the spam task:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">input_format</span></code> is <code class="docutils literal notranslate"><span class="pre">arbitrary</span></code> because the inputs are two <code class="docutils literal notranslate"><span class="pre">.jsonl</span></code> files and <code class="docutils literal notranslate"><span class="pre">*.jsonl</span></code> expects exactly one.
+The <code class="docutils literal notranslate"><span class="pre">arbitrary</span></code> format accepts any content, so describe the files precisely in the README.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">truth_format</span></code> is <code class="docutils literal notranslate"><span class="pre">qrels.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">baseline.format</span></code> is <code class="docutils literal notranslate"><span class="pre">run.txt</span></code>. A run needs at least five lines and, by
+default, three queries (here lowered with <code class="docutils literal notranslate"><span class="pre">minimum_queries</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">evaluator.measures</span></code> uses <code class="docutils literal notranslate"><span class="pre">nDCG&#64;10</span></code>, <code class="docutils literal notranslate"><span class="pre">P&#64;10</span></code>, and <code class="docutils literal notranslate"><span class="pre">RR</span></code>. These are computed by trusted code on <code class="docutils literal notranslate"><span class="pre">run.txt</span></code> and
+<code class="docutils literal notranslate"><span class="pre">qrels.txt</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">default_upload_name</span></code> is <code class="docutils literal notranslate"><span class="pre">run.txt</span></code>.</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/mini-retrieval<span class="w"> </span>--task<span class="w"> </span>retrieval<span class="w"> </span>--split<span class="w"> </span>train<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+<p>The tiny corpus makes the naive baseline look perfect on nDCG, which is fine for a smoke test. Use a real subsample for
+the datasets participants test against.</p>
+</section>
+<section id="level-4-a-confidential-test-split">
+<h2>Level 4: A Confidential Test Split<a class="headerlink" href="#level-4-a-confidential-test-split" title="Link to this heading">¶</a></h2>
+<p>In a real shared task, participants develop on training data and are evaluated on a test dataset whose truths they never
+see. The dataset card decides the type of the dataset: the split name <code class="docutils literal notranslate"><span class="pre">test</span></code> registers a <em>test</em> dataset, a split name
+that contains <code class="docutils literal notranslate"><span class="pre">train</span></code> registers a <em>training</em> dataset. Everything else stays the same, so a system that works on the
+training dataset works unchanged on the test dataset.</p>
+<p>The example <code class="docutils literal notranslate"><span class="pre">spam-test</span></code> shows the differences:</p>
+<div class="literal-block-wrapper docutils container" id="id12">
+<div class="code-block-caption"><span class="caption-text">datasets/spam-test/README.md (excerpt)</span><a class="headerlink" href="#id12" title="Link to this code">¶</a></div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inputs/**&quot;</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">config_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">truths</span>
+<span class="w">  </span><span class="nt">data_files</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;truths/**&quot;</span>
+
+<span class="nt">tira_configs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">resolve_inputs_to</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;inputs&quot;</span>
+<span class="w">  </span><span class="nt">resolve_truths_to</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;truths&quot;</span>
+<span class="w">  </span><span class="nt">default_upload_name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;predictions.jsonl&quot;</span>
+
+<span class="w">  </span><span class="nt">input_format</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;*.jsonl&quot;</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">required_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;id&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;text&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">truth_format</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;*.jsonl&quot;</span>
+<span class="w">    </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">required_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;id&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;label&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="nt">baseline</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">link</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;../../baseline&quot;</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;python3</span><span class="nv"> </span><span class="s">/predict.py</span><span class="nv"> </span><span class="s">--input</span><span class="nv"> </span><span class="s">$inputDataset</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">$outputDir&quot;</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;*.jsonl&quot;</span>
+<span class="w">      </span><span class="nt">config</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">required_fields</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;id&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;label&quot;</span><span class="p p-Indicator">]</span>
+
+<span class="w">  </span><span class="nt">evaluator</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;../../evaluator&quot;</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;python3</span><span class="nv"> </span><span class="s">/evaluator.py</span><span class="nv"> </span><span class="s">--run</span><span class="nv"> </span><span class="s">${inputRun}</span><span class="nv"> </span><span class="s">--truths</span><span class="nv"> </span><span class="s">${inputDataset}</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">${outputDir}&quot;</span>
+</pre></div>
+</div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">split:</span> <span class="pre">test</span></code> makes it a test dataset. Pass the same name to <code class="docutils literal notranslate"><span class="pre">--split</span></code>.</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/spam-test<span class="w"> </span>--task<span class="w"> </span>spam<span class="w"> </span>--split<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--dry-run
+</pre></div>
+</div>
+<p>Keep the truths of a test dataset confidential:</p>
+<ul class="simple">
+<li><p>Do <strong>not</strong> commit them to the public repository (add <code class="docutils literal notranslate"><span class="pre">datasets/*-test/truths</span></code> to <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>, or use a private
+repository for the test dataset).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span></code> packages the files that are in the directory that you pass, so run the upload from a
+checkout that contains the truths.</p></li>
+<li><p>Make sure that the <code class="docutils literal notranslate"><span class="pre">inputs</span></code> directory contains no labels, because it is uploaded as the system inputs.</p></li>
+</ul>
+<section id="larger-datasets-and-other-layouts">
+<h3>Larger Datasets and Other Layouts<a class="headerlink" href="#larger-datasets-and-other-layouts" title="Link to this heading">¶</a></h3>
+<p>The same card structure scales to realistic tasks:</p>
+<ul class="simple">
+<li><p><strong>Many files per instance.</strong> Use glob patterns in <code class="docutils literal notranslate"><span class="pre">data_files</span></code> (e.g., <code class="docutils literal notranslate"><span class="pre">path:</span> <span class="pre">[&quot;*/*/*.txt&quot;]</span></code> for inputs and
+<code class="docutils literal notranslate"><span class="pre">[&quot;*/*/*.json&quot;]</span></code> for truths) and <code class="docutils literal notranslate"><span class="pre">resolve_inputs_to:</span> <span class="pre">&quot;.&quot;</span></code>. See the
+<a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/clef26/multi-author-analysis/smoketest">PAN 2026 multi-author analysis smoke test</a>
+for nested inputs and truths with a custom evaluator image.</p></li>
+<li><p><strong>Upper size limits and more format options.</strong> <code class="docutils literal notranslate"><span class="pre">input_format.config</span></code> takes options such as <code class="docutils literal notranslate"><span class="pre">max_size_mb</span></code>.</p></li>
+<li><p><strong>Baselines from a public repository.</strong> Set <code class="docutils literal notranslate"><span class="pre">baseline.link</span></code> to a GitHub URL
+(<code class="docutils literal notranslate"><span class="pre">https://github.com/&lt;owner&gt;/&lt;repo&gt;/tree/main/&lt;directory&gt;</span></code>) and use <code class="docutils literal notranslate"><span class="pre">baseline.file</span></code> if the Dockerfile has a
+non-default name.</p></li>
+<li><p><strong>Large datasets.</strong> Upload final datasets to Zenodo and import them to TIRA (see <a class="reference internal" href="organizing-tasks.html"><span class="doc">Organizing Tasks</span></a>).</p></li>
+<li><p><strong>Reference setups.</strong> These recent repositories show complete tasks:</p>
+<ul>
+<li><p><a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef26/causality-extraction">Touché 2026 causality extraction</a>
+(spot-check dataset, naive baseline, and evaluator),</p></li>
+<li><p><a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef26/fallacy-detection">Touché 2026 fallacy detection</a>
+(data, naive baseline, and evaluator),</p></li>
+<li><p><a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/clef26/multi-author-analysis">PAN 2026 multi-author analysis</a>
+(evaluator with tests, output verifier, naive baseline, and smoke test).</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="level-5-publish-and-upload">
+<h2>Level 5: Publish and Upload<a class="headerlink" href="#level-5-publish-and-upload" title="Link to this heading">¶</a></h2>
+<p>When all four datasets pass the dry run, you do the last steps once per dataset.</p>
+<ol class="arabic">
+<li><p><strong>Publish the evaluator image.</strong> TIRA must be able to pull it, and a pinned version keeps past evaluations
+reproducible (do not use <code class="docutils literal notranslate"><span class="pre">latest</span></code> for a final task):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>build<span class="w"> </span>--tag<span class="w"> </span>ghcr.io/&lt;you&gt;/spam-evaluator:1.0.0<span class="w"> </span>evaluator/
+docker<span class="w"> </span>push<span class="w"> </span>ghcr.io/&lt;you&gt;/spam-evaluator:1.0.0
+</pre></div>
+</div>
+<p>Then replace the directory by the image in the dataset card and re-run the dry run:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">evaluator</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ghcr.io/&lt;you&gt;/spam-evaluator:1.0.0&quot;</span>
+<span class="w">  </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;python3</span><span class="nv"> </span><span class="s">/evaluator.py</span><span class="nv"> </span><span class="s">--run</span><span class="nv"> </span><span class="s">${inputRun}</span><span class="nv"> </span><span class="s">--truths</span><span class="nv"> </span><span class="s">${inputDataset}</span><span class="nv"> </span><span class="s">--output</span><span class="nv"> </span><span class="s">${outputDir}&quot;</span>
+</pre></div>
+</div>
+<p>Datasets with built-in <code class="docutils literal notranslate"><span class="pre">measures</span></code> need no image.</p>
+</li>
+<li><p><strong>Publish the baseline</strong> so that participants can reproduce it. Its repository can be the one that you have
+created (see <a class="reference internal" href="organizing-tasks.html"><span class="doc">Organizing Tasks</span></a>, “Upload Public Baselines”, for <code class="docutils literal notranslate"><span class="pre">tira-run</span></code> examples).</p></li>
+<li><p><strong>Get an organizer account and log in.</strong> Ask an admin at <a class="reference external" href="https://www.tira.io/">tira.io</a> to add you to the
+<a class="reference external" href="https://www.tira.io/g/tira_reviewer">tira_reviewer</a> group, create the task via “Add Task”, and copy your API token
+from tira.io:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>login<span class="w"> </span>--token<span class="w"> </span>&lt;TOKEN&gt;
+tira-cli<span class="w"> </span>verify-installation<span class="w"> </span>--task<span class="w"> </span>&lt;TASK-ID&gt;<span class="w"> </span>--team<span class="w"> </span>&lt;TEAM-ID&gt;
+</pre></div>
+</div>
+<p>Use the task ID and your organizer team ID. The full verification also checks your API key and image uploads.</p>
+</li>
+<li><p><strong>Upload.</strong> Run the same command as in the dry run, without <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>. <code class="docutils literal notranslate"><span class="pre">--task</span></code> is now the id of the task on
+tira.io:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/spam-smoke-test<span class="w"> </span>--task<span class="w"> </span>&lt;TASK-ID&gt;<span class="w"> </span>--split<span class="w"> </span>train
+</pre></div>
+</div>
+<p>This registers the dataset, uploads the system inputs and the truths, and configures the evaluator. The baseline
+image is <strong>not</strong> uploaded by this command, only built and tested locally.</p>
+<p>Uploaded datasets are confidential by default, including training splits. On the task page, open “Manage Datasets”,
+select the smoke test under “Edit existing Dataset”, set “Public Access to the Data and Submissions” to public,
+and submit the changes. Keep test datasets confidential.</p>
+</li>
+<li><p><strong>Test the uploaded evaluation configuration locally.</strong> Evaluate predictions against the new dataset:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>evaluate<span class="w"> </span>--predictions<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>&lt;DATASET-ID&gt;
+</pre></div>
+</div>
+</li>
+<li><p><strong>Review before you announce.</strong> Inspect the generated archives, verify that no truths are in the inputs, check the
+licenses, and let a second person review the evaluation results. For tasks with test data, an admin unblinds
+the evaluations only after checking that they do not leak confidential information.</p></li>
+</ol>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Cause and fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">git</span> <span class="pre">repository</span> <span class="pre">...</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">clean</span></code>, <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">remotes</span> <span class="pre">found</span> <span class="pre">for</span> <span class="pre">the</span> <span class="pre">git</span> <span class="pre">repository</span></code>, <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">commits</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">git</span> <span class="pre">repository</span></code></p></td>
+<td><p>Only a real upload (without <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code>) requires a clean Git repository with a commit and a remote. Run
+<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">add</span> <span class="pre">-A</span> <span class="pre">&amp;&amp;</span> <span class="pre">git</span> <span class="pre">commit</span></code> and <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">remote</span> <span class="pre">add</span> <span class="pre">origin</span> <span class="pre">&lt;url&gt;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sh:</span> <span class="pre">1:</span> <span class="pre">--input:</span> <span class="pre">not</span> <span class="pre">found</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">baseline.command</span></code> replaces the entrypoint. Start the command with the program (<code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">/predict.py</span> <span class="pre">...</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">unique</span> <span class="pre">*.jsonl</span> <span class="pre">file</span> <span class="pre">was</span> <span class="pre">found,</span> <span class="pre">only</span> <span class="pre">the</span> <span class="pre">files</span> <span class="pre">[]</span> <span class="pre">were</span> <span class="pre">available</span></code></p></td>
+<td><p>The run is empty or has several <code class="docutils literal notranslate"><span class="pre">.jsonl</span></code> files. Check the output of the baseline and that it writes into
+<code class="docutils literal notranslate"><span class="pre">$outputDir</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">*.jsonl</span> <span class="pre">file</span> <span class="pre">contains</span> <span class="pre">only</span> <span class="pre">1</span> <span class="pre">lines</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">*.jsonl</span></code> needs at least two lines. Lower <code class="docutils literal notranslate"><span class="pre">minimum_lines</span></code> in the format <code class="docutils literal notranslate"><span class="pre">config</span></code> or add data.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">run</span> <span class="pre">file</span> <span class="pre">contains</span> <span class="pre">only</span> <span class="pre">N</span> <span class="pre">lines</span></code> or <code class="docutils literal notranslate"><span class="pre">only</span> <span class="pre">N</span> <span class="pre">queries</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run.txt</span></code> needs five lines and three queries by default. Set <code class="docutils literal notranslate"><span class="pre">minimum_queries</span></code> in <code class="docutils literal notranslate"><span class="pre">config</span></code> for tiny
+datasets.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">invalid</span> <span class="pre">literal</span> <span class="pre">for</span> <span class="pre">int()</span> <span class="pre">with</span> <span class="pre">base</span> <span class="pre">10:</span> <span class="pre">'spam'</span></code></p></td>
+<td><p>Hugging Face measures need integer labels. Use integers in truths and runs, or add <code class="docutils literal notranslate"><span class="pre">re_map</span></code> to the run format <code class="docutils literal notranslate"><span class="pre">config</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Please</span> <span class="pre">specify</span> <span class="pre">a</span> <span class="pre">non-empty</span> <span class="pre">'default_upload_name'</span></code></p></td>
+<td><p>Add <code class="docutils literal notranslate"><span class="pre">default_upload_name</span></code> to <code class="docutils literal notranslate"><span class="pre">tira_configs</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">could</span> <span class="pre">not</span> <span class="pre">import</span> <span class="pre">the</span> <span class="pre">datasets</span> <span class="pre">library</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">datasets</span> <span class="pre">huggingface_hub</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>The evaluator works locally, but fails in TIRA</p></td>
+<td><p>The image is probably not published or private, or it needs network access or writes outside <code class="docutils literal notranslate"><span class="pre">$outputDir</span></code>.
+Evaluators run in a sandbox without network access.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="local-shared-task.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Set Up a Shared Task Locally with a Coding Agent</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="intro.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Introduction</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2024, Webis
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/tira-io/tira" aria-label="GitHub">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Tutorial: From Zero to a Shared Task in TIRA</a><ul>
+<li><a class="reference internal" href="#level-0-install-and-verify">Level 0: Install and Verify</a></li>
+<li><a class="reference internal" href="#set-up-the-repository">Set Up the Repository</a><ul>
+<li><a class="reference internal" href="#how-tira-sees-a-dataset">How TIRA Sees a Dataset</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#level-1-the-smallest-possible-task">Level 1: The Smallest Possible Task</a></li>
+<li><a class="reference internal" href="#level-2-a-custom-evaluator">Level 2: A Custom Evaluator</a></li>
+<li><a class="reference internal" href="#level-3-a-retrieval-task">Level 3: A Retrieval Task</a></li>
+<li><a class="reference internal" href="#level-4-a-confidential-test-split">Level 4: A Confidential Test Split</a><ul>
+<li><a class="reference internal" href="#larger-datasets-and-other-layouts">Larger Datasets and Other Layouts</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#level-5-publish-and-upload">Level 5: Publish and Upload</a></li>
+<li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=8a448e45"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    </body>
+</html>

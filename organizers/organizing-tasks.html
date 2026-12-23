@@ -6,12 +6,12 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="TIRA for Evaluating Coding Agents" href="coding-agent-tasks.html"><link rel="prev" title="Set Up a Shared Task Locally with a Coding Agent" href="local-shared-task.html">
         <link rel="prefetch" href="https://assets.tira.io/tira-icons/tira-logo.svg" as="image">
 
-    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Organizing Tasks - TIRA</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=acfd86a5" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/umlet.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=55730460" />
     
@@ -199,6 +199,7 @@
   <p class="caption" role="heading"><span class="caption-text">For Participants</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../participants/intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../participants/tutorial.html">Tutorial: Your First Submission to TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participants/participate.html">Participating in a Shared Task</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participants/llms-via-rest-api.html">Usage of LLMs via REST API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../participants/tiracli.html">TIRA CLI</a></li>
@@ -212,6 +213,7 @@
 <p class="caption" role="heading"><span class="caption-text">For Organizers</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="intro.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial: From Zero to a Shared Task in TIRA</a></li>
 <li class="toctree-l1"><a class="reference internal" href="local-shared-task.html">Set Up a Shared Task Locally with a Coding Agent</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Organizing Tasks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="coding-agent-tasks.html">TIRA for Evaluating Coding Agents</a></li>
@@ -221,6 +223,8 @@
 <li class="toctree-l2"><a class="reference internal" href="deployment/frontend.html">Deploying the Frontend</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment/demo.html">Demo Deployment</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment/frontend_legacy.html">Deploying the Frontend (Legacy)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/maintenance.html">Maintenance of tira.io</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment/legacy-virtual-machines.html">Legacy: Virtual Machines</a></li>
 </ul>
 </li>
 </ul>
@@ -304,69 +308,82 @@
         <article role="main" id="furo-main-content">
           <section id="organizing-tasks">
 <h1>Organizing Tasks<a class="headerlink" href="#organizing-tasks" title="Link to this heading">¶</a></h1>
+<p>This page is the reference for organizing a shared task on TIRA. If you set up a task for the first time, follow the
+<a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> (it explains every step with tested example code) or use <a class="reference internal" href="local-shared-task.html"><span class="doc">Set Up a Shared Task Locally with a Coding Agent</span></a> (the same workflow as
+a checklist for coding agents). The page explains what happens on TIRA.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Start with <a class="reference internal" href="local-shared-task.html"><span class="doc">Set Up a Shared Task Locally with a Coding Agent</span></a> to prepare the dataset, baseline, and evaluator in a Git repository and validate
-the complete workflow before uploading anything to TIRA.</p>
+<p>The workflow in a nutshell: you prepare a <strong>dataset card</strong> (<code class="docutils literal notranslate"><span class="pre">README.md</span></code>) with the system inputs, the truths, a
+baseline, and an evaluator in a Git repository, validate everything locally with
+<code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span> <span class="pre">--dry-run</span></code>, and upload it with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span></code>. Evaluations run on
+TIRA’s workers, so there is no per-organizer runner or CI integration to set up.</p>
 </div>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_one" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2V9h-2V7h4v10z"></path></svg> Apply for a Organizer Account</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">You can host your own instance of tira. If you want to organize your task at TIRA.io, you can create an account at <a class="reference external" href="https://www.tira.io/">tira.io</a> and ask an admin to add you to the <a class="reference external" href="https://www.tira.io/g/tira_reviewer">tira_reviewer</a> group.</p>
+<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_one" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2V9h-2V7h4v10z"></path></svg> Prepare and Validate the Task Locally</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">Prepare the dataset (system inputs and truths), a baseline, and an evaluator in a Git repository, and validate them with <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span> <span class="pre">--dry-run</span></code>. The <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> goes from the smallest possible task over custom evaluators and retrieval tasks to confidential test splits. A dry-run works in any directory, a real upload requires a clean Git repository with a commit and a remote.</p>
 </div>
 </details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_two" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 8c0 1.11-.9 2-2 2h-2v2h4v2H9v-4c0-1.11.9-2 2-2h2V9H9V7h4c1.1 0 2 .89 2 2v2z"></path></svg> Setup the Git Runner</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<ul class="simple">
-<li><p class="sd-card-text">Click on “Edit Organization” to add / edit your organization.</p></li>
-<li><p class="sd-card-text">In the “Edit Organization” modal, you can specify the credentials for your git integration that is used as backend in your tasks</p></li>
-</ul>
+<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_two" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 8c0 1.11-.9 2-2 2h-2v2h4v2H9v-4c0-1.11.9-2 2-2h2V9H9V7h4c1.1 0 2 .89 2 2v2z"></path></svg> Apply for an Organizer Account</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">You can host your own instance of TIRA. If you want to organize your task at TIRA.io, you can create an account at <a class="reference external" href="https://www.tira.io/">tira.io</a> and ask an admin to add you to the <a class="reference external" href="https://www.tira.io/g/tira_reviewer">tira_reviewer</a> group. Then, copy your API token and log in with the command line client (<code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">tira</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>login<span class="w"> </span>--token<span class="w"> </span>&lt;YOUR-TOKEN&gt;
+tira-cli<span class="w"> </span>verify-installation<span class="w"> </span>--local-only
+</pre></div>
+</div>
 </div>
 </details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_3" viewBox="0 0 24 24" aria-hidden="true"><path d="M.01 0h24v24h-24z" fill="none"></path><path d="M19.01 3h-14c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 7.5c0 .83-.67 1.5-1.5 1.5.83 0 1.5.67 1.5 1.5V15c0 1.11-.9 2-2 2h-4v-2h4v-2h-2v-2h2V9h-4V7h4c1.1 0 2 .89 2 2v1.5z"></path></svg> Create a Docker Image for the Evaluator</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">An evaluator is a software that gets a system’s run and the truth data as input to create the run’s evaluation. A step-by-step guide is available in the <a class="reference external" href="#add-an-evaluator">Add a new Evaluator section</a>.</p>
+<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_3" viewBox="0 0 24 24" aria-hidden="true"><path d="M.01 0h24v24h-24z" fill="none"></path><path d="M19.01 3h-14c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 7.5c0 .83-.67 1.5-1.5 1.5.83 0 1.5.67 1.5 1.5V15c0 1.11-.9 2-2 2h-4v-2h4v-2h-2v-2h2V9h-4V7h4c1.1 0 2 .89 2 2v1.5z"></path></svg> Publish the Docker Image of a Custom Evaluator</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">Built-in measures (e.g., <code class="docutils literal notranslate"><span class="pre">accuracy</span></code>, <code class="docutils literal notranslate"><span class="pre">nDCG&#64;10</span></code>) run on TIRA’s workers and need no evaluator image. A custom evaluator is a Docker image that gets a run and the truth data to create the run’s evaluation (see <a class="reference internal" href="#add-an-evaluator">Add an Evaluator</a>). In a dry-run, <code class="docutils literal notranslate"><span class="pre">evaluator.image</span></code> can be a directory of your repository that is built locally. TIRA only stores the reference to the image, so you must <strong>publish the image in a public registry</strong> (e.g., Docker Hub or the GitHub Container Registry) and use its name in the dataset card for the real upload.</p>
 </div>
 </details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_4" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 14h-2v-4H9V7h2v4h2V7h2v10z"></path></svg> Add the new Task and Dataset to TIRA</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">We assume that you have <a class="reference external" href="#get-a-reviewer-account">a reviewer login to tira</a>, the dataset, and the <a class="reference external" href="#create-a-docker-image-for-your-evaluator">evaluator</a> for your task ready.</p>
+<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_4" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 14h-2v-4H9V7h2v4h2V7h2v10z"></path></svg> Create the Task on TIRA</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">We assume that you have <a class="reference external" href="#apply-for-an-organizer-account">a reviewer login to tira</a>.</p>
 <ol class="arabic simple">
-<li><p class="sd-card-text">Visit the overview of all tasks at <a class="reference external" href="https://www.tira.io/">tira.io</a></p></li>
-<li><p class="sd-card-text">Click on “Add Task” and fill out the corresponding form (use the Master VM Id that you received during registration, e.g., <code class="code docutils literal notranslate"><span class="pre">princess-knight</span></code> was a baseline in Touché)</p></li>
-<li><p class="sd-card-text">Click on your newly created task</p></li>
-<li><p class="sd-card-text">Click on “Add a new Dataset” and fill out the corresponding form. A step-by-step guide is available in the <a class="reference external" href="#add-a-new-dataset">Add a new Dataset section</a>.</p></li>
-<li><p class="sd-card-text">Navigate to the Evaluator section of your new dataset. Click on “Git CI” to use the CI backend and specify the Docker image of the evaluator and the <a class="reference external" href="#add-an-evaluator">evaluation command</a>.</p></li>
+<li><p>Visit the overview of all tasks at <a class="reference external" href="https://www.tira.io/">tira.io</a>.</p></li>
+<li><p>Click on “Add Task” and fill out the form: the name, the description, your organizer (team), the website, and whether participants must register or work in teams. In the settings, you can also configure a help text for the command line, tabs of the submission form, and whether software may request network access.</p></li>
+<li><p>Click on your newly created task. The task ID is the identifier you pass to <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span> <span class="pre">--task</span></code>.</p></li>
 </ol>
 </div>
 </details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_4" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 14h-2v-4H9V7h2v4h2V7h2v10z"></path></svg> Upload Public Baselines</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_5" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 6h-4v2h2c1.1 0 2 .89 2 2v2c0 1.11-.9 2-2 2H9v-2h4v-2H9V7h6v2z"></path></svg> Upload the Datasets</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">For every dataset directory (see <a class="reference internal" href="#add-a-new-dataset">Add a new Dataset</a>), run the command with <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> first, and then without it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/my-task-smoke-test<span class="w"> </span>--task<span class="w"> </span>my-task<span class="w"> </span>--split<span class="w"> </span>train<span class="w"> </span>--dry-run
+tira-cli<span class="w"> </span>dataset-submission<span class="w"> </span>--path<span class="w"> </span>datasets/my-task-smoke-test<span class="w"> </span>--task<span class="w"> </span>my-task<span class="w"> </span>--split<span class="w"> </span>train
+</pre></div>
+</div>
+<p class="sd-card-text">The command validates the data, runs the baseline and the evaluator locally, creates the dataset on your task, uploads the system inputs and the truths, and configures the evaluator. The directory name becomes the dataset name. A <code class="docutils literal notranslate"><span class="pre">--split</span></code> that contains <code class="docutils literal notranslate"><span class="pre">train</span></code> creates a training dataset, any other split a test dataset. Open the task on TIRA to review the dataset and to edit its metadata (“Edit existing Dataset”).</p>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><svg version="4.0.0.63c5cb3" width="1.5em" height="1.5em" class="sd-material-icon sd-material-icon-looks_6" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0z" fill="none"></path><path d="M11 15h2v-2h-2v2zm8-12H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 6h-4v2h2c1.1 0 2 .89 2 2v2c0 1.11-.9 2-2 2h-2c-1.1 0-2-.89-2-2V9c0-1.11.9-2 2-2h4v2z"></path></svg> Upload Public Baselines</span><span class="sd-summary-state-marker sd-summary-chevron-down"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.22 8.22a.749.749 0 0 0 0 1.06l6.25 6.25a.749.749 0 0 0 1.06 0l6.25-6.25a.749.749 0 1 0-1.06-1.06L12 13.939 6.28 8.22a.749.749 0 0 0-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">In the best case, you provide the code, a published docker image, and instructions on how to compile the code into a docker image to simplify participation in your shared tasks.</p>
 <p class="sd-card-text">In a dataset card, <code class="docutils literal notranslate"><span class="pre">tira_configs.baseline.link</span></code> may be either a public GitHub directory URL or a path relative to
 the directory containing the dataset <code class="docutils literal notranslate"><span class="pre">README.md</span></code>. For example, use <code class="docutils literal notranslate"><span class="pre">../../baseline</span></code> when the dataset card is in
 <code class="docutils literal notranslate"><span class="pre">datasets/my-task</span></code> and the baseline is in the repository’s top-level <code class="docutils literal notranslate"><span class="pre">baseline</span></code> directory.</p>
 <p class="sd-card-text">We have some examples on baselines that you can adopt for your shared task, e.g.:</p>
 <ul class="simple">
-<li><p class="sd-card-text">The <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef26/causality-extraction/task1-naive-baseline">minimal Touché-2026 causality extraction baseline</a></p></li>
-<li><p class="sd-card-text">The <a class="reference external" href="https://github.com/clef-longeval/longeval-code/tree/main/clef25/pyterrier-baseline">LongEval PyTerrier retrieval baseline</a></p></li>
-<li><p class="sd-card-text">The <a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/semeval23/baselines">clickbait spoiling baselines from SemEval-2023</a></p></li>
-<li><p class="sd-card-text">The <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/semeval23/human-value-detection/1-baseline">ValueEval baseline from SemEval-2023</a></p></li>
-<li><p class="sd-card-text">The baselines for <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier">Touché-2023 at CLEF</a></p></li>
-<li><p class="sd-card-text">The baseline for <a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/clef23/trigger-detection/baselines">PAN-2023 at CLEF</a></p></li>
+<li><p>The <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef26/causality-extraction/task1-naive-baseline">minimal Touché-2026 causality extraction baseline</a></p></li>
+<li><p>The <a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/clef26/multi-author-analysis">PAN-2026 multi-author analysis baselines and smoke test</a></p></li>
+<li><p>The <a class="reference external" href="https://github.com/clef-longeval/longeval-code/tree/main/clef25/pyterrier-baseline">LongEval PyTerrier retrieval baseline</a></p></li>
+<li><p>The <a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/semeval23/baselines">clickbait spoiling baselines from SemEval-2023</a></p></li>
+<li><p>The <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/semeval23/human-value-detection/1-baseline">ValueEval baseline from SemEval-2023</a></p></li>
+<li><p>The baselines for <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier">Touché-2023 at CLEF</a></p></li>
+<li><p>The baseline for <a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/clef23/trigger-detection/baselines">PAN-2023 at CLEF</a></p></li>
 </ul>
-<p class="sd-card-text">To simplify testing software submissions locally before they are uploaded to TIRA, we provide a <code class="code docutils literal notranslate"><span class="pre">tira-run</span></code>
-command that participants can use to test an image locally. The command executes software as it would be executed in
-TIRA.</p>
+<p class="sd-card-text">Participants can test their software before they upload it. They run <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">code-submission</span> <span class="pre">--dry-run</span></code> on a public smoke-test dataset of your task (see the <a class="reference internal" href="../participants/tutorial.html"><span class="doc">participant tutorial</span></a>) or use the <code class="code docutils literal notranslate"><span class="pre">tira-run</span></code> command to test an image locally. Both execute software as it would be executed in TIRA.</p>
 <p class="sd-card-text">You can find some examples of shared tasks that use <code class="code docutils literal notranslate"><span class="pre">tira-run</span></code> in their baselines to simplify participation here:</p>
 <ul class="simple">
-<li><p class="sd-card-text"><a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier">https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier</a></p></li>
-<li><p class="sd-card-text"><a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef23/multilingual-stance-classification">https://github.com/touche-webis-de/touche-code/tree/main/clef23/multilingual-stance-classification</a></p></li>
+<li><p><a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier">https://github.com/touche-webis-de/touche-code/tree/main/clef23/evidence-retrieval-for-causal-questions/baseline-pyterrier</a></p></li>
+<li><p><a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef23/multilingual-stance-classification">https://github.com/touche-webis-de/touche-code/tree/main/clef23/multilingual-stance-classification</a></p></li>
 </ul>
 <p class="sd-card-text">We recommend that you have for all of your baselines an <code class="code docutils literal notranslate"><span class="pre">tira-run</span></code> example so that you can point participants to this example if their software submission fails in TIRA. For this, you need:</p>
 <ul class="simple">
-<li><p class="sd-card-text">The baseline should be publicly available, e.g., at Dockerhub</p></li>
-<li><p class="sd-card-text">You need a small sample of the data (can be artificial, but must have the same structure/format as the test data)</p></li>
+<li><p>The baseline should be publicly available, e.g., at Dockerhub</p></li>
+<li><p>You need a small sample of the data (can be artificial, but must have the same structure/format as the test data)</p></li>
 </ul>
 <p class="sd-card-text">Assuming that you have published the baseline for your task at dockerhub under the name <code class="code docutils literal notranslate"><span class="pre">&lt;DOCKER_IMAGE_BASELINE&gt;</span></code>
 and that the baseline is executed via the command <code class="code docutils literal notranslate"><span class="pre">&lt;BASELINE_SOFTWARE_COMMAND&gt;</span></code> inside the container and that you have a directory <code class="code docutils literal notranslate"><span class="pre">tira-sample-input</span></code> with the sample data in the git repository of your baseline, you can add the following documentation (replace the placeholders with the correct values) to your README:</p>
@@ -387,7 +404,12 @@ This command should create the following output in `tira-output`: &lt;TODO_ADD_E
 </details><hr class="docutils" />
 <section id="add-an-evaluator">
 <h2>Add an Evaluator<a class="headerlink" href="#add-an-evaluator" title="Link to this heading">¶</a></h2>
-<p>Evaluators get three variables as input in TIRA:</p>
+<p>An evaluator is configured in the <code class="docutils literal notranslate"><span class="pre">evaluator</span></code> block of the dataset card (see the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a>) or, for existing datasets, in the dataset settings on TIRA (“Edit existing Dataset”). There are two kinds:</p>
+<ul class="simple">
+<li><p><strong>Built-in measures</strong> (<code class="docutils literal notranslate"><span class="pre">evaluator.measures</span></code>): trusted code of the TIRA client, e.g., <code class="docutils literal notranslate"><span class="pre">accuracy</span></code>, <code class="docutils literal notranslate"><span class="pre">precision</span></code>, <code class="docutils literal notranslate"><span class="pre">recall</span></code>, and <code class="docutils literal notranslate"><span class="pre">f1</span></code> (computed by the <a class="reference external" href="https://github.com/tira-io/hf-evaluator">Hugging Face evaluate</a> library, which needs <strong>integer labels</strong> in the truths and the runs) or IR measures such as <code class="docutils literal notranslate"><span class="pre">nDCG&#64;10</span></code> for <code class="docutils literal notranslate"><span class="pre">run.txt</span></code> files. They need no Docker image. If a measure is missing, <a class="reference external" href="https://github.com/tira-io/tira/issues">create an issue</a>.</p></li>
+<li><p><strong>A custom evaluator</strong> (<code class="docutils literal notranslate"><span class="pre">evaluator.image</span></code> and <code class="docutils literal notranslate"><span class="pre">evaluator.command</span></code>): a Docker image that runs in the sandbox.</p></li>
+</ul>
+<p>Custom evaluators get three variables as input in TIRA:</p>
 <ol class="arabic simple">
 <li><p>the <code class="code docutils literal notranslate"><span class="pre">$inputDataset</span></code> variable contains the ground-truth data,</p></li>
 <li><p>the <code class="code docutils literal notranslate"><span class="pre">$inputRun</span></code> variable contains the to-be-evaluated run, and</p></li>
@@ -398,8 +420,9 @@ This command should create the following output in `tira-output`: &lt;TODO_ADD_E
 </li>
 </ol>
 <p>Evaluators should produce helpful guidance for runs that are not valid (e.g., clarify the inconsistency with a message printed to stdout instead of failing with an exception). Users can see the output (stdout and stderr) and the evaluation results of unblinded evaluations (in case it is a test dataset an admin manually unblinds the evaluation after ensuring it does not leak confidential data) or all training/validation evaluations (i.e., evaluations that use a training or validation dataset as input).</p>
-<p>Your evaluator must be compiled as a docker image and uploaded to Docker Hub so that TIRA can load your image. Here are some recent evaluators that you can use as blueprint for your own evaluator:</p>
+<p>Your custom evaluator must be compiled as a docker image and published in a public registry (e.g., Docker Hub) so that TIRA can load your image. Here are some recent evaluators that you can use as blueprint for your own evaluator:</p>
 <ul class="simple">
+<li><p>The <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> contains a tested <a class="reference external" href="https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example/evaluator">evaluator with unit tests</a>.</p></li>
 <li><p>The <a class="reference external" href="https://github.com/pan-webis-de/pan-code/tree/master/clef26/multi-author-analysis/evaluator">PAN-2026 multi-author analysis evaluator</a> includes a Dockerfile and unit tests for its scoring logic.</p></li>
 <li><p>The <a class="reference external" href="https://github.com/touche-webis-de/touche-code/tree/main/clef26/causality-extraction/task3-evaluator">Touché-2026 causality extraction evaluator</a> is a compact example that writes <code class="docutils literal notranslate"><span class="pre">evaluation.prototext</span></code>.</p></li>
 <li><p>The <a class="reference external" href="https://github.com/tira-io/hf-evaluator">huggingface evaluator</a> is an evaluator that supports all evaluations in huggingface evaluate. This should be the default evaluator in most cases.</p></li>
@@ -421,48 +444,53 @@ This command should create the following output in `tira-output`: &lt;TODO_ADD_E
 <li><p><strong>System inputs</strong>: This partition is passed as input to the systems that are expected to make predictions based on those inputs. Systems submitted to TIRA only have access to this part of the dataset. The system inputs should be easy to process, for instance, we recommend to use <a class="reference external" href="https://jsonlines.org/">.jsonl</a> as this data format is well supported in many diverse frameworks.</p></li>
 <li><p><strong>Truth labels</strong>: This partition contains the ground truth labels used to evaluate system predictions. Submitted systems do not have access to the truth labels, only the evaluator of the organizer can process the ground truth labels, to calculate evaluation measures for the output of systems. It is possible to upload the truth labels after the shared task, e.g., when the truth labels require to annotate outputs of all submitted systems.</p></li>
 </ol>
+<p>The recommended way to add a dataset is <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span></code> with a dataset card, see the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> and <a class="reference internal" href="local-shared-task.html"><span class="doc">Set Up a Shared Task Locally with a Coding Agent</span></a>. The card describes the system inputs, the truths, the formats, the baseline, and the evaluator.</p>
+<p>As soon as the system inputs are ready, you define the expected output format in which systems should produce their predictions. TIRA has a set of (optional) validators (e.g., <code class="docutils literal notranslate"><span class="pre">*.jsonl</span></code>, <code class="docutils literal notranslate"><span class="pre">run.txt</span></code>, and <code class="docutils literal notranslate"><span class="pre">*.tsv</span></code>, see <a class="reference external" href="https://github.com/tira-io/tira/blob/main/python-client/tira/check_format.py">check_format.py</a>) for standard output formats that allow to give participants fast feedback in case their predictions have an invalid format. We recommend to use .jsonl as output format for NLP tasks and .run files for IR tasks (if a format that you would like to use is not yet supported, <a class="reference external" href="https://github.com/tira-io/tira/issues">please create an issue</a>, we are able to include new formats fastly during the setup of a shared task). Use the format <code class="docutils literal notranslate"><span class="pre">arbitrary</span></code> if no validator fits.</p>
 <p>If your dataset allows it and is final, we recommend that you upload it to <a class="reference external" href="https://zenodo.org">Zenodo</a> and import it to TIRA from Zenodo. Zenodo allows per-request access to datasets, so you can make the inputs publicly available to participants and leave the ground truth labels in a private record (potentially publishing it after the shared task). Zenodo aims to <a class="reference external" href="https://about.zenodo.org/policies/">operate for the next 20+ years</a>, making it a perfect choice for research data produced for/in shared tasks. It is fine to have non-final datasets only in TIRA, but for final datasets, uploading them to Zenodo and importing them to TIRA from Zenodo has major benefits. TIRA can either import .zip files from Zenodo (e.g., like <a class="reference external" href="https://zenodo.org/records/12722918/files/dl-top-10-docs-20240701-inputs.zip">zenodo.org/records/12722918/dl-top-10-docs-20240701-inputs.zip</a>) or the files directly.</p>
-<p>As soon as the system inputs are ready, you can define the expected output format in which systems should produce their predictions. TIRA has a set of (optional) validators (currently <a class="reference external" href="https://github.com/tira-io/tira/blob/pyterrier-artifacts/python-client/tira/check_format.py">.run, .jsonl, and .tsv format</a>)  for standard output formats that allow to give participants fast feedback in case their predictions have an invalid format. We recommend to use .jsonl as output format for NLP tasks and .run files for IR tasks (if a format that you would like to use is not yet supported, <a class="reference external" href="https://github.com/tira-io/tira/issues">please create an issue</a>, we are able to include new formats fastly during the setup of a shared task).</p>
-<p>To add a new Dataset, navigate to your task in TIRA, if you are authenticated as task admin, you see the Admin panel. Please expand “Manage Datasets” and click on “New Dataset”.</p>
+<p>It is important that datasets for the same task use the same format for their system inputs, including the structure and names of the files so that software submissions can run on different datasets without modification. For that reason, we renamed the <code class="code docutils literal notranslate"><span class="pre">arguments-training.tsv</span></code> and the <code class="code docutils literal notranslate"><span class="pre">labels-training.tsv</span></code> that we import from Zenodo into <code class="code docutils literal notranslate"><span class="pre">inputs.tsv</span></code> respectively <code class="code docutils literal notranslate"><span class="pre">labels.tsv</span></code>. If you split a task into a training and a test dataset, use one dataset directory (and one <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span></code> call) per split.</p>
+<p>Alternatively, you can add a dataset in the web interface. Navigate to your task in TIRA, if you are authenticated as task admin, you see the Admin panel. Please expand “Manage Datasets” and click on “New Dataset”.</p>
 <img alt="../_images/add-dataset-01.png" src="../_images/add-dataset-01.png" />
 <p>This will open the form for creating a new dataset:</p>
 <img alt="../_images/add-dataset-02.png" src="../_images/add-dataset-02.png" />
-<p>It is important that datasets for the same task use the same format for their system inputs, including the structure and names of the files so that software submissions can run on different datasets without modification. For that reason, we renamed the <code class="code docutils literal notranslate"><span class="pre">arguments-training.tsv</span></code> and the <code class="code docutils literal notranslate"><span class="pre">labels-training.tsv</span></code> that we import from Zenodo into <code class="code docutils literal notranslate"><span class="pre">inputs.tsv</span></code> respectively <code class="code docutils literal notranslate"><span class="pre">labels.tsv</span></code>.</p>
 <p>After you have created the dataset, you can verify and modify it by clicking on “Edit existing Dataset”, the form will show the imported files and allow to modify the meta data:</p>
 <img alt="../_images/add-dataset-03.png" src="../_images/add-dataset-03.png" />
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Starting from here the documentation is WIP, Remaining TODOS:
-1. Access of newly created dataset (one tab for python, one for bash, one for ir_datasets).</p>
+<p>The names of some fields in the dataset settings and the REST API (e.g., <code class="docutils literal notranslate"><span class="pre">git_runner_image</span></code> and <code class="docutils literal notranslate"><span class="pre">git_runner_command</span></code>) are historic. They contain the Docker image and the command of the custom evaluator.</p>
 </div>
-<p>We recommend that you add a tiny and public smoke test dataset with ca. 10 instances so that participants can easily test their approaches. For instance, if you named your public smoke test dataset <cite>&lt;dataset-id&gt;</cite> in the task <cite>&lt;task-id&gt;</cite>, participants can process the dataset via:</p>
+<p>We recommend that you add a tiny and public smoke test dataset with ca. 10 instances so that participants can easily test their approaches (the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> shows how). If you named your public smoke test dataset <cite>&lt;dataset-id&gt;</cite> in the task <cite>&lt;task-id&gt;</cite>, participants can access it via:</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-0">
-Python</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Python</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># dependencies installed via: pip3 install tira</span>
-<span class="n">TBD</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tira.rest_api_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span>
+
+<span class="n">tira</span> <span class="o">=</span> <span class="n">Client</span><span class="p">()</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="n">tira</span><span class="o">.</span><span class="n">pd</span><span class="o">.</span><span class="n">inputs</span><span class="p">(</span><span class="s2">&quot;&lt;task-id&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot;&lt;dataset-id&gt;&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-1">
-Bash</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Bash</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># the tira command is installed via pip3 install tira</span>
-TBD
+tira-cli<span class="w"> </span>download<span class="w"> </span>--dataset<span class="w"> </span>&lt;task-id&gt;/&lt;dataset-id&gt;
 </pre></div>
 </div>
 </div>
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-2">
-ir_datasets</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+ir_datasets</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># dependencies installed via: pip3 install tira ir_datasets</span>
-<span class="n">TBD</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tira.third_party_integrations</span><span class="w"> </span><span class="kn">import</span> <span class="n">ir_datasets</span>
+
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">ir_datasets</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;&lt;task-id&gt;/&lt;dataset-id&gt;&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
-<p>This code will work inside and outside the TIRA sandbox (within the sandbox thst has no access to the internet, the code above will use the dataset mou ted read only into the container as anounced via environment variables).</p>
+<p>This code will work inside and outside the TIRA sandbox (within the sandbox that has no access to the internet, the code above will use the dataset mounted read only into the container as announced via environment variables).</p>
 <p>Now that the data is available, please configure next its evaluation by adding an <a class="reference external" href="#add-an-evaluator">Evaluator</a>.</p>
 </section>
 <hr class="docutils" />
@@ -471,206 +499,31 @@ ir_datasets</label><div class="sd-tab-content docutils">
 <p>As soon as you have <a class="reference external" href="#add-a-new-dataset">added a dataset</a> and <a class="reference external" href="#add-an-evaluator">configured the evaluator</a>, you can test it locally and in TIRA.io. In the following, we assume that you have predictions in a directory <code class="docutils literal notranslate"><span class="pre">my-predictions</span></code>.</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-3">
-Local Testing</label><div class="sd-tab-content docutils">
-<p>Please use the <cite>tira-cli evaluate</cite> command to test your evaluator locally by passing the ID of the dataset and the directory that contains the predictions for the dataset:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>evaluate<span class="w"> </span>--directory<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>DATASET-ID
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
+Local Testing</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<p>Please use the <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">evaluate</span></code> command to test your evaluator locally by passing the ID of the dataset and the directory that contains the predictions for the dataset:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira-cli<span class="w"> </span>evaluate<span class="w"> </span>--predictions<span class="w"> </span>my-predictions<span class="w"> </span>--dataset<span class="w"> </span>DATASET-ID
 </pre></div>
 </div>
 <p>If the evaluator works as expected, the output will look like this:</p>
 <img alt="../_images/run-evaluator-locally.png" src="../_images/run-evaluator-locally.png" />
+<p>A <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span> <span class="pre">--dry-run</span></code> evaluates the output of your baseline in the same way before the dataset is uploaded.</p>
 </div>
 <input id="sd-tab-item-4" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-4">
-Test in TIRA.io</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+Test in TIRA.io</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
 <p>The simplest option to test that your evaluator works in TIRA.io is to upload the predictions so that the evaluator will run.</p>
 </div>
 </div>
 </section>
 <hr class="docutils" />
-<section id="verify-all-active-accounts">
-<h2>Verify all Active Accounts<a class="headerlink" href="#verify-all-active-accounts" title="Link to this heading">¶</a></h2>
-<p>Participants of active shared tasks in TIRA use access tokens that might expire if teams participate over multiple years. You can ensure that all the access tokens (for the TIRA UI for uploading runs and/or metadata and for the Docker registry to upload docker images) are valid via the following command (executed within the tira backend pod in kubernetes)</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./manage.py<span class="w"> </span>verify_active_accounts
-</pre></div>
-</div>
-<p>Next, delete the invalid tokens, they will get re-created when the page is visited again.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./manage<span class="w"> </span>dbshell
-SELECT<span class="w"> </span>*<span class="w"> </span>FROM<span class="w"> </span>tira_discoursetokenforuser<span class="w"> </span>WHERE<span class="w"> </span><span class="nv">vm_id_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;VM-ID&#39;</span><span class="p">;</span>
-</pre></div>
-</div>
-</section>
-<section id="ensure-cephfs-is-mounted">
-<h2>Ensure CephFS is mounted<a class="headerlink" href="#ensure-cephfs-is-mounted" title="Link to this heading">¶</a></h2>
+<section id="maintenance">
+<h2>Maintenance<a class="headerlink" href="#maintenance" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>hosts: gammaweb01, gammaweb02, gammaweb03</p></li>
+<li><p>Operating tira.io (valid tokens of active accounts, mounting the shared file system, reloading data): <a class="reference internal" href="deployment/maintenance.html"><span class="doc">Maintenance of tira.io</span></a>.</p></li>
+<li><p>Old virtual-machine-based shared tasks (master VMs, VirtualBox): <a class="reference internal" href="deployment/legacy-virtual-machines.html"><span class="doc">Legacy: Virtual Machines</span></a>.</p></li>
 </ul>
-<p>Add the following line to /etc/fstab:</p>
-<p>ceph.dw.webis.de:/tira          /mnt/ceph/tira  ceph    name=tira,recover_session=clean,_netdev,shared  0 0</p>
-<p>Mount it via:</p>
-<p>sudo mount /mnt/ceph/tira</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This is the previous version</p>
-</div>
 </section>
-<section id="modifying-virtual-machines">
-<h2>Modifying virtual machines<a class="headerlink" href="#modifying-virtual-machines" title="Link to this heading">¶</a></h2>
-<ul>
-<li><p>Login to the machine where the VM exists (<code class="code docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">tira&#64;betawebXYZ`</span></code>)</p></li>
-<li><p>Locate the complete <code class="code docutils literal notranslate"><span class="pre">[vmName]</span></code> from <code class="code docutils literal notranslate"><span class="pre">tira/model/users/[users].prototext</span></code>.</p></li>
-<li><dl>
-<dt>RAM</dt><dd><p>On dockerized tira hosts: enter the docker container. You can do this using:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-ti<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="p">|</span>grep<span class="w"> </span><span class="s1">&#39;tira-io/tira-host&#39;</span><span class="p">|</span>awk<span class="w"> </span><span class="s1">&#39;{print $1}&#39;</span><span class="k">)</span><span class="w"> </span>bash
-</pre></div>
-</div>
-<p>Then run:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira<span class="w"> </span>vm-shutdown<span class="w"> </span><span class="o">[</span>userId<span class="o">]</span>
-VBoxManage<span class="w"> </span>modifyvm<span class="w"> </span><span class="o">[</span>vmName<span class="o">]</span><span class="w"> </span>--memory<span class="w"> </span><span class="o">[</span>MBs<span class="o">]</span>
-tira<span class="w"> </span>vm-start<span class="w"> </span><span class="o">[</span>userId<span class="o">]</span>
-</pre></div>
-</div>
-</dd>
-</dl>
-</li>
-<li><dl>
-<dt>CPUs</dt><dd><p>On dockerized tira hosts: enter the docker container. You can do this using:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-ti<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="p">|</span>grep<span class="w"> </span><span class="s1">&#39;tira-io/tira-host&#39;</span><span class="p">|</span>awk<span class="w"> </span><span class="s1">&#39;{print $1}&#39;</span><span class="k">)</span><span class="w"> </span>bash
-</pre></div>
-</div>
-<p>Then run:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira<span class="w"> </span>vm-shutdown<span class="w"> </span><span class="o">[</span>userId<span class="o">]</span>
-VBoxManage<span class="w"> </span>modifyvm<span class="w"> </span><span class="o">[</span>vmName<span class="o">]</span><span class="w"> </span>--cpus<span class="w"> </span><span class="o">[</span>number<span class="o">]</span>
-tira<span class="w"> </span>vm-start<span class="w"> </span><span class="o">[</span>userId<span class="o">]</span>
-</pre></div>
-</div>
-</dd>
-</dl>
-</li>
-<li><dl>
-<dt>HDD space (read/write from VM, is sandboxed along with VM)</dt><dd><p>On dockerized tira hosts: enter the docker container. You can do this using:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-ti<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="p">|</span>grep<span class="w"> </span><span class="s1">&#39;tira-io/tira-host&#39;</span><span class="p">|</span>awk<span class="w"> </span><span class="s1">&#39;{print $1}&#39;</span><span class="k">)</span><span class="w"> </span>bash
-</pre></div>
-</div>
-<p>Then run:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>/home/tira/VirtualBox<span class="se">\ </span>VMs/<span class="o">[</span>virtualMachineId<span class="o">]</span>
-tira<span class="w"> </span>vm-stop<span class="w"> </span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">&quot;</span><span class="k">)</span>
-VBoxManage<span class="w"> </span>createhd<span class="w"> </span>--filename<span class="w"> </span>data.vmdk<span class="w"> </span>--format<span class="w"> </span>VMDK<span class="w"> </span>--size<span class="w"> </span><span class="o">[</span>MBs<span class="o">]</span>
-<span class="c1"># In the following: if &quot;SATA&quot; does not work, try &quot;SATA Controller&quot; or &quot;SATAController&quot;</span>
-VBoxManage<span class="w"> </span>storageattach<span class="w"> </span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">&quot;</span><span class="k">)</span><span class="w"> </span>--storagectl<span class="w"> </span><span class="s2">&quot;SATA&quot;</span><span class="w"> </span>--port<span class="w"> </span><span class="m">1</span><span class="w"> </span>--type<span class="w"> </span>hdd<span class="w"> </span>--medium<span class="w"> </span>data.vmdk
-tira<span class="w"> </span>vm-start<span class="w"> </span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">&quot;</span><span class="k">)</span>
-tira<span class="w"> </span>vm-ssh<span class="w"> </span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">&quot;</span><span class="k">)</span>
-</pre></div>
-</div>
-<p>Use <code class="code docutils literal notranslate"><span class="pre">fdisk</span> <span class="pre">-l</span></code> to check that the new partition is indeed “/dev/sdb”. Adjust below instructions otherwise.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>parted<span class="w"> </span>-s<span class="w"> </span>-a<span class="w"> </span>optimal<span class="w"> </span>/dev/sdb<span class="w"> </span>mklabel<span class="w"> </span>gpt<span class="w"> </span>--<span class="w"> </span>mkpart<span class="w"> </span>primary<span class="w"> </span>ext4<span class="w"> </span><span class="m">1</span><span class="w"> </span>-1
-sudo<span class="w"> </span>mkfs<span class="w"> </span>-t<span class="w"> </span>ext4<span class="w"> </span>/dev/sdb1
-sudo<span class="w"> </span>mkdir<span class="w"> </span>/mnt/data
-sudo<span class="w"> </span>nano<span class="w"> </span>/etc/fstab&lt;/code&gt;<span class="w"> </span>and<span class="w"> </span>add<span class="w"> </span>&lt;code&gt;/dev/sdb1<span class="w"> </span>/mnt/data<span class="w"> </span>ext4<span class="w"> </span>defaults<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">2</span>
-sudo<span class="w"> </span>mount<span class="w"> </span>/dev/sdb1
-</pre></div>
-</div>
-</dd>
-</dl>
-</li>
-<li><dl>
-<dt>HDD space (read-only from VM, is not sandboxed)</dt><dd><p>Follow <a class="reference external" href="https://git.webis.de/code-generic/code-saltstack/blob/master/src/srv/salt/pillars/tira-sftp-users.sls">these instructions</a>.
-Then run</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tira<span class="w"> </span>vm-shutdown<span class="w"> </span><span class="o">[</span>userId<span class="o">]</span>
-VBoxManage<span class="w"> </span>sharedfolder<span class="w"> </span>add<span class="w"> </span><span class="o">[</span>virtualMachineId<span class="o">]</span><span class="w"> </span>--name<span class="w"> </span>data<span class="w"> </span>--hostpath<span class="w"> </span>/home/<span class="o">[</span>userId<span class="o">]</span>/data<span class="w"> </span>--readonly<span class="w"> </span>--automount
-tira<span class="w"> </span>vm-start<span class="w"> </span><span class="o">[</span>userId<span class="o">]</span>
-</pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This allows connections by SFTP, but not by SSH (as the home directory is not writable)</p>
-</div>
-</dd>
-</dl>
-</li>
-</ul>
-<section id="moderate-a-task">
-<h3>Moderate a Task:<a class="headerlink" href="#moderate-a-task" title="Link to this heading">¶</a></h3>
-<ol class="arabic simple">
-<li><p>Log in to tira.io with a reviewer account.</p></li>
-<li><p>(optional) Add a new organizer using <code class="code docutils literal notranslate"><span class="pre">Add</span> <span class="pre">organizer</span></code> on the website.</p></li>
-<li><p>Create a master-vm (see <a class="reference internal" href="#set-up-the-master-vm">Set up the master VM</a>)</p></li>
-<li><p>Reload the VMs on the Admin Panel on the website.</p></li>
-<li><p>Add a new task using <code class="code docutils literal notranslate"><span class="pre">Add</span> <span class="pre">Task</span></code> on the website. Requires a master-vm</p></li>
-<li><p>Add a new dataset using <code class="code docutils literal notranslate"><span class="pre">Add</span> <span class="pre">Dataset</span></code> on the page of the respective task. You can also add the evaluator data
-during this step.</p></li>
-<li><p>Install the evaluator on the master-vm in accordance to the data entered during step. 6</p></li>
-</ol>
-</section>
-</section>
-<section id="set-up-the-master-vm">
-<h2>Set up the master VM<a class="headerlink" href="#set-up-the-master-vm" title="Link to this heading">¶</a></h2>
-<ol class="arabic">
-<li><p>Create the virtual machine using <code class="code docutils literal notranslate"><span class="pre">tira</span> <span class="pre">vm-create</span></code>. The name should end with <em>-master</em>.</p></li>
-<li><p>Connect to the TIRA host container:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-ti<span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>ps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">&#39;tira-io/tira-host&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;{print $1}&#39;</span><span class="k">)</span><span class="w"> </span>bash
-</pre></div>
-</div>
-</li>
-<li><p>Give yourself permission to the VM’s group on tira.io (if you followed [the instructions](#get-a-reviewer-account))</p></li>
-<li><p>Give the master VM access to the test and truth directories.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vboxmanage<span class="w"> </span>sharedfolder<span class="w"> </span>add<span class="w"> </span><span class="o">[</span>virtualMachineId<span class="o">]</span><span class="w"> </span>--name<span class="w"> </span><span class="o">[</span>typeDirectory<span class="o">]</span><span class="w"> </span>--hostpath<span class="w"> </span><span class="o">[</span>typeDirectoryPath<span class="o">]</span><span class="w"> </span>--readonly<span class="w"> </span>--automount
-</pre></div>
-</div>
-<p>This should be done for <strong>training-datasets-truth, test-datasets, and test-datasets-truth</strong></p>
-</li>
-</ol>
-</section>
-<section id="troubleshooting">
-<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h2>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Changes do not show up on the website</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Go to <a class="reference external" href="https://tira.io/tira-admin">tira-admin</a> and then to <code class="code docutils literal notranslate"><span class="pre">System</span> <span class="pre">Actions</span> <span class="pre">&gt;</span> <span class="pre">Reload</span> <span class="pre">Data</span></code>.</p>
-</div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Error on creating a virtual machine: <code class="code docutils literal notranslate"><span class="pre">VBoxNetAdpCtl:</span> <span class="pre">Error</span> <span class="pre">while</span> <span class="pre">adding</span> <span class="pre">new</span> <span class="pre">interface:</span> <span class="pre">failed</span> <span class="pre">to</span> <span class="pre">open</span> <span class="pre">/dev/vboxnetctl:</span> <span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">directory</span></code>,
-usually comes with an error on vm start: <code class="code docutils literal notranslate"><span class="pre">Nonexistent</span> <span class="pre">host</span> <span class="pre">networking</span> <span class="pre">interface,</span> <span class="pre">name</span> <span class="pre">'vboxnetXX'</span></code>.</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<ul class="simple">
-<li><p class="sd-card-text">Log in as webis</p></li>
-<li><p class="sd-card-text">Check if /dev/vboxnetctl exists &lt;code&gt;ls /dev/vboxnetctl&lt;/code&gt;. If not, proceed. If yes, there is a different
-error.</p></li>
-<li><p class="sd-card-text">Run &lt;code&gt;sudo modprobe vboxnetadp&lt;/code&gt;</p></li>
-<li><p class="sd-card-text">Run &lt;code&gt;sudo modprobe vboxpci&lt;/code&gt; (needs to be a separate call like here!)</p></li>
-<li><p class="sd-card-text">To check if VMs are running run &lt;code&gt;sudo -H -u tira VBoxManage list runningvms&lt;/code&gt;</p></li>
-<li><p class="sd-card-text">If so, run &lt;code&gt;tira stop&lt;/code&gt;</p></li>
-<li><p class="sd-card-text">Wait a few seconds</p></li>
-<li><p class="sd-card-text">Run &lt;code&gt;sudo service vboxdrv restart&lt;/code&gt;</p></li>
-<li><p class="sd-card-text">Run &lt;code&gt;tira start&lt;/code&gt;</p></li>
-</ul>
-</div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">A virtual machine does not <code class="code docutils literal notranslate"><span class="pre">tira</span> <span class="pre">vm-start</span></code> with error <code class="code docutils literal notranslate"><span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">valid</span> <span class="pre">username/vmname</span></code>.</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">The <code class="code docutils literal notranslate"><span class="pre">vbox</span></code> file might be lost. Go to <code class="code docutils literal notranslate"><span class="pre">/home/tira/VirtualBox</span> <span class="pre">VMs/**vm-name**</span></code>. If there is a
-<code class="code docutils literal notranslate"><span class="pre">.vbox-prev</span></code> but no <code class="code docutils literal notranslate"><span class="pre">.vbox</span></code> file, copy the former to create the latter (effectivley restoring it).</p>
-</div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Read-only file system in a virtual machine.</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Restart the virtual machine</p>
-</div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">A virtual machine has <code class="code docutils literal notranslate"><span class="pre">/media/training-datasets/</span></code> not mounted.
-On betaweb020:</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>salt<span class="w"> </span><span class="s1">&#39;**server**&#39;</span><span class="w"> </span>state.apply<span class="w"> </span>tira
-</pre></div>
-</div>
-<p class="sd-card-text">Then maybe it is needed to restart the VM</p>
-</div>
-</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Prometheus says there are errors in <code class="code docutils literal notranslate"><span class="pre">vboxmanage</span> <span class="pre">list</span> <span class="pre">vms</span> <span class="pre">--long</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Perform maintenance: “Removal of inaccessible VMs”</p>
-</div>
-</details></section>
 </section>
 
         </article>
@@ -739,14 +592,7 @@ On betaweb020:</span><span class="sd-summary-state-marker sd-summary-chevron-rig
 <li><a class="reference internal" href="#add-an-evaluator">Add an Evaluator</a></li>
 <li><a class="reference internal" href="#add-a-new-dataset">Add a new Dataset</a></li>
 <li><a class="reference internal" href="#test-your-evaluator">Test your Evaluator</a></li>
-<li><a class="reference internal" href="#verify-all-active-accounts">Verify all Active Accounts</a></li>
-<li><a class="reference internal" href="#ensure-cephfs-is-mounted">Ensure CephFS is mounted</a></li>
-<li><a class="reference internal" href="#modifying-virtual-machines">Modifying virtual machines</a><ul>
-<li><a class="reference internal" href="#moderate-a-task">Moderate a Task:</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#set-up-the-master-vm">Set up the master VM</a></li>
-<li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+<li><a class="reference internal" href="#maintenance">Maintenance</a></li>
 </ul>
 </li>
 </ul>
@@ -762,6 +608,6 @@ On betaweb020:</span><span class="sd-summary-state-marker sd-summary-chevron-rig
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     </body>
 </html>

@@ -41,6 +41,12 @@ How do I...
     
       For those who have train-, validation-, and test-data and want to see how they can be fitted well.
 
+   .. grid-item-card:: :octicon:`mortar-board` Tutorial: Your First Shared Task
+      :link: tutorial
+      :link-type: doc
+
+      Step by step from ``tira-cli verify-installation`` over a first dataset to custom evaluators, retrieval tasks, and test splits.
+
    .. grid-item-card:: :octicon:`terminal` Set Up a Task Locally
       :link: local-shared-task
       :link-type: doc
