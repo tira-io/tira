@@ -34,7 +34,8 @@ smallest possible task and add one feature per level:
 
 Everything is validated locally, and nothing is uploaded until level 5. All example code of this tutorial is
 tested and lives in the TIRA repository at
-`documentation/organizers/tutorial-example <https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example>`_.
+`documentation/organizers/tutorial-example <https://github.com/tira-io/tira/tree/main/documentation/organizers/tutorial-example>`_
+(`download as zip <https://github.com/tira-io/tira/releases/latest/download/shared-task.zip>`_).
 
 .. tip::
 
@@ -95,15 +96,16 @@ have created the task and logged in via ``tira-cli login --token <TOKEN>``.
 Set Up the Repository
 ---------------------
 
-Copy the example into a Git repository of your own. ``--dry-run`` works in any directory (also without Git, commits,
+Download the example of the latest TIRA release (a small archive, so you do not need to clone the TIRA repository)
+and put it into a Git repository of your own. ``--dry-run`` works in any directory (also without Git, commits,
 or a remote), but a real upload requires a repository with a commit, a remote, and a clean working tree, because TIRA
 records the commit from which the image is built. Version control is also the best way to share your task with your
 co-organizers:
 
 .. code-block:: bash
 
-   git clone https://github.com/tira-io/tira.git
-   cp -r tira/documentation/organizers/tutorial-example shared-task
+   curl -fsSLO https://github.com/tira-io/tira/releases/latest/download/shared-task.zip
+   unzip shared-task.zip
    cd shared-task
    git init -b main
    git remote add origin https://github.com/<you>/shared-task.git

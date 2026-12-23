@@ -30,6 +30,24 @@ jobs:
         with:
           files: frontend-build.zip
 
+  release-tutorials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: package the tutorial examples
+        run: |
+          cp -r documentation/organizers/tutorial-example shared-task
+          zip -r shared-task.zip shared-task
+          (cd documentation/participants/tutorial-example && zip -r "${{github.workspace}}/my-approach.zip" my-approach)
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            shared-task.zip
+            my-approach.zip
+
   # publish-pypi:
   #   name: Publish PyPi Package
   #   runs-on: ubuntu-latest
