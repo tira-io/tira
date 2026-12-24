@@ -127,6 +127,13 @@ SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 AUTH_USER_MODEL = "tira_auth.User"
 
+# Only the configuration. The providers themselves are in `apps.get_app_config("tira_auth").login_providers`.
+LOGIN_PROVIDERS = {
+    name: provider
+    for name, provider in custom_settings.get("login_providers", {}).items()
+    if str2bool(provider["enabled"])
+}
+
 
 def logger_config(log_dir: Path):
     return {

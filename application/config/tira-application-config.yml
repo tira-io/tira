@@ -39,7 +39,7 @@ tira_s3_config:
   s3_config_file: !ENV ${TIRA_S3_CONFIG_FILE:~/.s3cfg}
 
 ##########################################################################################
-# Discourse                                                                              #
+# Discourse (only for the legacy API, will be removed together with Disraptor)           #
 ##########################################################################################
 discourse_api_url: !ENV ${DISCOURSE_API_URL:https://www.tira.io}
 
@@ -59,6 +59,24 @@ allowed_hosts:
 # [SECRET] See https://docs.djangoproject.com/en/5.1/ref/settings/#std-setting-SECRET_KEY
 # for more information.
 django_secret: !ENV ${DJANGO_SECRET:change-me!}
+
+##########################################################################################
+# Login providers                                                                        #
+# The external services that users can log in with. The name of an entry is part of the  #
+# login URL and is stored with every user, so do not rename it later.                    #
+##########################################################################################
+login_providers:
+  discourse:
+    enabled: !ENV ${TIRA_DISCOURSE_LOGIN:false}
+    class: tira_auth.providers.DiscourseConnect
+    settings:
+      url: !ENV ${DISCOURSE_API_URL:https://www.tira.io}
+      # [SECRET] Discourse setting "discourse connect provider secrets"
+      secret: !ENV ${TIRA_DISCOURSE_CONNECT_SECRET}
+      # [SECRET] The secret of the webhook in Discourse that reports group events
+      webhook_secret: !ENV ${TIRA_DISCOURSE_WEBHOOK_SECRET}
+      # [SECRET] Used to look up the current groups of a user
+      api_key: !ENV ${DISCOURSE_API_KEY}
 
 ##########################################################################################
 # Deprecated and removed soon (we hope)                                                  #
