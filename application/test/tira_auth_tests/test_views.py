@@ -97,6 +97,26 @@ class TestViews(TestCase):
     def test_logout_needs_a_token(self):
         self.assertEqual(401, self.client.delete("/auth/token").status_code)
 
+    def test_any_website_may_exchange_a_code(self):
+        headers = {
+            "Origin": "https://somebody.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        }
+
+        response = self.client.options("/auth/token", headers=headers)
+
+        self.assertEqual("*", response.headers["Access-Control-Allow-Origin"])
+        self.assertIn("authorization", response.headers["Access-Control-Allow-Headers"])
+        self.assertNotIn("Access-Control-Allow-Credentials", response.headers)
+
+    def test_other_websites_may_not_call_urls_that_accept_cookies(self):
+        for url in ["/auth/discourse/callback", "/api/role"]:
+            with self.subTest(url):
+                response = self.client.get(url, headers={"Origin": "https://somebody.example"})
+
+                self.assertNotIn("Access-Control-Allow-Origin", response.headers)
+
     def test_the_webhook_makes_tira_fetch_the_profile_again(self):
         key = self.exchange(self.login()["code"]).json()["access_token"]
         self.provider.webhook.return_value = ["7", "unknown"]
