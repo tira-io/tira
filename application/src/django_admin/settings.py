@@ -44,6 +44,8 @@ SECRET_KEY = custom_settings["django_secret"]
 
 
 ALLOWED_HOSTS = custom_settings["allowed_hosts"]
+BACKEND_URL = custom_settings["backend_url"]
+FRONTEND_URL = custom_settings["frontend_url"]
 
 TIRA_ROOT = Path(custom_settings["tira_root"])
 if not TIRA_ROOT.is_dir():
@@ -258,6 +260,8 @@ def logger_config(log_dir: Path):
     }
 
 
+# TODO: I had an idea: could we instead let workers publish their amount of resources and give them a name?
+# That is, the worker says: I provide "small-resources" and has 1 core, 10GB RAM, no GPU, ...?
 ALL_POSSIBLE_RESOURCES = {
     "small-resources": {
         "cores": 1,

@@ -8,6 +8,10 @@
 # Settings this value to true in production is a security risk!
 debug: !ENV ${TIRA_DEBUG:false}
 
+# The addresses under which browsers reach the backend and the frontend
+backend_url: !ENV ${TIRA_BACKEND_URL:https://api.tira.io}
+frontend_url: !ENV ${TIRA_FRONTEND_URL:https://www.tira.io}
+
 tira_root: !ENV ${TIRA_ROOT:/tira}
 # The directory where logs are written to. Defaults to TIRA_ROOT/log/tira-application
 # logging_dir: /mnt/ceph/tira/log/tira-application

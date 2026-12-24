@@ -431,9 +431,12 @@ def get_django_url_patterns(
 
 def assert_all_url_patterns_are_tested(tested_url_patterns: "Iterable[str]"):
     """
-    Asserts that tested_url_patterns is identical or a superset to all the endpoints registered with django.
+    Asserts that tested_url_patterns is identical or a superset to all the endpoints of the legacy API.
     """
-    untested = set(f"{pre}{pat.pattern}" for pre, pat in get_django_url_patterns()).difference(tested_url_patterns)
+    from tira_app.urls import urlpatterns
+
+    registered = {f"{pre}{pat.pattern}" for pre, pat in get_django_url_patterns(urlpatterns)}
+    untested = registered.difference(tested_url_patterns)
     assert len(untested) == 0, f"{len(untested)} patterns are untested: {untested}; tested: {tested_url_patterns}"
     assert len(untested) == 0, f"{len(untested)} patterns are untested: {untested}; tested: {tested_url_patterns}"
     assert len(untested) == 0, f"{len(untested)} patterns are untested: {untested}; tested: {tested_url_patterns}"

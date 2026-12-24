@@ -18,4 +18,5 @@ from django.urls import include, path
 
 urlpatterns = [
     path("", include("tira_app.urls")),
+    path("auth/", include("tira_auth.urls")),
 ]
