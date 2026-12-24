@@ -207,6 +207,13 @@
 	"remoteUser": "ubuntu",
 
 	// Needed for parts of the python-client that build and run docker containers
+	// TODO: can we migrate this to Podman and avoid being privileged with a piped docker socket?
 	"privileged": true,
-	"mounts": [ "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind" ]
+	"mounts": [
+		"source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind",
+		// Keeps the Claude Code login, settings and history when the container is rebuilt
+		"source=${localWorkspaceFolder}/.devcontainer/claude-home,target=/home/ubuntu/.claude,type=bind"
+	],
+	// Makes Claude Code keep .claude.json in the mounted folder too
+	"containerEnv": { "CLAUDE_CONFIG_DIR": "/home/ubuntu/.claude" }
 }
