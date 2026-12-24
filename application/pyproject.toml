@@ -22,7 +22,7 @@ ignore_missing_imports = true
 install_types = true
 exclude = [
     "^src/tira_app/proto/.*\\.py$",
-    "^src/tira_app/migrations/.*\\.py$",
+    "^src/[^/]+/migrations/.*\\.py$",
 ]
 
 [tool.pytest.ini_options]

@@ -72,6 +72,7 @@ TIRA_DB = {
 
 INSTALLED_APPS = [
     "tira_app.apps.TiraConfig",
+    "tira_auth",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -124,6 +125,7 @@ DATABASES = {"default": TIRA_DB}
 
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+AUTH_USER_MODEL = "tira_auth.User"
 
 
 def logger_config(log_dir: Path):

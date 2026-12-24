@@ -14,10 +14,10 @@ class TestDockerSoftwareReview(TestCase):
         cls.software = modeldb.DockerSoftware.objects.create(display_name="s", vm=vm)
 
     def setUp(self):
-        from django.contrib.auth.models import User
+        from tira_app.authentication import TiraUser
 
         self.client = APIClient()
-        self.client.force_authenticate(User.objects.create_superuser("rev", "r@x.org", "pw"))
+        self.client.force_authenticate(TiraUser("rev", ["tira_reviewer"]))
         self.url = f"/v1/admin/docker-software-review/{self.software.docker_software_id}"
 
     def test_default_is_pending(self):
@@ -114,10 +114,10 @@ class TestDockerSoftwareAutomaticReviews(TestCase):
         cls.software = modeldb.DockerSoftware.objects.create(display_name="a", vm=vm)
 
     def setUp(self):
-        from django.contrib.auth.models import User
+        from tira_app.authentication import TiraUser
 
         self.client = APIClient()
-        self.client.force_authenticate(User.objects.create_superuser("auto", "a@x.org", "pw"))
+        self.client.force_authenticate(TiraUser("auto", ["tira_reviewer"]))
         self.url = f"/v1/admin/docker-software-automatic-reviews/{self.software.docker_software_id}"
 
     def _zip(self):
