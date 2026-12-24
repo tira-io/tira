@@ -44,3 +44,4 @@ TIRA_DB_PORT = 3306
 TIRA_S3_BUCKET = "none"  # tests must never reach the real bucket
 TIRA_S3_CONFIG_FILE = "./test-s3-config"
 DISCOURSE_API_URL = "http://localhost:1"  # tests must never reach the real Discourse; nothing listens here
+TIRA_DISCOURSE_LOGIN = false

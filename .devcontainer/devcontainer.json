@@ -42,6 +42,10 @@
 		"nginx:8082": {
 			"label": "TIRA Frontend",
 			"protocol": "https"
+		},
+		"nginx:8083": {
+			"label": "Fake Discourse Connect",
+			"protocol": "http"
 		}
 	},
 
