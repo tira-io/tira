@@ -49,7 +49,7 @@ tests:
 		docker run --rm -i --user root -w /workspaces/tira/application \
 		webis/tira:dev-container-0.0.2 \
 		bash -lc "mkdir -p /workspaces/tira && tar -xf - -C /workspaces/tira && cd /workspaces/tira/application \
-			&& echo -e '\ntira_s3_config:\n  s3_bucket: none' >> ./config/tira-application-config.yml \
+			&& export TIRA_S3_BUCKET=none \
 			&& touch ~/.s3cfg && pip install --no-deps -e . && make clean && make setup && cd test && pytest"
 
 run-develop:

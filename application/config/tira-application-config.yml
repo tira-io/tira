@@ -29,6 +29,16 @@ database:
   port: !ENV ${TIRA_DB_PORT:3306} # ignored when using sqlite3
 
 ##########################################################################################
+# S3                                                                                     #
+# Stores the ZIP files that users download: datasets, runs and anonymous uploads.        #
+##########################################################################################
+tira_s3_config:
+  # The value "none" turns S3 off; these downloads then fail
+  s3_bucket: !ENV ${TIRA_S3_BUCKET:tira-mirrored-resources}
+  # An s3cmd configuration file: endpoint and credentials
+  s3_config_file: !ENV ${TIRA_S3_CONFIG_FILE:~/.s3cfg}
+
+##########################################################################################
 # Discourse                                                                              #
 ##########################################################################################
 discourse_api_url: !ENV ${DISCOURSE_API_URL:https://www.tira.io}

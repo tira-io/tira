@@ -70,15 +70,12 @@ export PATH="/home/tira/.local/bin:$PATH"
 export TIRA_CONFIG="/tira/config/tira-application-config.yml"
 export TIRA_WORKER_CONFIG="/tira/config/tira-worker-config.yml"
 export TIRA_DEBUG=true
-cp /tira/config/tira-application-config.yml /tira/config/ORIG-tira-application-config.yml
-echo '\ntira_s3_config:\n  s3_bucket: none' >> /tira/config/tira-application-config.yml
-cat /tira/config/tira-application-config.yml
+export TIRA_S3_BUCKET=none
 touch /home/tira/.s3cfg
 make setup
 cd test
 pytest
 rm /home/tira/.s3cfg
-mv /tira/config/ORIG-tira-application-config.yml /tira/config/tira-application-config.yml
 EOF
 
 ########################################################################################################################
