@@ -48,7 +48,9 @@ class TaskView(Resource, ModelViewSet):
     queryset = (
         Task.objects.select_related("organizer")
         .annotate(
-            dataset_count=_count(Dataset.objects.filter(is_deprecated=False), "default_task"),
+            dataset_count=_count(
+                Dataset.objects.filter(is_deprecated=False, is_visible_to_participants=True), "default_task"
+            ),
             submission_count=_count(Software.objects.filter(deleted=False))
             + _count(DockerSoftware.objects.filter(deleted=False))
             + _count(Upload.objects.filter(deleted=False)),

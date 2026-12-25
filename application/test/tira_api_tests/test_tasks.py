@@ -70,6 +70,7 @@ class TestTasks(ApiTestCase):
         Software.objects.create(software_id="s", **task)
         for name, is_deprecated in [("d1", False), ("d2", False), ("d3", False), ("old", True)]:
             Dataset.objects.create(dataset_id=name, default_task_id="a-1", is_deprecated=is_deprecated)
+        Dataset.objects.create(dataset_id="hidden", default_task_id="a-1", is_visible_to_participants=False)
 
         attributes = self.send("GET", "tasks/a-1").json()["data"]["attributes"]
 
