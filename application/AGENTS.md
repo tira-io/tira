@@ -40,13 +40,13 @@ so far. Once a section has moved, replace it with a link.
 | Module | Responsibility | May import |
 |---|---|---|
 | `tira_auth` | **Who is this?** Users, login providers, tokens | nothing from TIRA |
-| `tira_api` (planned) | **What is there, and who may do what?** The v1 REST API | `tira_auth`, the models of `tira_app` |
+| `tira_api`  | **What is there, and who may do what?** The v1 REST API | `tira_auth`, the models of `tira_app` |
 | `tira_app` | Models and the legacy API | neither of the two |
 
 - `tira_auth` hands over only the user, their profile and the scopes of the token. A profile contains the groups as
   plain strings. What a group such as `tira_org_webis` *means* is decided in `tira_api` alone.
-- All authorization of the v1 API is in one file, `tira_api/rules.py`. Views and serializers contain no permission
-  checks of their own.
+- Each resource of the v1 API is one file in `tira_api` that contains its serializer, permissions and view. Permissions
+  are combined from the building blocks in `tira_api/permissions.py`, the only place that knows what a group means.
 - A new login provider is a new class in `tira_auth` and an entry in the configuration. If anything else has to change,
   the boundary is broken.
 - Nothing outside the legacy API knows about Disraptor, because it will be removed.
@@ -73,11 +73,12 @@ so far. Once a section has moved, replace it with a link.
 - Tokens are stored as hashes and are shown only once, when they are created.
 
 ## REST API v1
-- Resources, errors and filters follow [JSON:API](https://jsonapi.org). This replaces the rule in `guidelines.rst` that
-  errors use `application/problem+json`.
-- Collections are flat and use filters: `/tasks?filter[organization]=…` instead of `/organizations/…/tasks`.
-- An evaluation always belongs to a submission. Its collection is flat nevertheless, because the leaderboard needs the
-  evaluations of all submissions to a dataset in one request.
+- Resources, errors, filters and changes with `PATCH` follow [JSON:API](https://jsonapi.org).
+- A collection is nested if clients only need it within its parent: `/tasks/…/registrations`. It is flat if they need it
+  across parents, with a filter for the parent: `/tasks?filter[organization]=…`.
+- A collection can be available at several levels if clients need it. All its URLs then share one view and only differ in
+  the parent they limit it to. Evaluations will be the example: `/tasks/…/submissions/…/evaluations` for the page of a
+  submission, and `/tasks/…/evaluations` for the leaderboard.
 - An empty collection is a `200` with an empty list. Something the user may not see is a `404`.
 - Relationships point from child to parent, e.g. from a task to its organization. The other direction is a filter.
 - Clients authenticate with `Authorization: Bearer …`. Logins and API keys use the same kind of token.
