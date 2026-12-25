@@ -75,7 +75,7 @@ so far. Once a section has moved, replace it with a link.
 ## REST API v1
 - Resources, errors, filters and changes with `PATCH` follow [JSON:API](https://jsonapi.org).
 - A collection is nested if clients only need it within its parent: `/tasks/…/registrations`. It is flat if they need it
-  across parents, with a filter for the parent: `/tasks?filter[organization]=…`.
+  across parents, with a filter for the parent: `/tasks?filter[organizer]=…`.
 - A collection can be available at several levels if clients need it. All its URLs then share one view and only differ in
   the parent they limit it to. Evaluations will be the example: `/tasks/…/submissions/…/evaluations` for the page of a
   submission, and `/tasks/…/evaluations` for the leaderboard.

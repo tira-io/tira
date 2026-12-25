@@ -35,7 +35,7 @@ General
 
     For example, the registrations for a task are only needed together with that task: ``/tasks/1234/registrations``. If
     clients need a collection across several parents, it is flat and has a filter for the parent, e.g.,
-    ``/tasks?filter[organization]=webis``.
+    ``/tasks?filter[organizer]=webis``.
 #.  **A collection MAY be available at several levels if clients need it. All its URIs MUST share one implementation.**
 
     For example, the page of a submission only needs the evaluations of that submission

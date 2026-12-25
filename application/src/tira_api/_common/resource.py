@@ -24,13 +24,14 @@ class Pagination(JsonApiPageNumberPagination):
 
 
 class FilterBackend(DjangoFilterBackend):
-    """Everything that a resource shows can be used as a filter, e.g. `filter[name]=...`. Hidden fields cannot."""
+    """All fields that a resource shows and its table contains are filters, e.g. `filter[name]=...`."""
 
     def get_filterset_class(self, view: GenericViewSet, queryset: QuerySet | None = None) -> type[FilterSet]:
-        model = view.queryset.model
+        columns = {column.name: column for column in view.queryset.model._meta.fields}
         filters = {
-            name: FilterSet.filter_for_field(model._meta.get_field(field.source), field.source)
+            name: FilterSet.filter_for_field(columns[field.source], field.source)
             for name, field in view.get_serializer().fields.items()
+            if field.source in columns
         }
         return type("ResourceFilterSet", (FilterSet,), filters)
 

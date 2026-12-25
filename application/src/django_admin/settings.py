@@ -105,6 +105,8 @@ CORS_URLS_REGEX = (
     r"^/(v1/(?!admin/|anonymous/|datasets/($|all$|view/)|systems/|tirex/)|auth/token$|info$|\.well-known/)"
 )
 
+JSON_API_FORMAT_FIELD_NAMES = "camelize"  # e.g. `datasetCount`
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("tira_app.authentication.TrustedHeaderAuthentication",),
     "DEFAULT_FILTER_BACKENDS": ("rest_framework_json_api.django_filters.DjangoFilterBackend",),
