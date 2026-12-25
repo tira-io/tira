@@ -45,8 +45,8 @@ so far. Once a section has moved, replace it with a link.
 
 - `tira_auth` hands over only the user, their profile and the scopes of the token. A profile contains the groups as
   plain strings. What a group such as `tira_org_webis` *means* is decided in `tira_api` alone.
-- Each resource of the v1 API is one file in `tira_api` that contains its serializer, permissions and view. Permissions
-  are combined from the building blocks in `tira_api/permissions.py`, the only place that knows what a group means.
+- Each resource of the v1 API is one file in `tira_api/v1` that contains its serializer, permissions and view. Permissions
+  are combined from the building blocks in `tira_api/_common/permissions.py`, the only place that knows what a group means.
 - A new login provider is a new class in `tira_auth` and an entry in the configuration. If anything else has to change,
   the boundary is broken.
 - Nothing outside the legacy API knows about Disraptor, because it will be removed.
