@@ -101,9 +101,7 @@ MIDDLEWARE = [
 # their own.
 CORS_ALLOW_ALL_ORIGINS = True
 # The endpoints of the legacy API below /v1/ are excluded
-CORS_URLS_REGEX = (
-    r"^/(v1/(?!admin/|anonymous/|datasets/($|all$|view/)|systems/|tirex/)|auth/token$|info$|\.well-known/)"
-)
+CORS_URLS_REGEX = r"^/(v1/(?!admin/|anonymous/|datasets/(all$|view/)|systems/)|auth/token$|info$|\.well-known/)"
 
 JSON_API_FORMAT_FIELD_NAMES = "camelize"  # e.g. `datasetCount`
 

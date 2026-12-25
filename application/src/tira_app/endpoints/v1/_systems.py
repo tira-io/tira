@@ -96,7 +96,6 @@ def software_details(request: "HttpRequest", user_id: str, software: str) -> Jso
 
 
 endpoints = [
-    path("", public_submissions),
     path("all", public_submissions),
     path("<str:user_id>/<str:software>", software_details),
 ]

@@ -47,39 +47,6 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="v1/tirex/<str:dataset_id>/topics",
-        params={"dataset_id": "does-not-exist"},
-        group_to_expected_status_code={
-            ADMIN: 200,
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tirex/<str:dataset_id>/topic/<str:qid>",
-        params={"dataset_id": "does-not-exist", "qid": "does-not-exist"},
-        group_to_expected_status_code={
-            ADMIN: 200,
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tirex/runs/<str:run_uuid>",
-        params={"run_uuid": "does-not-exist"},
-        group_to_expected_status_code={
-            ADMIN: 200,
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 200,
-        },
-    ),
-    route_to_test(
         url_pattern="api/v1/anonymous-uploads/<str:dataset_id>",
         params={"dataset_id": 1},
         group_to_expected_status_code={
@@ -1777,17 +1744,6 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="v1/datasets/",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER_WRONG_TASK: 200,
-            ORGANIZER: 200,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
         url_pattern="v1/datasets/view/<str:dataset_id>",
         params={"dataset_id": f"dataset-of-organizer-{now}-training"},
         group_to_expected_status_code={
@@ -1811,17 +1767,6 @@ API_ACCESS_MATRIX = [
     ),
     route_to_test(
         url_pattern=".well-known/tira/client",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER_WRONG_TASK: 200,
-            ORGANIZER: 200,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/systems/",
         params={},
         group_to_expected_status_code={
             GUEST: 200,
