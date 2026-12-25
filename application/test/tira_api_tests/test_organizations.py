@@ -102,7 +102,7 @@ class TestOrganizations(ApiTestCase):
     def test_invalid_organizations_are_rejected(self):
         admin = self.token("admins")
 
-        for invalid in [{"id": "a/b"}, {"id": "a,b"}, {"id": ""}, {"name": ""}, {"website": "javascript:alert(1)"}]:
+        for invalid in [{"id": "a/b"}, {"id": ".."}, {"id": ""}, {"name": ""}, {"website": "javascript:alert(1)"}]:
             with self.subTest(invalid):
                 self.assertEqual(400, self.create(admin, **invalid).status_code)
         response = self.send("POST", "organizations", admin, {"type": "organizations", "attributes": {}})
@@ -137,6 +137,11 @@ class TestOrganizations(ApiTestCase):
         self.assertEqual(
             ("New", "2022", "https://a.example"), (organization.name, organization.years, organization.web)
         )
+
+    def test_organizations_with_an_unusual_id_can_be_changed(self):
+        Organizer.objects.create(organizer_id="a, b")
+
+        self.assertEqual(200, self.rename(self.token("admins"), "a, b").status_code)
 
     def test_the_id_cannot_be_changed(self):
         data = {"type": "organizations", "id": "b", "attributes": {"name": "New"}}

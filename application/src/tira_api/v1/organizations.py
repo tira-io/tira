@@ -1,5 +1,5 @@
 from rest_framework_json_api.exceptions import Conflict
-from rest_framework_json_api.serializers import RegexField, URLField
+from rest_framework_json_api.serializers import CharField, URLField
 from rest_framework_json_api.views import ModelViewSet
 
 from tira_app.model import Organizer
@@ -9,7 +9,7 @@ from .._common.resource import Resource, ResourceSerializer
 
 
 class OrganizationSerializer(ResourceSerializer):
-    id = RegexField(r"^[\w.-]+$", source="organizer_id", max_length=280)
+    id = CharField(source="organizer_id", max_length=280)
     website = URLField(source="web", max_length=300)
 
     class Meta:

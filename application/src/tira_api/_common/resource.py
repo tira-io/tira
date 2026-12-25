@@ -1,6 +1,11 @@
+import re
+
+from django.db import transaction
 from django.db.models import QuerySet
 from django_filters import FilterSet
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import BasePermission
+from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_json_api.django_filters import DjangoFilterBackend
 from rest_framework_json_api.exceptions import Conflict, exception_handler
@@ -33,8 +38,11 @@ class FilterBackend(DjangoFilterBackend):
 class ResourceSerializer(ModelSerializer):
     def validate_id(self, value: str) -> str:
         """Only for resources whose id is a name that clients choose, e.g. `webis`. Other ids are generated."""
-        if self.instance is None and self.Meta.model.objects.filter(pk=value).exists():
-            raise Conflict("This id is already taken.")
+        if self.instance is None:
+            if not re.fullmatch(r"\w[\w.-]*", value):  # used in URLs and paths, so never `..` or `a/b`
+                raise ValidationError("Use letters, digits, `_`, `-` and `.`, but do not start with `-` or `.`.")
+            if self.Meta.model.objects.filter(pk=value).exists():
+                raise Conflict("This id is already taken.")
         return value
 
 
@@ -55,6 +63,13 @@ class Resource(GenericViewSet):
 
     def get_permissions(self) -> list[BasePermission]:
         return [HasScope(), *super().get_permissions()]
+
+    @transaction.atomic
+    def _save(self, serializer: BaseSerializer) -> None:
+        """Checks the permissions for the result too, e.g. nobody can give a task to an organization of others."""
+        self.check_object_permissions(self.request, serializer.save())
+
+    perform_create = perform_update = _save
 
     def get_exception_handler(self):
         return exception_handler
