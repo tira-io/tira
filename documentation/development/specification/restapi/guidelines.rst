@@ -52,7 +52,11 @@ General
 #.  **Parameters and fields MUST be in lower camel case**
 
     following the `Google JSON Style Guide <https://google.github.io/styleguide/jsoncstyleguide.xml?showone=Property_Name_Format#Property_Name_Format>`_
+#.  **Boolean fields SHOULD be named without a prefix**, e.g., ``featured`` instead of ``isFeatured``.
+#.  **Resources MUST NOT contain what the current user may do with them**
 
+    For example, a task has no field ``canEdit``. Clients compare the organizer of the task with the organizations in
+    ``/user``. The server checks the permissions of each request regardless.
 #.  **GET requests SHOULD NOT contain payload**
 
     This is recommended by `Mozilla <https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET>`_.

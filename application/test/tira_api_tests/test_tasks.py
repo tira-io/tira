@@ -1,4 +1,4 @@
-from tira_app.model import Dataset, DockerSoftware, Organizer, Software, Task, Upload, VirtualMachine
+from tira_app.model import Organizer, Task
 
 from .utils import ApiTestCase
 
@@ -9,7 +9,7 @@ class TestTasks(ApiTestCase):
         a = Organizer.objects.create(organizer_id="a", name="A")
         b = Organizer.objects.create(organizer_id="b", name="B")
         Task.objects.create(task_id="a-1", task_name="A1", web="https://a.example", organizer=a, featured=True)
-        Task.objects.create(task_id="b-1", task_name="B1", organizer=b, is_ir_task=True)
+        Task.objects.create(task_id="b-1", task_name="B1", organizer=b)
 
     def ids(self, query=""):
         return [task["id"] for task in self.send("GET", f"tasks{query}").json()["data"]]
@@ -36,9 +36,6 @@ class TestTasks(ApiTestCase):
             "synopsis": "",
             "website": "https://a.example",
             "featured": True,
-            "isIrTask": False,
-            "datasetCount": 0,
-            "submissionCount": 0,
         }
         self.assertEqual(expected, task["attributes"])
         self.assertEqual({"organizer": {"data": {"type": "organizations", "id": "a"}}}, task["relationships"])
@@ -57,24 +54,7 @@ class TestTasks(ApiTestCase):
     def test_filters(self):
         self.assertEqual(["a-1"], self.ids("?filter[organizer]=a"))
         self.assertEqual(["a-1"], self.ids("?filter[featured]=true"))
-        self.assertEqual(["b-1"], self.ids("?filter[isIrTask]=true"))
-        self.assertEqual(400, self.send("GET", "tasks?filter[datasetCount]=1").status_code)
         self.assertEqual(400, self.send("GET", "tasks?filter[vm]=1").status_code)
-
-    def test_only_datasets_and_submissions_in_use_are_counted(self):
-        team = VirtualMachine.objects.create(vm_id="team")
-        task = {"task_id": "a-1", "vm": team}
-        for deleted in [True, False, False]:
-            DockerSoftware.objects.create(deleted=deleted, **task)
-            Upload.objects.create(deleted=deleted, **task)
-        Software.objects.create(software_id="s", **task)
-        for name, is_deprecated in [("d1", False), ("d2", False), ("d3", False), ("old", True)]:
-            Dataset.objects.create(dataset_id=name, default_task_id="a-1", is_deprecated=is_deprecated)
-        Dataset.objects.create(dataset_id="hidden", default_task_id="a-1", is_visible_to_participants=False)
-
-        attributes = self.send("GET", "tasks/a-1").json()["data"]["attributes"]
-
-        self.assertEqual((3, 5), (attributes["datasetCount"], attributes["submissionCount"]))
 
     def test_organizers_can_only_create_tasks_for_their_own_organization(self):
         organizer = self.token("tira_org_a")
@@ -84,12 +64,11 @@ class TestTasks(ApiTestCase):
         self.assertEqual(403, self.create(organizer, organization="b").status_code)
         self.assertFalse(Task.objects.filter(pk="new").exists())
 
-        response = self.create(organizer, isIrTask=True)
+        response = self.create(organizer, featured=True)
 
         self.assertEqual(201, response.status_code)
-        self.assertEqual(0, response.json()["data"]["attributes"]["datasetCount"])
         task = Task.objects.get(pk="new")
-        self.assertEqual(("New", "a", True), (task.task_name, task.organizer_id, task.is_ir_task))
+        self.assertEqual(("New", "a", True), (task.task_name, task.organizer_id, task.featured))
 
     def test_invalid_tasks_are_rejected(self):
         organizer = self.token("tira_org_a")
