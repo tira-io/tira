@@ -21,7 +21,7 @@ class TestTokenAuthentication(TestCase):
             user=User.objects.create(), auth_provider="discourse", external_id="7"
         )
         self.profile = Profile("ada", groups=frozenset({"admins", "tira_org_webis"}))
-        self.provider = Mock(spec=LoginProvider)
+        self.provider = Mock(spec=LoginProvider, profile_lifetime=60)
         self.provider.refetch.side_effect = lambda external_id: self.profile
         self.enterContext(patch.dict(LOGIN_PROVIDERS, {"discourse": self.provider}))
 
@@ -52,6 +52,14 @@ class TestTokenAuthentication(TestCase):
 
         cache.delete(profile_cache_key(self.login))
         self.authenticate(key)
+        self.assertEqual(2, self.provider.refetch.call_count)
+
+    def test_the_provider_decides_how_long_a_profile_is_cached(self):
+        self.provider.profile_lifetime = 0
+        key = self.issue()
+        self.authenticate(key)
+        self.authenticate(key)
+
         self.assertEqual(2, self.provider.refetch.call_count)
 
     def test_unknown_and_expired_tokens_are_rejected(self):

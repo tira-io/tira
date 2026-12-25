@@ -12,8 +12,6 @@ from rest_framework.exceptions import AuthenticationFailed
 
 from .models import Profile, Token, User, UserExternalID
 
-PROFILE_LIFETIME = 15 * 60  # seconds until a login provider is asked again
-
 
 def profile_cache_key(login: UserExternalID) -> str:
     return f"tira_auth.profile.{login.pk}"
@@ -21,7 +19,9 @@ def profile_cache_key(login: UserExternalID) -> str:
 
 def get_profile(login: UserExternalID) -> Profile | None:
     provider = apps.get_app_config("tira_auth").login_providers[login.auth_provider]
-    return cache.get_or_set(profile_cache_key(login), lambda: provider.refetch(login.external_id), PROFILE_LIFETIME)
+    return cache.get_or_set(
+        profile_cache_key(login), lambda: provider.refetch(login.external_id), provider.profile_lifetime
+    )
 
 
 class TokenAuthentication(authentication.TokenAuthentication):

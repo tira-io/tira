@@ -16,7 +16,7 @@ from tira_auth.providers import LoginProvider
 class TestViews(TestCase):
     def setUp(self):
         self.profile = Profile("ada", groups=frozenset({"tira_org_webis"}))
-        self.provider = Mock(spec=LoginProvider)
+        self.provider = Mock(spec=LoginProvider, profile_lifetime=60)
         self.provider.login.return_value = HttpResponseRedirect("https://forum.example/login")
         self.provider.verify.side_effect = lambda request: ("7", self.profile)
         self.provider.refetch.side_effect = lambda external_id: self.profile

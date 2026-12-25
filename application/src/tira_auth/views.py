@@ -25,7 +25,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .authentication import PROFILE_LIFETIME, TokenAuthentication, profile_cache_key
+from .authentication import TokenAuthentication, profile_cache_key
 from .models import Token, User, UserExternalID
 from .providers import LoginProvider
 
@@ -55,11 +55,12 @@ def login(request: HttpRequest, provider_name: str) -> HttpResponse:
 
 @require_GET
 def callback(request: HttpRequest, provider_name: str) -> HttpResponse:
-    external_id, profile = _get_provider(provider_name).verify(request)
+    provider = _get_provider(provider_name)
+    external_id, profile = provider.verify(request)
     account, _ = UserExternalID.objects.get_or_create(
         auth_provider=provider_name, external_id=external_id, defaults={"user": User.objects.create}
     )
-    cache.set(profile_cache_key(account), profile, PROFILE_LIFETIME)
+    cache.set(profile_cache_key(account), profile, provider.profile_lifetime)
     for api_key in account.tokens.filter(groups__isnull=False):  # they lose the groups that their owner has left
         api_key.groups = sorted(profile.groups.intersection(api_key.groups))
         api_key.save(update_fields=["groups"])
