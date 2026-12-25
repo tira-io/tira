@@ -8,9 +8,9 @@ General
 
     for requests, responses and errors. The content type is ``application/vnd.api+json``. The guidelines below only
     describe what JSON:API leaves open or what is easily overlooked.
-#.  **The version MUST be part of the URL**, e.g., ``/api/v1/tasks``.
+#.  **The version MUST be part of the URL**, e.g., ``/v1/tasks``.
 
-    The other examples on this page omit ``/api/v1``.
+    The other examples on this page omit ``/v1``.
 #.  **REST-APIs MUST be stateless**
 
     Clients authenticate each request with the header ``Authorization: Bearer <token>``, never with a cookie. Logins and

@@ -149,7 +149,7 @@ class TestOrganizations(ApiTestCase):
 
         self.assertEqual(405, self.send("PUT", "organizations/a", admin, data).status_code)
         response = self.client.patch(
-            "/api/v1/organizations/a",
+            "/v1/organizations/a",
             [{"op": "replace", "path": "/name", "value": "New"}],
             content_type="application/json-patch+json",
             headers={"Authorization": f"Bearer {admin}"},
@@ -158,7 +158,7 @@ class TestOrganizations(ApiTestCase):
 
     def test_the_headers_of_disraptor_are_ignored(self):
         response = self.client.patch(
-            "/api/v1/organizations/a", headers={"X-Disraptor-User": "admin", "X-Disraptor-Groups": "admins"}
+            "/v1/organizations/a", headers={"X-Disraptor-User": "admin", "X-Disraptor-Groups": "admins"}
         )
 
         self.assertEqual(401, response.status_code)

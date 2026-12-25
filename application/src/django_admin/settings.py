@@ -100,7 +100,10 @@ MIDDLEWARE = [
 # public or only accept tokens, which other websites do not know, and never cookies, which browsers would send along on
 # their own.
 CORS_ALLOW_ALL_ORIGINS = True
-CORS_URLS_REGEX = r"^/(api/v1/|auth/token$|info$|\.well-known/)"
+# The endpoints of the legacy API below /v1/ are excluded
+CORS_URLS_REGEX = (
+    r"^/(v1/(?!admin/|anonymous/|datasets/($|all$|view/)|systems/|tirex/)|auth/token$|info$|\.well-known/)"
+)
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("tira_app.authentication.TrustedHeaderAuthentication",),

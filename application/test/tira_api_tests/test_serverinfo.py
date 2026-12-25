@@ -17,7 +17,7 @@ class TestServerInfo(ApiTestCase):
     def test_clients_find_the_api_and_the_login_providers(self):
         response = self.client.get("/.well-known/tira-configuration").json()
 
-        self.assertEqual(f"{settings.BACKEND_URL}/api/v1", response["apiUrl"])
+        self.assertEqual(f"{settings.BACKEND_URL}/v1", response["apiUrl"])
         self.assertEqual(f"{settings.BACKEND_URL}/auth/token", response["tokenUrl"])
         login_url = f"{settings.BACKEND_URL}/auth/test/login"
         self.assertIn({"name": "test", "url": login_url}, response["loginProviders"])
@@ -57,6 +57,13 @@ class TestServerInfo(ApiTestCase):
             Review.objects.create(run=evaluation, published=system.get("docker_software") != unpublished)
 
         self.assertEqual(2, self.client.get("/info").json()["publicSystemCount"])
+
+    def test_the_legacy_api_is_not_open_to_other_websites(self):
+        for url, is_open in [("/v1/organizations", True), ("/v1/datasets/all", False), ("/v1/systems/all", False)]:
+            with self.subTest(url):
+                response = self.client.get(url, headers={"Origin": "https://other.example"})
+                self.assertEqual(200, response.status_code)
+                self.assertEqual(is_open, "Access-Control-Allow-Origin" in response.headers)
 
     def test_other_websites_can_read_them(self):
         for url in ["/info", "/.well-known/tira-configuration"]:

@@ -34,7 +34,7 @@ class ApiTestCase(TestCase):
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         return self.client.generic(
             method,
-            f"/api/v1/{url}",
+            f"/v1/{url}",
             self.client._encode_json({"data": data}, "application/json") if data else "",
             content_type="application/vnd.api+json",
             headers=headers,

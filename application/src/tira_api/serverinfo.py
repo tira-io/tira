@@ -64,7 +64,7 @@ def configuration(request: HttpRequest) -> JsonResponse:
     """Everything a client needs to know to use this server, similar to `/.well-known/openid-configuration`."""
     return JsonResponse(
         {
-            "apiUrl": f"{settings.BACKEND_URL}/api/v1",
+            "apiUrl": f"{settings.BACKEND_URL}/v1",
             "tokenUrl": settings.BACKEND_URL + reverse("tira_auth:token"),
             "loginProviders": [
                 {"name": name, "url": settings.BACKEND_URL + reverse("tira_auth:login", args=[name])}
