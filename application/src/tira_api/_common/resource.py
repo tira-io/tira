@@ -1,10 +1,13 @@
+from django.db.models import QuerySet
+from django_filters import FilterSet
 from rest_framework.permissions import BasePermission
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_json_api.django_filters import DjangoFilterBackend
-from rest_framework_json_api.exceptions import exception_handler
+from rest_framework_json_api.exceptions import Conflict, exception_handler
 from rest_framework_json_api.pagination import JsonApiPageNumberPagination
 from rest_framework_json_api.parsers import JSONParser
 from rest_framework_json_api.renderers import JSONRenderer
+from rest_framework_json_api.serializers import ModelSerializer
 
 from tira_auth.authentication import TokenAuthentication
 
@@ -13,6 +16,26 @@ from .permissions import HasScope, IsAdmin
 
 class Pagination(JsonApiPageNumberPagination):
     page_size = 50
+
+
+class FilterBackend(DjangoFilterBackend):
+    """Everything that a resource shows can be used as a filter, e.g. `filter[name]=...`. Hidden fields cannot."""
+
+    def get_filterset_class(self, view: GenericViewSet, queryset: QuerySet | None = None) -> type[FilterSet]:
+        model = view.queryset.model
+        filters = {
+            name: FilterSet.filter_for_field(model._meta.get_field(field.source), field.source)
+            for name, field in view.get_serializer().fields.items()
+        }
+        return type("ResourceFilterSet", (FilterSet,), filters)
+
+
+class ResourceSerializer(ModelSerializer):
+    def validate_id(self, value: str) -> str:
+        """Only for resources whose id is a name that clients choose, e.g. `webis`. Other ids are generated."""
+        if self.instance is None and self.Meta.model.objects.filter(pk=value).exists():
+            raise Conflict("This id is already taken.")
+        return value
 
 
 class Resource(GenericViewSet):
@@ -26,7 +49,7 @@ class Resource(GenericViewSet):
     permission_classes: list = [IsAdmin]  # unless a resource allows more
     parser_classes = [JSONParser]
     renderer_classes = [JSONRenderer]
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [FilterBackend]
     pagination_class = Pagination
     lookup_value_regex = "[^/]+"  # ids may contain dots
 

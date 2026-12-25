@@ -29,6 +29,13 @@ class ReadOnly(BasePermission):
         return request.method in SAFE_METHODS
 
 
+class UpdateOnly(BasePermission):
+    """For combinations: `UpdateOnly & IsOrganizer` lets organizers change something, but not create or delete it."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return request.method == "PATCH"
+
+
 class IsAdmin(BasePermission):
     def has_permission(self, request: Request, view: APIView) -> bool:
         return not _ADMIN_GROUPS.isdisjoint(request.user.profile.groups)

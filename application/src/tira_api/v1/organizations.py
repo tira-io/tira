@@ -1,24 +1,30 @@
-from rest_framework.mixins import UpdateModelMixin
-from rest_framework_json_api.serializers import ModelSerializer, URLField
-from rest_framework_json_api.views import ReadOnlyModelViewSet
+from rest_framework_json_api.exceptions import Conflict
+from rest_framework_json_api.serializers import RegexField, URLField
+from rest_framework_json_api.views import ModelViewSet
 
 from tira_app.model import Organizer
 
-from .._common.permissions import IsAdmin, IsOrganizer, ReadOnly
-from .._common.resource import Resource
+from .._common.permissions import IsAdmin, IsOrganizer, ReadOnly, UpdateOnly
+from .._common.resource import Resource, ResourceSerializer
 
 
-class OrganizationSerializer(ModelSerializer):
+class OrganizationSerializer(ResourceSerializer):
+    id = RegexField(r"^[\w.-]+$", source="organizer_id", max_length=280)
     website = URLField(source="web", max_length=300)
 
     class Meta:
         model = Organizer
         resource_name = "organizations"
-        fields = ["name", "years", "website"]
+        fields = ["id", "name", "years", "website"]
+        extra_kwargs = {"name": {"required": True}, "years": {"required": True}}
 
 
-class OrganizationView(Resource, UpdateModelMixin, ReadOnlyModelViewSet):
+class OrganizationView(Resource, ModelViewSet):
     queryset = Organizer.objects.order_by("pk")
     serializer_class = OrganizationSerializer
-    permission_classes = [ReadOnly | IsAdmin | IsOrganizer]
-    filterset_fields = ["name"]
+    permission_classes = [ReadOnly | IsAdmin | (UpdateOnly & IsOrganizer)]  # type: ignore[operator]
+
+    def perform_destroy(self, organization: Organizer) -> None:
+        if organization.task_set.exists():
+            raise Conflict("This organization still has tasks.")
+        organization.delete()
