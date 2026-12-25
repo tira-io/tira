@@ -107,16 +107,16 @@ Filtering and Pagination
 #.  **Unknown filters MUST return a 400.**
 
     Otherwise, a typo returns the entire collection.
-#.  **Pagination SHOULD use cursors instead of offsets if able**
+#.  **Pagination MUST use** ``page[offset]`` **and** ``page[limit]``
 
-    (e.g. cursor based pagination does not work with sorting)
+    A collection that is large and changes often MAY use ``page[cursor]`` instead of ``page[offset]``, but MUST NOT
+    support both.
+#.  **Clients SHOULD follow** ``links.next`` **to read an entire collection**
+
+    instead of building the URLs themselves. This works with offsets and cursors.
 #.  **Empty collections MUST return a 200 with an empty list.**
 
     This also applies if no element matches the filters.
-#.  **If the pagination parameters a malformed, a 400 MUST be returned.**
-
-    This is the case for example if the cursor points to a resource that does not exist or the user does not have access
-    to it or if the limit is less than or equal to 0.
 
 
 
