@@ -96,10 +96,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-# Any website may call these URLs, so that anybody can write a frontend for TIRA. This is safe because they only accept
-# tokens, which other websites do not know, and never cookies, which browsers would send along on their own.
+# Any website may call these URLs, so that anybody can write a frontend for TIRA. This is safe because they are either
+# public or only accept tokens, which other websites do not know, and never cookies, which browsers would send along on
+# their own.
 CORS_ALLOW_ALL_ORIGINS = True
-CORS_URLS_REGEX = r"^/(api/v1/|auth/token$)"
+CORS_URLS_REGEX = r"^/(api/v1/|auth/token$|info$|\.well-known/)"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("tira_app.authentication.TrustedHeaderAuthentication",),

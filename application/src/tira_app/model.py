@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from tira.check_format import SUPPORTED_FORMATS
+from tira.evaluators import MEASURE_TO_EVALUATORS
 
 logger = logging.getLogger("tira")
 # Transition is powering_on (3), powering_off (4), sandboxing (5), unsandboxing (6), executing (7)
@@ -360,6 +361,19 @@ class AllowedServer(models.Model):
 
     class Meta:
         unique_together = (("task", "server_address"),)
+
+
+_TRUSTED_EVALUATORS_BY_TYPE = {
+    "Retrieval": {"TrecTools", "RunFileEvaluator", "WowsEvalEvaluator"},
+    "Classification": {"HuggingFaceEvaluator"},
+    "TextGeneration": {"TextGenerationEvaluator"},
+}
+
+# The measures that TIRA can calculate itself for each type of task, i.e., without a custom evaluator
+TRUSTED_EVALUATORS: dict[str, list[str]] = {
+    task_type: [measure for measure, evaluator in MEASURE_TO_EVALUATORS.items() if evaluator in evaluators]
+    for task_type, evaluators in _TRUSTED_EVALUATORS_BY_TYPE.items()
+}
 
 
 class Evaluator(models.Model):
