@@ -13,15 +13,22 @@ from tira_auth.models import Guest, User
 
 _ADMIN_GROUPS = {"admins", "tira_reviewer"}
 _ORGANIZATION_PREFIX = "tira_org_"
+_TEAM_PREFIX = "tira_vm_"
+
+
+def _get_ids_from_groups(user: User | Guest, prefix: str) -> set[str]:
+    """The ids in a user's group names, e.g. `webis` for the prefix `tira_org_` and the group `tira_org_webis`."""
+    return {group.removeprefix(prefix) for group in user.profile.groups if group.startswith(prefix)}
 
 
 def get_organizations(user: User | Guest) -> set[str]:
     """The ids of the organizations that a user belongs to."""
-    return {
-        group.removeprefix(_ORGANIZATION_PREFIX)
-        for group in user.profile.groups
-        if group.startswith(_ORGANIZATION_PREFIX)
-    }
+    return _get_ids_from_groups(user, _ORGANIZATION_PREFIX)
+
+
+def get_teams(user: User | Guest) -> set[str]:
+    """The ids of the teams that a user belongs to."""
+    return _get_ids_from_groups(user, _TEAM_PREFIX)
 
 
 def is_admin(user: User | Guest) -> bool:

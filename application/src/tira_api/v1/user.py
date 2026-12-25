@@ -4,7 +4,7 @@ from rest_framework_json_api.serializers import CharField, ModelSerializer, Seri
 
 from tira_auth.models import User
 
-from .._common.permissions import get_organizations, is_admin
+from .._common.permissions import get_organizations, get_teams, is_admin
 from .._common.resource import Resource
 
 
@@ -14,17 +14,21 @@ class UserSerializer(ModelSerializer):
     avatar = CharField(source="profile.avatar")
     admin = SerializerMethodField(method_name="is_admin")
     organizations = SerializerMethodField(method_name="get_organizations")
+    teams = SerializerMethodField(method_name="get_teams")
 
     class Meta:
         model = User
         resource_name = "users"
-        fields = ["username", "name", "avatar", "admin", "organizations"]
+        fields = ["username", "name", "avatar", "admin", "organizations", "teams"]
 
     def is_admin(self, user: User) -> bool:
         return is_admin(user)
 
     def get_organizations(self, user: User) -> list[str]:
         return sorted(get_organizations(user))
+
+    def get_teams(self, user: User) -> list[str]:
+        return sorted(get_teams(user))
 
 
 class UserView(Resource, RetrieveModelMixin):

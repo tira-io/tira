@@ -6,7 +6,7 @@ class TestUser(ApiTestCase):
         self.assertEqual(401, self.send("GET", "user").status_code)
 
     def test_a_user_sees_what_they_belong_to(self):
-        response = self.send("GET", "user", self.token("tira_org_b", "tira_org_a", "unrelated"))
+        response = self.send("GET", "user", self.token("tira_org_b", "tira_org_a", "tira_vm_c", "unrelated"))
 
         self.assertEqual(200, response.status_code)
         self.assertEqual("users", response.json()["data"]["type"])
@@ -17,6 +17,7 @@ class TestUser(ApiTestCase):
                 "avatar": "https://a.example/jane.png",
                 "admin": False,
                 "organizations": ["a", "b"],
+                "teams": ["c"],
             },
             response.json()["data"]["attributes"],
         )
