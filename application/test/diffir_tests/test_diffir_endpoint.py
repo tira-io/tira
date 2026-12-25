@@ -10,6 +10,7 @@ diffir = method_for_url_pattern(url)
 class TestDiffirEndpoint(TestCase, StrAssertMixins):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_diffir_with_json(self):
@@ -65,7 +66,3 @@ class TestDiffirEndpoint(TestCase, StrAssertMixins):
 
         # Assert
         self.assertStartsWith(actual.content.decode("utf-8"), "<!doctype html>")
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

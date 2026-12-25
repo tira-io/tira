@@ -8,6 +8,7 @@ organizer_function = method_for_url_pattern("api/organizer-list")
 class TestOrganizerList(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_api_organizer_list_is_empty_for_non_existing_organizer(self):
@@ -55,7 +56,3 @@ class TestOrganizerList(TestCase):
 
         self.assertEqual(200, actual.status_code)
         verify_as_json(json.loads(actual.content), options=Options().with_namer(CliNamer(test_name)))
-
-    @classmethod
-    def tearDownClass(cls):
-        pass
