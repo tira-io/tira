@@ -15,13 +15,17 @@ _ADMIN_GROUPS = {"admins", "tira_reviewer"}
 _ORGANIZATION_PREFIX = "tira_org_"
 
 
-def _get_organizations(user: User | Guest) -> set[str]:
+def get_organizations(user: User | Guest) -> set[str]:
     """The ids of the organizations that a user belongs to."""
     return {
         group.removeprefix(_ORGANIZATION_PREFIX)
         for group in user.profile.groups
         if group.startswith(_ORGANIZATION_PREFIX)
     }
+
+
+def is_admin(user: User | Guest) -> bool:
+    return not _ADMIN_GROUPS.isdisjoint(user.profile.groups)
 
 
 class ReadOnly(BasePermission):
@@ -38,17 +42,17 @@ class UpdateOnly(BasePermission):
 
 class IsAdmin(BasePermission):
     def has_permission(self, request: Request, view: APIView) -> bool:
-        return not _ADMIN_GROUPS.isdisjoint(request.user.profile.groups)
+        return is_admin(request.user)
 
 
 class IsOrganizer(BasePermission):
     """Members of the organization that an object belongs to. The object needs an `organizer_id`."""
 
     def has_permission(self, request: Request, view: APIView) -> bool:
-        return bool(_get_organizations(request.user))
+        return bool(get_organizations(request.user))
 
     def has_object_permission(self, request: Request, view: APIView, obj: Model) -> bool:
-        return obj.organizer_id in _get_organizations(request.user)
+        return obj.organizer_id in get_organizations(request.user)
 
 
 class HasScope(BasePermission):

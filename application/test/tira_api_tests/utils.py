@@ -14,7 +14,12 @@ class ApiTestCase(TestCase):
 
     def setUp(self):
         provider = Mock(spec=LoginProvider, profile_lifetime=0)
-        provider.refetch.side_effect = lambda groups: Profile(groups=frozenset(groups.split(",")))
+        provider.refetch.side_effect = lambda groups: Profile(
+            username="jane",
+            name="Jane Doe",
+            avatar="https://a.example/jane.png",
+            groups=frozenset(groups.split(",")),
+        )
         self.enterContext(patch.dict(apps.get_app_config("tira_auth").login_providers, {"test": provider}))
 
     def token(self, *groups, scopes=("*",)):
