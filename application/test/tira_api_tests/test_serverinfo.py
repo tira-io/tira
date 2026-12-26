@@ -30,9 +30,11 @@ class TestServerInfo(ApiTestCase):
         path = response["tokenUrl"].removeprefix(settings.BACKEND_URL)
         self.assertEqual(400, self.client.post(path).status_code)
 
-    def test_info_counts_tasks_and_datasets(self):
+    def test_info_counts_tasks_and_visible_datasets(self):
         Task.objects.create(task_id="t")
         Dataset.objects.create(dataset_id="d")
+        Dataset.objects.create(dataset_id="hidden", is_visible_to_participants=False)
+        Dataset.objects.create(dataset_id="deprecated", is_deprecated=True)
 
         response = self.client.get("/info").json()
 

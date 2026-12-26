@@ -80,6 +80,8 @@ so far. Once a section has moved, replace it with a link.
   the parent they limit it to. Evaluations will be the example: `/tasks/…/submissions/…/evaluations` for the page of a
   submission, and `/tasks/…/evaluations` for the leaderboard.
 - An empty collection is a `200` with an empty list. Something the user may not see is a `404`.
+- A new resource also needs its scopes in `SCOPES` (`tokens.py`) and `belongs_to` in its view. Without them, API keys
+  cannot use it.
 - Relationships point from child to parent, e.g. from a task to its organization. The other direction is a filter.
 - Clients authenticate with `Authorization: Bearer …`. Logins and API keys use the same kind of token.
 

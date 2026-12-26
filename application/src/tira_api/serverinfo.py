@@ -50,7 +50,7 @@ def info(request: HttpRequest) -> JsonResponse:
             "version": tira_version,
             "restApiVersion": "v1.0.0-draft",
             "publicSystemCount": _count_public_systems(),
-            "datasetCount": Dataset.objects.count(),
+            "datasetCount": Dataset.objects.filter(is_deprecated=False, is_visible_to_participants=True).count(),
             "taskCount": Task.objects.count(),
             "supportedFormats": sorted(SUPPORTED_FORMATS),
             "supportedEvaluationOutputFormats": SUPPORTED_OUTPUT_FORMATS,
