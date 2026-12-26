@@ -2,6 +2,7 @@ import configparser
 import hashlib
 import os
 import shutil
+import tempfile
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -104,6 +105,16 @@ def upload_as_mirrored_resource(file: Path) -> modeldb.MirroredResource:
     shutil.copyfile(file, path)
     S3Database().upload_mirrored_resource(resource)
     return resource
+
+
+def upload_run_as_mirrored_resource(run: modeldb.Run) -> modeldb.MirroredResource:
+    """Uploads the folder of a run as a ZIP, which the run then refers to."""
+    directory = run.get_path_in_file_system().parent
+    with tempfile.TemporaryDirectory() as tmp:
+        zip_file = shutil.make_archive(f"{tmp}/run", "zip", root_dir=directory.parent, base_dir=directory.name)
+        run.mirrored_resource = upload_as_mirrored_resource(Path(zip_file))
+    run.save(update_fields=["mirrored_resource"])
+    return run.mirrored_resource
 
 
 def fail_if_target_bucket_does_not_exist() -> None:

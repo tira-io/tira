@@ -1,6 +1,7 @@
 from rest_framework_json_api.exceptions import Conflict
 from rest_framework_json_api.serializers import CharField, URLField
 from rest_framework_json_api.views import ModelViewSet
+from typing_extensions import override
 
 from tira_app.model import Organizer
 
@@ -25,6 +26,7 @@ class OrganizationView(Resource, ModelViewSet):
     belongs_to = {"organizations": "pk"}
     permission_classes = [ReadOnly | IsAdmin | (UpdateOnly & IsOrganizer)]  # type: ignore[operator]
 
+    @override
     def perform_destroy(self, organization: Organizer) -> None:
         if organization.task_set.exists():
             raise Conflict("This organization still has tasks.")

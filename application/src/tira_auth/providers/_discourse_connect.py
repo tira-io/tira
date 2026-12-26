@@ -10,6 +10,7 @@ from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpRequest, HttpResponseRedirect
 from django.utils.crypto import constant_time_compare
 from rest_framework.exceptions import AuthenticationFailed
+from typing_extensions import override
 
 from ..models import Profile
 from ._login_provider import LoginProvider
@@ -30,12 +31,14 @@ class DiscourseConnect(LoginProvider):
     def _sign(secret: str, payload: bytes) -> str:
         return hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
 
+    @override
     def login(self, request: HttpRequest, callback_url: str) -> HttpResponseRedirect:
         nonce = request.session["nonce"] = secrets.token_urlsafe()
         sso = b64encode(urlencode({"nonce": nonce, "return_sso_url": callback_url}).encode()).decode()
         query = urlencode({"sso": sso, "sig": self._sign(self.secret, sso.encode())})
         return HttpResponseRedirect(f"{self.url}/session/sso_provider?{query}")
 
+    @override
     def verify(self, request: HttpRequest) -> tuple[str, Profile]:
         sso = request.GET.get("sso", "")
         if not constant_time_compare(self._sign(self.secret, sso.encode()), request.GET.get("sig", "")):
@@ -53,6 +56,7 @@ class DiscourseConnect(LoginProvider):
             groups=frozenset(filter(None, claims.get("groups", "").split(","))),
         )
 
+    @override
     def refetch(self, external_id: str) -> Profile:
         response = requests.get(
             f"{self.url}/admin/users/{external_id}.json",
@@ -73,6 +77,7 @@ class DiscourseConnect(LoginProvider):
             groups=frozenset(group["name"] for group in user["groups"]),
         )
 
+    @override
     def webhook(self, request: HttpRequest) -> list[str]:
         signature = f"sha256={self._sign(self.webhook_secret, request.body)}"
         if not constant_time_compare(signature, request.headers.get("X-Discourse-Event-Signature", "")):

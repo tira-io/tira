@@ -45,3 +45,8 @@ TIRA_S3_BUCKET = "none"  # tests must never reach the real bucket
 TIRA_S3_CONFIG_FILE = "./test-s3-config"
 DISCOURSE_API_URL = "http://localhost:1"  # tests must never reach the real Discourse; nothing listens here
 TIRA_DISCOURSE_LOGIN = false
+
+[[tool.mypy.overrides]]
+# TODO: in the future apply this to all files
+module = ["src.tira_api.*", "src.tira_auth.*"]
+enable_error_code = ["explicit-override"]

@@ -8,6 +8,7 @@ from django.db.models import Model
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
+from typing_extensions import override
 
 from tira_auth.models import Guest, Token, User
 
@@ -36,6 +37,7 @@ def is_admin(user: User | Guest) -> bool:
 
 
 class ReadOnly(BasePermission):
+    @override
     def has_permission(self, request: Request, view: APIView) -> bool:
         return request.method in SAFE_METHODS
 
@@ -43,11 +45,13 @@ class ReadOnly(BasePermission):
 class UpdateOnly(BasePermission):
     """For combinations: `UpdateOnly & IsOrganizer` lets organizers change something, but not create or delete it."""
 
+    @override
     def has_permission(self, request: Request, view: APIView) -> bool:
         return request.method == "PATCH"
 
 
 class IsAdmin(BasePermission):
+    @override
     def has_permission(self, request: Request, view: APIView) -> bool:
         return is_admin(request.user)
 
@@ -55,9 +59,11 @@ class IsAdmin(BasePermission):
 class IsOrganizer(BasePermission):
     """Members of the organization that an object belongs to. The object needs an `organizer_id`."""
 
+    @override
     def has_permission(self, request: Request, view: APIView) -> bool:
         return bool(get_organizations(request.user))
 
+    @override
     def has_object_permission(self, request: Request, view: APIView, obj: Model) -> bool:
         return obj.organizer_id in get_organizations(request.user)
 
@@ -65,6 +71,7 @@ class IsOrganizer(BasePermission):
 class HasScope(BasePermission):
     """Restricts tokens to their scopes, e.g. `tasks:read`. A login has `ANY_SCOPE` instead."""
 
+    @override
     def has_permission(self, request: Request, view: APIView) -> bool:
         if request.auth is None:
             return True  # a guest; the other permissions decide

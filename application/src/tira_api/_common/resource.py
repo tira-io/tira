@@ -1,8 +1,9 @@
 import re
 
 from django.db import transaction
-from django.db.models import JSONField, Q, QuerySet
-from django_filters import FilterSet
+from django.db.models import Field, JSONField, Q, QuerySet
+from django.shortcuts import get_object_or_404
+from django_filters import CharFilter, Filter, FilterSet
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import BasePermission
 from rest_framework.serializers import BaseSerializer
@@ -13,10 +14,12 @@ from rest_framework_json_api.pagination import JsonApiLimitOffsetPagination
 from rest_framework_json_api.parsers import JSONParser
 from rest_framework_json_api.renderers import JSONRenderer
 from rest_framework_json_api.serializers import ModelSerializer
+from typing_extensions import override
 
+from tira_app.model import Task
 from tira_auth.authentication import TokenAuthentication
 
-from .permissions import HasScope, IsAdmin
+from .permissions import HasScope, IsAdmin, get_organizations, is_admin
 
 
 class Pagination(JsonApiLimitOffsetPagination):
@@ -26,14 +29,20 @@ class Pagination(JsonApiLimitOffsetPagination):
 class FilterBackend(DjangoFilterBackend):
     """All fields that a resource shows and its table contains are filters, e.g. `filter[name]=...`."""
 
+    @override
     def get_filterset_class(self, view: GenericViewSet, queryset: QuerySet | None = None) -> type[FilterSet]:
         columns = {c.name: c for c in view.queryset.model._meta.fields if not isinstance(c, JSONField)}
         filters = {
-            name: FilterSet.filter_for_field(columns[field.source], field.source)
+            name: self._get_filter(columns[field.source])
             for name, field in view.get_serializer().fields.items()
             if field.source in columns
         }
         return type("ResourceFilterSet", (FilterSet,), filters)
+
+    def _get_filter(self, column: Field) -> Filter:
+        if column.is_relation:
+            return CharFilter(column.name)  # the default is an error for unknown ids, which reveals hidden objects
+        return FilterSet.filter_for_field(column, column.name)
 
 
 class ResourceSerializer(ModelSerializer):
@@ -64,9 +73,11 @@ class Resource(GenericViewSet):
     # Where to find the organization, task and dataset of an object, for API keys that are limited to some of them
     belongs_to: dict[str, str] = {}
 
+    @override
     def get_permissions(self) -> list[BasePermission]:
         return [HasScope(), *super().get_permissions()]
 
+    @override
     def get_queryset(self) -> QuerySet:
         """An API key that is limited to certain organizations, tasks or datasets only finds what belongs to them."""
         rows = super().get_queryset()
@@ -89,5 +100,22 @@ class Resource(GenericViewSet):
 
     perform_create = perform_update = _save
 
+    @override
     def get_exception_handler(self):
         return exception_handler
+
+
+class TaskResource(Resource):
+    """A resource below a task, e.g. `/tasks/touche/runs`. Admins and the organizers of the task see all of it."""
+
+    def _visible_to_non_organizers(self, rows: QuerySet) -> QuerySet:
+        """What teams and guests see. Nothing, unless a resource allows more."""
+        return rows.none()
+
+    @override
+    def get_queryset(self) -> QuerySet:
+        task = get_object_or_404(Task, pk=self.kwargs["task"])
+        rows = super().get_queryset().filter(task=task)
+        if is_admin(self.request.user) or task.organizer_id in get_organizations(self.request.user):
+            return rows
+        return self._visible_to_non_organizers(rows)

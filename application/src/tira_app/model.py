@@ -758,19 +758,19 @@ class Run(models.Model):
     from_upload = models.ForeignKey(AnonymousUploads, on_delete=models.RESTRICT, null=True, default=None)
     mirrored_resource = models.ForeignKey(MirroredResource, on_delete=models.RESTRICT, null=True, default=None)
 
-    def get_path_in_file_system(self):
-        vm_id = None
-        if self.software:
-            vm_id = self.software.vm.vm_id
-        elif self.docker_software:
-            vm_id = self.docker_software.vm.vm_id
-        elif self.upload:
-            vm_id = self.upload.vm.vm_id
-        else:
-            raise ValueError("fooo")
+    @property
+    def team_id(self) -> str:
+        """The team that submitted the run. An evaluation belongs to the team whose run it evaluates."""
+        submission = self.software or self.docker_software or self.upload
+        return submission.vm_id if submission else self.input_run.team_id
 
+    @property
+    def organizer_id(self) -> Optional[str]:
+        return self.task.organizer_id
+
+    def get_path_in_file_system(self):
         return (
-            Path(settings.TIRA_ROOT) / "data" / "runs" / self.input_dataset.dataset_id / vm_id / self.run_id / "output"
+            Path(settings.TIRA_ROOT) / "data" / "runs" / self.input_dataset_id / self.team_id / self.run_id / "output"
         )
 
     def ir_metadata_record(self, metadata_record):

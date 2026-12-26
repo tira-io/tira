@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from django.contrib.auth.models import AbstractBaseUser, AnonymousUser, PermissionsMixin
 from django.db import models
+from typing_extensions import override
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ class UserExternalID(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["auth_provider", "external_id"], name="one_user_per_account")]
 
+    @override
     def __str__(self) -> str:
         return f"{self.auth_provider}:{self.external_id}"
 

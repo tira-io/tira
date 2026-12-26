@@ -24,6 +24,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from typing_extensions import override
 
 from .authentication import TokenAuthentication, profile_cache_key
 from .models import Token, User, UserExternalID
@@ -84,6 +85,7 @@ def webhook(request: HttpRequest, provider_name: str) -> HttpResponse:
 class TokenView(APIView):
     authentication_classes = [TokenAuthentication]
 
+    @override
     def get_permissions(self) -> list:
         return [AllowAny() if self.request.method == "POST" else IsAuthenticated()]
 

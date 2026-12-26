@@ -9,6 +9,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework import authentication
 from rest_framework.exceptions import AuthenticationFailed
+from typing_extensions import override
 
 from .models import Profile, Token, User, UserExternalID
 
@@ -27,6 +28,7 @@ def get_profile(login: UserExternalID) -> Profile | None:
 class TokenAuthentication(authentication.TokenAuthentication):
     keyword = "Bearer"
 
+    @override
     def authenticate_credentials(self, key: str) -> tuple[User, Token]:
         enabled_providers = apps.get_app_config("tira_auth").login_providers
         token = (

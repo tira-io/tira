@@ -3,6 +3,7 @@ from unittest.mock import patch
 from tira_api._common.resource import Resource
 from tira_api.v1 import router
 from tira_api.v1.organizations import OrganizationView
+from tira_api.v1.tokens import SCOPES
 
 from .utils import ApiTestCase
 
@@ -19,3 +20,9 @@ class TestResource(ApiTestCase):
         for name, view, _ in router.registry:
             with self.subTest(name):
                 self.assertTrue(issubclass(view, Resource))
+
+    def test_api_keys_can_be_allowed_to_read_every_resource_except_tokens(self):
+        resources = {view.serializer_class.Meta.resource_name for _, view, _ in router.registry}
+        for resource in resources - {"tokens"}:
+            with self.subTest(resource):
+                self.assertIn(f"{resource}:read", SCOPES)

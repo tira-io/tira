@@ -11,24 +11,32 @@ REST-API
 The v1 API is available at ``https://api.tira.io/v1``. It follows `JSON:API <https://jsonapi.org/format/>`_, and our
 :doc:`guidelines <guidelines>` describe the details.
 
-.. attention:: The v1 API is under development. Submissions, runs and evaluations are not part of it yet. The
+.. attention:: The v1 API is under development. Submissions, runs and evaluations are read-only so far. The
     :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have changed since.
 
 Resources
 ---------
 
-======================  ======================  ================================================================
-Endpoint                Methods                 Who may use it
-======================  ======================  ================================================================
-``/v1/organizations``   GET, POST, PATCH,       Everyone can read. Admins can do everything else, and organizers
-                        DELETE                  can change their own organization.
-``/v1/tasks``           GET, POST, PATCH        Everyone can read. Admins and organizers can create and change
-                                                tasks, organizers only those of their own organization.
-``/v1/datasets``        GET                     Everyone, but only admins and the organizers of its task see a
-                                                hidden dataset.
-``/v1/tokens``          GET, POST, DELETE       Users manage their own logins and API keys.
-``/v1/user``            GET                     The user who sends the request
-======================  ======================  ================================================================
+================================  ================  ================================================================
+Endpoint                          Methods           Who may use it
+================================  ================  ================================================================
+``/v1/organizations``             GET, POST,        Everyone can read. Admins can do everything else, and organizers
+                                  PATCH, DELETE     can change their own organization.
+``/v1/tasks``                     GET, POST, PATCH  Everyone can read. Admins and organizers can create and change
+                                                    tasks, organizers only those of their own organization.
+``/v1/tasks/<task>/submissions``  GET               Teams see their own submissions. Admins and the organizers of
+                                                    the task see all of them.
+``/v1/tasks/<task>/runs``         GET               Everyone sees public runs, and teams also see their own. Admins
+                                                    and the organizers of the task see all of them.
+``/v1/tasks/<task>/evaluations``  GET               Everyone sees public scores, and teams also see their own once the
+                                                    organizers have released them. Admins and the organizers of the
+                                                    task see all of them.
+``/v1/datasets``                  GET               Everyone, but only admins and the organizers of its task see a
+                                                    hidden dataset.
+``/v1/tokens``                    GET, POST,        Users manage their own logins and API keys.
+                                  DELETE
+``/v1/user``                      GET               The user who sends the request
+================================  ================  ================================================================
 
 Except for ``/v1/user``, each of them is a collection. A single resource is available below it, e.g.,
 ``/v1/tasks/touche``. This request returns the featured tasks of an organization, together with the organization itself:
@@ -36,6 +44,17 @@ Except for ``/v1/user``, each of them is a collection. A single resource is avai
 .. code:: bash
 
     curl -g "https://api.tira.io/v1/tasks?filter[organizer]=webis&filter[featured]=true&include=organizer"
+
+Without a login, this request returns the leaderboard of a dataset, i.e., its public evaluations:
+
+.. code:: bash
+
+    curl -g "https://api.tira.io/v1/tasks/touche/evaluations?filter[dataset]=<dataset>"
+
+``/v1/tasks/<task>/runs/<run>/files`` returns the files of a run as a ZIP. The field ``access`` of the run tells who can
+download them: only the ``organizers`` of the task, also the ``team`` that submitted the run, or everyone if it is
+``public``. Admins always can. Evaluations have the same field and files, but their ``access`` is independent of the run
+and also tells who can see the scores.
 
 Logging in
 ----------
@@ -74,8 +93,8 @@ Programs use an API key instead of a login. Only a logged in user can create one
     }
 
 - The response contains the API key as ``key``. **It is shown only once.**
-- ``scopes`` are the actions that the key allows: ``datasets:read``, ``organizations:read``, ``organizations:write``,
-  ``tasks:read``, ``tasks:write`` and ``users:read``.
+- ``scopes`` are the actions that the key allows: ``datasets:read``, ``evaluations:read``, ``organizations:read``,
+  ``organizations:write``, ``runs:read``, ``submissions:read``, ``tasks:read``, ``tasks:write`` and ``users:read``.
 - ``limitedTo`` is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
   them.
 - ``expiresAt`` is at most one year from now.
