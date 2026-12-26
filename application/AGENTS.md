@@ -40,8 +40,8 @@ so far. Once a section has moved, replace it with a link.
 | Module | Responsibility | May import |
 |---|---|---|
 | `tira_auth` | **Who is this?** Users, login providers, tokens | nothing from TIRA |
-| `tira_api`  | **What is there, and who may do what?** The v1 REST API | `tira_auth`, the models of `tira_app` |
-| `tira_app` | Models and the legacy API | neither of the two |
+| `tira_api`  | **What is there, and who may do what?** The v1 REST API | `tira_auth`; `model`, `evaluation` and `data.s3` of `tira_app` |
+| `tira_app` | Models, storing files in S3, starting evaluations, and the legacy API | neither of the two |
 
 - `tira_auth` hands over only the user, their profile and the scopes of the token. A profile contains the groups as
   plain strings. What a group such as `tira_org_webis` *means* is decided in `tira_api` alone.

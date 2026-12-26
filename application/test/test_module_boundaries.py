@@ -9,7 +9,17 @@ SRC = Path(__file__).parent.parent / "src"
 FORBIDDEN = [
     ("tira_auth", ("tira_api", "tira_app")),
     ("tira_app", ("tira_api", "tira_auth")),
-    ("tira_api", ("tira_app.authentication", "tira_app.checks", "tira_app.endpoints", "tira_app.tira_model")),
+    (
+        "tira_api",
+        (
+            "tira_app.authentication",
+            "tira_app.checks",
+            "tira_app.data.data",
+            "tira_app.data.HybridDatabase",
+            "tira_app.endpoints",
+            "tira_app.tira_model",
+        ),
+    ),
 ]
 
 
