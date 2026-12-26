@@ -14,12 +14,12 @@ FORBIDDEN = [
 
 
 def _imports(file: Path) -> list[str]:
-    names = []
+    names: list[str] = []
     for node in ast.walk(ast.parse(file.read_text())):
         if isinstance(node, ast.Import):
-            names += [alias.name for alias in node.names]
+            names.extend(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.level == 0:
-            names += [f"{node.module}.{alias.name}" for alias in node.names]
+            names.extend(f"{node.module}.{alias.name}" for alias in node.names)
     return names
 
 
