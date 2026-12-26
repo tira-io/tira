@@ -17,3 +17,4 @@ application/.data-dumps/
 application/test/test-database/
 frontend/build/
 frontend/coverage/
+.devcontainer/claude-home/

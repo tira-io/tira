@@ -8,6 +8,10 @@
 # Settings this value to true in production is a security risk!
 debug: !ENV ${TIRA_DEBUG:false}
 
+# The addresses under which browsers reach the backend and the frontend
+backend_url: !ENV ${TIRA_BACKEND_URL:https://api.tira.io}
+frontend_url: !ENV ${TIRA_FRONTEND_URL:https://www.tira.io}
+
 tira_root: !ENV ${TIRA_ROOT:/tira}
 # The directory where logs are written to. Defaults to TIRA_ROOT/log/tira-application
 # logging_dir: /mnt/ceph/tira/log/tira-application
@@ -29,7 +33,17 @@ database:
   port: !ENV ${TIRA_DB_PORT:3306} # ignored when using sqlite3
 
 ##########################################################################################
-# Discourse                                                                              #
+# S3                                                                                     #
+# Stores the ZIP files that users download: datasets, runs and anonymous uploads.        #
+##########################################################################################
+tira_s3_config:
+  # The value "none" turns S3 off; these downloads then fail
+  s3_bucket: !ENV ${TIRA_S3_BUCKET:tira-mirrored-resources}
+  # An s3cmd configuration file: endpoint and credentials
+  s3_config_file: !ENV ${TIRA_S3_CONFIG_FILE:~/.s3cfg}
+
+##########################################################################################
+# Discourse (only for the legacy API, will be removed together with Disraptor)           #
 ##########################################################################################
 discourse_api_url: !ENV ${DISCOURSE_API_URL:https://www.tira.io}
 
@@ -49,6 +63,24 @@ allowed_hosts:
 # [SECRET] See https://docs.djangoproject.com/en/5.1/ref/settings/#std-setting-SECRET_KEY
 # for more information.
 django_secret: !ENV ${DJANGO_SECRET:change-me!}
+
+##########################################################################################
+# Login providers                                                                        #
+# The external services that users can log in with. The name of an entry is part of the  #
+# login URL and is stored with every user, so do not rename it later.                    #
+##########################################################################################
+login_providers:
+  discourse:
+    enabled: !ENV ${TIRA_DISCOURSE_LOGIN:false}
+    class: tira_auth.providers.DiscourseConnect
+    settings:
+      url: !ENV ${DISCOURSE_API_URL:https://www.tira.io}
+      # [SECRET] Discourse setting "discourse connect provider secrets"
+      secret: !ENV ${TIRA_DISCOURSE_CONNECT_SECRET}
+      # [SECRET] The secret of the webhook in Discourse that reports group events
+      webhook_secret: !ENV ${TIRA_DISCOURSE_WEBHOOK_SECRET}
+      # [SECRET] Used to look up the current groups of a user
+      api_key: !ENV ${DISCOURSE_API_KEY}
 
 ##########################################################################################
 # Deprecated and removed soon (we hope)                                                  #

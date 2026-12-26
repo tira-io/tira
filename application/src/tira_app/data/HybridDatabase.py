@@ -351,14 +351,12 @@ class HybridDatabase(object):
         }
 
         if trusted_eval:
-            from tira_app.endpoints.misc import TRUSTED_EVALUATORS
-
             if "additional_args" in trusted_eval and trusted_eval["additional_args"]:
                 ret["additional_args"] = json.dumps(trusted_eval["additional_args"])
 
-            if any(i in TRUSTED_EVALUATORS["Retrieval"] for i in trusted_eval["measures"]):
+            if any(i in modeldb.TRUSTED_EVALUATORS["Retrieval"] for i in trusted_eval["measures"]):
                 ret["evaluation_type"] = "eval-5"
-            elif any(i in TRUSTED_EVALUATORS["TextGeneration"] for i in trusted_eval["measures"]):
+            elif any(i in modeldb.TRUSTED_EVALUATORS["TextGeneration"] for i in trusted_eval["measures"]):
                 ret["evaluation_type"] = "eval-7"
             else:
                 ret["evaluation_type"] = "eval-6"

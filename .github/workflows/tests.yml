@@ -43,13 +43,13 @@ jobs:
         run: |
           pip3 install .[dev,test]
           pip3 install --no-deps git+https://github.com/mam10eks/diffir
-          echo -e '\ntira_s3_config:\n  s3_bucket: none' >> ./config/tira-application-config.yml
           touch ~/.s3cfg
           make setup
         env:
           TIRA_ROOT: ${{github.workspace}}/model/src
           TIRA_CONFIG: ${{github.workspace}}/application/config/tira-application-config.yml
           DISCOURSE_API_KEY: "I am so secret"
+          TIRA_S3_BUCKET: none
       - name: Run backend tests
         working-directory: ${{github.workspace}}/application/test
         run: pytest

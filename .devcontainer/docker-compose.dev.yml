@@ -19,6 +19,14 @@ services:
       TIRA_DEBUG: true
       TIRA_API_BASE_URL: https://127.0.0.1:8080
       TIRA_ARCHIVED_URL: https://127.0.0.1:8080
+      TIRA_BACKEND_URL: https://127.0.0.1:8080
+      TIRA_FRONTEND_URL: https://127.0.0.1:8082
+      # Login with the fake Discourse, see devfiles/fake_discourse.py
+      TIRA_DISCOURSE_LOGIN: true
+      DISCOURSE_API_URL: http://127.0.0.1:8083
+      DISCOURSE_API_KEY: dev-api-key
+      TIRA_DISCOURSE_CONNECT_SECRET: dev-connect-secret
+      TIRA_DISCOURSE_WEBHOOK_SECRET: dev-webhook-secret
     external_links:
       - "auth:auth.tira.local"
       - "nginx:api.tira.local"

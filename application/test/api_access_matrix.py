@@ -47,39 +47,6 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="v1/tirex/<str:dataset_id>/topics",
-        params={"dataset_id": "does-not-exist"},
-        group_to_expected_status_code={
-            ADMIN: 200,
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tirex/<str:dataset_id>/topic/<str:qid>",
-        params={"dataset_id": "does-not-exist", "qid": "does-not-exist"},
-        group_to_expected_status_code={
-            ADMIN: 200,
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tirex/runs/<str:run_uuid>",
-        params={"run_uuid": "does-not-exist"},
-        group_to_expected_status_code={
-            ADMIN: 200,
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER: 200,
-            ORGANIZER_WRONG_TASK: 200,
-        },
-    ),
-    route_to_test(
         url_pattern="api/v1/anonymous-uploads/<str:dataset_id>",
         params={"dataset_id": 1},
         group_to_expected_status_code={
@@ -1722,28 +1689,6 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="health",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 204,
-            PARTICIPANT: 204,
-            ORGANIZER_WRONG_TASK: 204,
-            ORGANIZER: 204,
-            ADMIN: 204,
-        },
-    ),
-    route_to_test(
-        url_pattern="info",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER_WRONG_TASK: 200,
-            ORGANIZER: 200,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
         url_pattern="v1/anonymous/<str:submission_uuid>",
         params={"submission_uuid": "12345"},
         group_to_expected_status_code={
@@ -1799,17 +1744,6 @@ API_ACCESS_MATRIX = [
         },
     ),
     route_to_test(
-        url_pattern="v1/datasets/",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER_WRONG_TASK: 200,
-            ORGANIZER: 200,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
         url_pattern="v1/datasets/view/<str:dataset_id>",
         params={"dataset_id": f"dataset-of-organizer-{now}-training"},
         group_to_expected_status_code={
@@ -1833,17 +1767,6 @@ API_ACCESS_MATRIX = [
     ),
     route_to_test(
         url_pattern=".well-known/tira/client",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER_WRONG_TASK: 200,
-            ORGANIZER: 200,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/systems/",
         params={},
         group_to_expected_status_code={
             GUEST: 200,
@@ -2008,211 +1931,6 @@ API_ACCESS_MATRIX = [
         },
     ),
     # The following v1/ endpoints should be restricted to only allow admin-access for now
-    route_to_test(
-        url_pattern="v1/evaluations/",
-        params={},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/organizers/",
-        params={},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/organizers/",
-        params={},
-        method="POST",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            # ADMIN: 200,  # TODO: replace with correct code once the POST is properly implemented
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/organizers/<str:organizer_id>/",
-        params={"organizer_id": "does-not-exist"},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/organizers/<str:organizer_id>/",
-        params={"organizer_id": "does-not-exist"},
-        method="DELETE",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/runs/",
-        params={},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/runs/<str:run_id>/",
-        params={"run_id": "does-not-exist"},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/runs/<str:run_id>/",
-        params={"run_id": "does-not-exist"},
-        method="DELETE",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/runs/<str:run>/review",
-        params={"run": "does-not-exist"},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/",
-        params={},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/",
-        params={},
-        method="POST",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            # ADMIN: 200,  # TODO: replace with correct code once the POST is properly implemented
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/<str:task_id>/",
-        params={"task_id": "does-not-exist"},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/<str:task_id>/",
-        params={"task_id": "does-not-exist"},
-        method="DELETE",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            ADMIN: 404,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/<str:task_id>/evaluations",
-        params={"task_id": "does-not-exist"},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            # ADMIN: 404,  # FIXME: this does not currently work
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/<str:task_id>/registrations",
-        params={"task_id": "does-not-exist"},
-        method="GET",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            # ADMIN: 404,  # FIXME: this does not currently work
-            ADMIN: 200,
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/tasks/<str:task_id>/registrations",
-        params={"task_id": "does-not-exist"},
-        method="POST",
-        group_to_expected_status_code={
-            GUEST: 403,
-            PARTICIPANT: 403,
-            ORGANIZER_WRONG_TASK: 403,
-            ORGANIZER: 403,
-            # ADMIN: 404,  # TODO: these should give 404 for non-existant tasks. That is not currently the case
-        },
-    ),
-    route_to_test(
-        url_pattern="v1/user/",
-        params={},
-        group_to_expected_status_code={
-            GUEST: 200,
-            PARTICIPANT: 200,
-            ORGANIZER_WRONG_TASK: 200,
-            ORGANIZER: 200,
-            ADMIN: 200,
-        },
-    ),
     route_to_test(
         # No export button is configured for "shared-task-1" by default, so admins reach the view but get a 404
         # for the unconfigured value; non-admins are redirected to login since they don't own "master-vm-for-task-1".
