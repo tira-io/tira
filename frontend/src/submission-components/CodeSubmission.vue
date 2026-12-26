@@ -42,7 +42,7 @@
 
           <br>  
           <p>
-            The steps below will guide you to make a new code submissions. Please do not hesitate to contact your organizers <a :href="organizer_link">{{organizer}}</a> or the <a href="https://www.tira.io/categories">forum</a> in case of questions or problems.
+            The steps below will guide you to make a new code submissions. Please do not hesitate to contact your organizers <a :href="organizer_link">{{organizer}}</a> or the <a href="https://forum.tira.io/categories">forum</a> in case of questions or problems.
           </p>
 
           <br><br>

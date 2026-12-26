@@ -320,7 +320,7 @@ Best regards"""
         invite_link = self.discourse_client.create_invite_link(vm_group)
         message = f"""Invite Mail: Please use this link to create your login for TIRA: {invite_link}.
                       After login to TIRA, you can find the credentials and usage examples for your
-                      dedicated virtual machine {team_name} here: https://www.tira.io/g/tira_vm_{team_name}"""
+                      dedicated virtual machine {team_name} here: https://forum.tira.io/g/tira_vm_{team_name}"""
 
         return {"message": message, "invite_link": invite_link}
 
@@ -345,7 +345,7 @@ Best regards"""
         return {
             "group_id": group_id,
             "invite_link": invite_link,
-            "group_link": f"https://www.tira.io/g/tira_vm_{slugify(team_name)}",
+            "group_link": f"https://forum.tira.io/g/tira_vm_{slugify(team_name)}",
         }
 
     def user_is_organizer_for_endpoint(  # noqa: C901

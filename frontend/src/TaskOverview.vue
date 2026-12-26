@@ -71,7 +71,7 @@
               </template>
               <v-list>
                 <v-list-item v-for="(item, i) in vm_ids" :key="i">
-                  <v-btn :href="'https://www.tira.io/g/tira_vm_' + item" variant="outlined" target="_blank" block>Manage
+                  <v-btn :href="'https://forum.tira.io/g/tira_vm_' + item" variant="outlined" target="_blank" block>Manage
                     Team {{
                       item }}</v-btn>
                 </v-list-item>

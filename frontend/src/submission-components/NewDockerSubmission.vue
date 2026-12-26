@@ -22,7 +22,7 @@
             <v-card title="Local Tests of your Docker Submission" flat>
               <v-card-text>
                     <p>This form will guide you through the process of adding a new Docker submission. Please test that your Docker submission works as expected on your machine with the commands below and click on "Next" as soon as everything looks fine.</p>
-                    <p>Please use the <a href="https://www.tira.io/c/support"> Forum</a> or contact the organizers if you face problems.</p>
+                    <p>Please use the <a href="https://forum.tira.io/c/support"> Forum</a> or contact the organizers if you face problems.</p>
                   </v-card-text>
                   <v-card-text>
                     <h3 class="text-h6 font-weight-light mb-6">Step-by-Step Guide to test your Docker Submission</h3>
@@ -66,7 +66,7 @@
             <br>
             Appending '--push true' to your previous command runs your software on your computer on a small test data set and uploads it to TIRA after successful execution. After the software was pushed, tira-run prints the name of this newly created software (you can change the name and metadata later) to stdout, and you can reload this page to start your newly added software.
 
-            <p>Please use the <a href="https://www.tira.io/c/support"> Forum</a> or contact the organizers if you face problems.</p>
+            <p>Please use the <a href="https://forum.tira.io/c/support"> Forum</a> or contact the organizers if you face problems.</p>
             <!--<v-card title="Add the Docker Submission" flat>
               <div class="pa-4 text-center">
 

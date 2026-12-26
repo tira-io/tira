@@ -81,7 +81,7 @@
 
                   <p v-if="task_id_for_edit === ''">If you are not yet part of an organizer group or want to create a
                     new group please <a
-                      href="https://www.tira.io/new-message?username=tira_org_webis&title=Request%20&body=message%20body">contact
+                      href="https://forum.tira.io/new-message?username=tira_org_webis&title=Request%20&body=message%20body">contact
                       us</a>, we usually respond within one day.</p>
 
                   <v-autocomplete v-if="task_id_for_edit === ''" v-model="selected_organizer"

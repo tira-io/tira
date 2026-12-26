@@ -1113,7 +1113,7 @@ def __rendered_references(task_id: str, vm_id: str, run: dict[str, str]) -> tupl
             + ", ".join(missing_references)
             + ". "
             + "Please contact the organizers "
-            + f'[{task["organizer"]}](https://www.tira.io/g/tira_org_{task["organizer_id"]}) or the team '
+            + f'[{task["organizer"]}](https://forum.tira.io/g/tira_org_{task["organizer_id"]}) or the team '
             + f"[{vm_id}]({link_to_discourse_team(vm_id)}) for clarification."
         ]
 
