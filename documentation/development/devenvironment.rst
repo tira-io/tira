@@ -102,6 +102,36 @@ The development environment is quite similar to the production environment and c
 
 .. umlet-figure:: images/devenv.uxf
 
+.. _DevEnvV1Login:
+
+Logging in to the v1 API
+------------------------
+The :doc:`v1 API <specification/restapi/index>` does not use Authelia. Its login goes directly to Discourse, which is
+replaced by a small script in the development environment. It lets you log in as any demo user without a password and
+change the groups of the users.
+
+1. Start the backend and, in a second shell, the fake Discourse:
+
+   .. code:: bash
+
+       python3 .devcontainer/devfiles/fake_discourse.py
+
+2. Visit `<https://127.0.0.1:8080/auth/discourse/login>`_ and log in as one of the users.
+3. You are redirected to the frontend, with a ``code`` in the address bar. Exchange it for a token within 60 seconds:
+
+   .. code:: bash
+
+       curl -k https://127.0.0.1:8080/auth/token -d code=<code>
+
+4. Send the ``access_token`` of the response with your requests:
+
+   .. code:: bash
+
+       curl -k https://127.0.0.1:8080/v1/user -H "Authorization: Bearer <access_token>"
+
+.. hint:: These commands are meant for your own machine. In a shell of the development container, the backend is
+    available at ``http://127.0.0.1:8080`` instead.
+
 Lookup Tables for Useful Information
 ------------------------------------
 Root Password
@@ -142,7 +172,10 @@ The reverse proxy serves each service in the development environment on a differ
 Authentication Provider  https://127.0.0.1:8081
 TIRA Frontend            https://127.0.0.1:8082
 TIRA Backend             https://127.0.0.1:8080
+Fake Discourse           http://127.0.0.1:8083
 =======================  ======================
+
+The fake Discourse is the exception: it has no reverse proxy and only runs after you have started it.
 
 .. attention:: The reverse proxy only serves ``https``. Your browser should tell you that it does not trust the
     certificate. This happens since we self-signed the certificate used by the development deployment. You can tell your
