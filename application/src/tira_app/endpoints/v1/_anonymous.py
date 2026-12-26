@@ -21,8 +21,7 @@ from werkzeug.utils import secure_filename
 from ... import model as modeldb
 from ... import tira_model as model
 from ...checks import check_permissions
-from ...data.s3 import S3Database
-from ..v1._datasets import upload_mirrored_resource
+from ...data.s3 import S3Database, upload_as_mirrored_resource
 from ..vm_api import load_notebook, run_eval, run_unsandboxed_eval
 
 s3_db = S3Database()
@@ -116,7 +115,7 @@ def download_anonymous_submission(request: Request, submission_uuid: str) -> Res
         with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as zipf:
             for f in result_dir.rglob("*"):
                 zipf.write(f, arcname=f.relative_to(result_dir.parent))
-        mirror = upload_mirrored_resource(zipped)
+        mirror = upload_as_mirrored_resource(zipped)
         upload.mirrored_resource = mirror
         upload.save()
 
