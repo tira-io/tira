@@ -48,6 +48,7 @@ class DatasetSerializer(ResourceSerializer):
 class DatasetView(Resource, ReadOnlyModelViewSet):
     queryset = Dataset.objects.filter(is_deprecated=False).select_related("default_task__organizer").order_by("pk")
     serializer_class = DatasetSerializer
+    belongs_to = {"organizations": "default_task__organizer", "tasks": "default_task", "datasets": "pk"}
     permission_classes = [ReadOnly]
 
     def get_queryset(self) -> QuerySet:

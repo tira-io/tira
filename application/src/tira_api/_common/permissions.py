@@ -9,7 +9,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-from tira_auth.models import Guest, User
+from tira_auth.models import Guest, Token, User
 
 _ADMIN_GROUPS = {"admins", "tira_reviewer"}
 _ORGANIZATION_PREFIX = "tira_org_"
@@ -63,10 +63,11 @@ class IsOrganizer(BasePermission):
 
 
 class HasScope(BasePermission):
-    """Restricts tokens to their scopes, e.g. `tasks:read`. The token of a login has the scope `*`: everything."""
+    """Restricts tokens to their scopes, e.g. `tasks:read`. A login has `ANY_SCOPE` instead."""
 
     def has_permission(self, request: Request, view: APIView) -> bool:
         if request.auth is None:
             return True  # a guest; the other permissions decide
         access = "read" if request.method in SAFE_METHODS else "write"
-        return not {"*", f"{view.serializer_class.Meta.resource_name}:{access}"}.isdisjoint(request.auth.scopes)
+        scope = f"{view.serializer_class.Meta.resource_name}:{access}"
+        return scope in request.auth.scopes or Token.ANY_SCOPE in request.auth.scopes

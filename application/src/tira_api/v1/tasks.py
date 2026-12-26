@@ -27,5 +27,6 @@ class TaskSerializer(ResourceSerializer):
 class TaskView(Resource, ModelViewSet):
     queryset = Task.objects.select_related("organizer").order_by("pk")
     serializer_class = TaskSerializer
+    belongs_to = {"organizations": "organizer", "tasks": "pk"}
     permission_classes = [ReadOnly | IsAdmin | IsOrganizer]
     http_method_names = ["get", "head", "options", "post", "patch"]  # deleting a task would leave its runs behind

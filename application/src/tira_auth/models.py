@@ -1,5 +1,7 @@
 """Who somebody is: users, the tokens they authenticate with, and what their login provider says about them."""
 
+from __future__ import annotations
+
 import hashlib
 import secrets
 from dataclasses import dataclass
@@ -59,11 +61,14 @@ class Token(models.Model):
     It belongs to the account it was created with, because the groups of that account decide what it may do.
     """
 
+    ANY_SCOPE = "*"  # for logins: the token may do whatever its user may do
+
     login = models.ForeignKey(UserExternalID, on_delete=models.CASCADE, related_name="tokens")
     name = models.CharField(max_length=100)
     hash = models.CharField(max_length=64, unique=True)
     scopes = models.JSONField()
     groups = models.JSONField(null=True)  # API keys: the granted groups; logins: None, the profile decides
+    limited_to = models.JSONField(null=True)  # API keys: e.g. `["tasks/touche"]`; None: usable for everything
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
 
@@ -72,7 +77,7 @@ class Token(models.Model):
         return hashlib.sha256(key.encode()).hexdigest()
 
     @classmethod
-    def issue(cls, **fields) -> "Token":
+    def issue(cls, **fields) -> Token:
         """Creates a token. Its `key` is only available on the returned object, never again."""
         key = f"tira_{secrets.token_urlsafe(32)}"
         token = cls.objects.create(hash=cls.digest(key), **fields)

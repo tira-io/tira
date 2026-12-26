@@ -22,6 +22,7 @@ class OrganizationSerializer(ResourceSerializer):
 class OrganizationView(Resource, ModelViewSet):
     queryset = Organizer.objects.order_by("pk")
     serializer_class = OrganizationSerializer
+    belongs_to = {"organizations": "pk"}
     permission_classes = [ReadOnly | IsAdmin | (UpdateOnly & IsOrganizer)]  # type: ignore[operator]
 
     def perform_destroy(self, organization: Organizer) -> None:

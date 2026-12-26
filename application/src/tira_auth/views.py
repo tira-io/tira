@@ -95,7 +95,9 @@ class TokenView(APIView):
         if account_id is None or not cache.delete(cache_key):
             raise ValidationError({"code": "The code is invalid, has expired or was already used."})
 
-        token = Token.issue(login_id=account_id, name="Login", scopes=["*"], expires_at=timezone.now() + LOGIN_LIFETIME)
+        token = Token.issue(
+            login_id=account_id, name="Login", scopes=[Token.ANY_SCOPE], expires_at=timezone.now() + LOGIN_LIFETIME
+        )
         return Response(
             {
                 "access_token": token.key,
