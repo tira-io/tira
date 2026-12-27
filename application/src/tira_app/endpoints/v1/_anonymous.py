@@ -7,14 +7,12 @@ from typing import TYPE_CHECKING
 
 import yaml
 from django.conf import settings
-from django.core.cache import cache
 from django.http import FileResponse, HttpResponse, HttpResponseServerError
 from django.urls import path
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 from tira.check_format import _fmt, check_format
-from tira.evaluators import unsandboxed_evaluation_is_allowed
 from tira.io_utils import zip_dir
 from werkzeug.utils import secure_filename
 
@@ -22,7 +20,8 @@ from ... import model as modeldb
 from ... import tira_model as model
 from ...checks import check_permissions
 from ...data.s3 import S3Database, upload_as_mirrored_resource
-from ..vm_api import load_notebook, run_eval, run_unsandboxed_eval
+from ...evaluation import enqueue_evaluation
+from ..vm_api import load_notebook
 
 s3_db = S3Database()
 
@@ -204,12 +203,7 @@ def claim_submission(request: Request, vm_id: str, submission_uuid: str) -> Resp
     new_run_db = modeldb.Run.objects.get(run_id=new_run["run"]["run_id"])
     new_run_db.from_upload = upload
     new_run_db.save()
-
-    if unsandboxed_evaluation_is_allowed(model.model._dataset_to_dict(upload.dataset)):
-        run_unsandboxed_eval(vm_id=vm_id, dataset_id=dataset_id, run_id=new_run["run"]["run_id"])
-    elif model.git_pipeline_is_enabled_for_task(task_id, cache):
-        run_eval(request=request, vm_id=vm_id, dataset_id=dataset_id, run_id=new_run["run"]["run_id"])
-
+    enqueue_evaluation(new_run_db)
     return Response({"upload_group": body["upload_group"], "status": "0"})
 
 

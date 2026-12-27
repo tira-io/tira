@@ -361,7 +361,7 @@ class TestUploadResponseDynamicMounts(TestCase):
         )
 
         with patch("tira_app.endpoints.v1._admin._extract_run_from_archive", return_value=run.run_id), patch(
-            "tira_app.endpoints.v1._admin._run_evaluation"
+            "tira_app.endpoints.v1._admin.enqueue_evaluation"
         ):
             response = upload_response(request, vm_id="PARTICIPANT-FOR-TEST-1", job_id="job-with-dynamic-mounts")
 

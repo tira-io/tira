@@ -22,8 +22,8 @@ from rest_framework.response import Response
 
 from ... import tira_model as model
 from ...checks import check_conditional_permissions
+from ...evaluation import enqueue_evaluation
 from ...model import DockerSoftware, DockerSoftwareAutomaticReview, DockerSoftwareReview, Run, RunningProcesses
-from ..vm_api import _run_evaluation
 
 logger = logging.getLogger("tira")
 
@@ -68,7 +68,7 @@ def upload_response(request: Request, vm_id: str, job_id: str) -> Response:  # n
 
     if "-evaluates-" not in run_id:
         try:
-            _run_evaluation(vm_id, dataset["task"], run_id, dataset_id)
+            enqueue_evaluation(Run.objects.get(pk=run_id))
         except Exception as e:
             logger.exception("Could not start evaluator", exc_info=e)
             raise
