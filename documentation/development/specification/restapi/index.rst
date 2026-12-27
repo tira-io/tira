@@ -11,9 +11,9 @@ REST-API
 The v1 API is available at ``https://api.tira.io/v1``. It follows `JSON:API <https://jsonapi.org/format/>`_, and our
 :doc:`guidelines <guidelines>` describe the details.
 
-.. attention:: The v1 API is under development. Runs and evaluations are read-only so far, and submissions can only be
-    created, but not changed. The :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have
-    changed since.
+.. attention:: The v1 API is under development. Submissions and runs can be read and created so far, but not
+    changed. Evaluations are read-only, and uploaded runs are not evaluated yet. The
+    :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have changed since.
 
 Resources
 ---------
@@ -28,7 +28,8 @@ Endpoint                          Methods           Who may use it
 ``/v1/tasks/<task>/submissions``  GET, POST         Teams see and create their own submissions. Admins and the
                                                     organizers of the task see all of them.
 ``/v1/tasks/<task>/runs``         GET               Everyone sees public runs, and teams also see their own. Admins
-                                                    and the organizers of the task see all of them.
+                                                    and the organizers of the task see all of them. Teams upload runs
+                                                    `below their submissions <Submitting_>`_.
 ``/v1/tasks/<task>/evaluations``  GET               Everyone sees public scores, and teams also see their own once the
                                                     organizers have released them. Admins and the organizers of the
                                                     task see all of them.
@@ -85,9 +86,24 @@ A submission is an approach of a team, e.g., BM25. A run is its output on one da
 
 - ``team`` is one of your own teams, also for admins and organizers. If the task requires a registration, the team must
   be registered.
+- Organizers can decide that their task does not accept uploads. Creating a submission or uploading a run then returns a
+  403.
 - ``metadata`` answers the questions that the organizers ask about each submission. The field ``submissionForm`` of the
   task contains these questions. Missing required answers and answers to other questions are errors.
 - ``description`` and ``paper`` are optional.
+
+The response contains the ``id`` of the submission, e.g., ``upload-12``. The team can then upload its runs, one request
+for each run. These requests are forms, because JSON cannot contain files:
+
+.. code:: bash
+
+    curl -H "Authorization: Bearer <token>" -F "dataset=<dataset>" -F "file=@run.txt" \
+        "https://api.tira.io/v1/tasks/touche/submissions/upload-12/runs"
+
+- ``dataset`` is the ID of a dataset of the task.
+- ``file`` is a single file or a ZIP with all files of the run. The name of a single file does not matter.
+- If the files do not have the format that the dataset requires, the response is a 400 that explains the problem, and
+  nothing is stored.
 
 Logging in
 ----------
@@ -127,8 +143,8 @@ Programs use an API key instead of a login. Only a logged in user can create one
 
 - The response contains the API key as ``key``. **It is shown only once.**
 - ``scopes`` are the actions that the key allows: ``datasets:read``, ``evaluations:read``, ``organizations:read``,
-  ``organizations:write``, ``runs:read``, ``submissions:read``, ``submissions:write``, ``tasks:read``, ``tasks:write``
-  and ``users:read``.
+  ``organizations:write``, ``runs:read``, ``runs:write``, ``submissions:read``, ``submissions:write``, ``tasks:read``,
+  ``tasks:write`` and ``users:read``.
 - ``limitedTo`` is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
   them.
 - ``expiresAt`` is at most one year from now.

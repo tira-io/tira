@@ -1,7 +1,10 @@
 import io
 import tempfile
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
+
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from tira_app.data.s3 import S3Database
 from tira_app.model import (
@@ -16,6 +19,7 @@ from tira_app.model import (
     Upload,
     VirtualMachine,
 )
+from tira_auth.models import Token
 
 from .utils import ApiTestCase
 
@@ -196,3 +200,124 @@ class TestRuns(ApiTestCase):
         self.assertEqual(200, self.send("GET", url).status_code)
         self.assertEqual(200, self.send("GET", url).status_code)
         upload.assert_called_once()
+
+
+@patch.object(S3Database, "upload_mirrored_resource")
+class TestUploadRuns(ApiTestCase):
+    VALID = b"".join(b"%d Q0 doc-1 1 0.9 BM25\n" % query for query in range(5))
+
+    def setUp(self):
+        super().setUp()
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(self.settings(TIRA_ROOT=self.root))
+        self.task = Task.objects.create(
+            task_id="touche", organizer=Organizer.objects.create(organizer_id="webis", name="Webis")
+        )
+        options = {"default_task": self.task, "format": '["run.txt"]', "default_upload_name": "run.txt"}
+        Dataset.objects.create(dataset_id="args", **options)
+        Dataset.objects.create(dataset_id="secret", is_visible_to_participants=False, **options)
+        Dataset.objects.create(dataset_id="no-format", default_task=self.task)
+        Dataset.objects.create(dataset_id="other-task", format='["run.txt"]')
+        VirtualMachine.objects.create(vm_id="ours")
+        self.submission = Upload.objects.create(vm_id="ours", task=self.task, display_name="BM25")
+
+    def upload(self, *groups, content=VALID, dataset="args", submission=None, token=None):
+        url = f"/v1/tasks/touche/submissions/{submission or f'upload-{self.submission.pk}'}/runs"
+        data = {"dataset": dataset, "file": SimpleUploadedFile("my-file", content)}
+        token = token or (self.token(*groups) if groups else None)
+        return self.client.post(url, data, headers={"Authorization": f"Bearer {token}"} if token else {})
+
+    def zip(self, **files):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as f:
+            for name, content in files.items():
+                f.writestr(name.replace("_", "."), content)
+        return buffer.getvalue()
+
+    def assert_nothing_is_stored(self, s3):
+        self.assertFalse(Run.objects.exists())
+        self.assertEqual([], [path for path in self.root.rglob("*") if path.is_file()])
+        s3.assert_not_called()
+
+    def test_uploads_a_file_or_a_zip(self, s3):
+        for content in [self.VALID, self.zip(run_txt=self.VALID)]:
+            with self.subTest(content):
+                response = self.upload("tira_vm_ours", content=content)
+
+                self.assertEqual(201, response.status_code)
+                data = response.json()["data"]
+                self.assertEqual({"team": "ours", "system": "BM25", "access": "organizers"}, data["attributes"])
+                self.assertEqual("args", data["relationships"]["dataset"]["data"]["id"])
+                run = Run.objects.get(pk=data["id"])
+                self.assertEqual(self.VALID, (run.get_path_in_file_system() / "run.txt").read_bytes())
+                s3.assert_called_with(run.mirrored_resource)
+
+    def test_the_dataset_decides_whether_teams_can_download_their_runs(self, _):
+        Dataset.objects.update(auto_unblind_runs=True)
+        self.assertEqual("team", self.upload("tira_vm_ours").json()["data"]["attributes"]["access"])
+
+    def test_rejects_files_with_the_wrong_format(self, s3):
+        valid = self.zip(run_txt=self.VALID)
+        for content, error in [
+            (b"wrong", 'expected 6 columns, but found a line "wrong"'),
+            (self.zip(other_txt=self.VALID), "No file run.txt"),
+            (valid.replace(b"BM25", b"BM26"), "The ZIP cannot be read."),
+        ]:
+            with self.subTest(content):
+                response = self.upload("tira_vm_ours", content=content)
+
+                self.assertEqual(400, response.status_code)
+                self.assertEqual("application/vnd.api+json", response["Content-Type"])
+                [error_object] = response.json()["errors"]
+                self.assertIn(error, error_object.pop("detail"))
+                self.assertEqual(
+                    {"status": "400", "code": "invalid", "source": {"pointer": "/data/attributes/file"}}, error_object
+                )
+                self.assert_nothing_is_stored(s3)
+
+    def test_nothing_remains_if_s3_fails(self, s3):
+        s3.side_effect = ConnectionError
+        self.assertEqual(500, self.upload("tira_vm_ours").status_code)
+        self.assertFalse(Run.objects.exists())
+        self.assertEqual([], list(self.root.rglob("run.txt")))
+
+    def test_only_accepts_datasets_of_the_task_that_the_user_sees(self, s3):
+        errors = set()
+        for dataset in ["secret", "other-task", "unknown"]:
+            response = self.upload("tira_vm_ours", dataset=dataset)
+            self.assertEqual(400, response.status_code)
+            errors.add(response.json()["errors"][0]["detail"])
+        self.assertEqual({"This task has no such dataset."}, errors)
+        self.assertEqual(400, self.upload("tira_vm_ours", dataset="no-format").status_code)
+        self.assert_nothing_is_stored(s3)
+
+        self.assertEqual(201, self.upload("tira_vm_ours", "tira_org_webis", dataset="secret").status_code)
+
+    def test_only_the_team_can_upload(self, s3):
+        self.assertEqual(401, self.upload().status_code)
+        for group, expected in [("tira_vm_theirs", 404), ("tira_org_webis", 403), ("admins", 403)]:
+            with self.subTest(group):
+                self.assertEqual(expected, self.upload(group).status_code)
+        self.assertEqual(404, self.upload("tira_vm_ours", submission="upload-9999").status_code)
+        self.assertEqual(405, self.upload("tira_vm_ours", submission=f"docker-{self.submission.pk}").status_code)
+        for rule in [{"require_registration": True}, {"submission_tabs": '["docker-submission"]'}]:
+            with self.subTest(rule):
+                Task.objects.update(**{"require_registration": False, "submission_tabs": None, **rule})
+                self.assertEqual(403, self.upload("tira_vm_ours").status_code)
+        self.assert_nothing_is_stored(s3)
+
+    def test_api_keys_need_the_scope_and_the_dataset(self, s3):
+        self.assertEqual(403, self.upload(token=self.token("tira_vm_ours", scopes=["runs:read"])).status_code)
+        token = self.token("tira_vm_ours", scopes=["runs:write"])
+        Token.objects.update(limited_to=["datasets/other"])
+        self.assertEqual(403, self.upload(token=token).status_code)
+        self.assert_nothing_is_stored(s3)
+
+        Token.objects.update(limited_to=["datasets/args"])
+        self.assertEqual(201, self.upload(token=token).status_code)
+
+    def test_runs_are_only_uploaded_below_a_submission(self, _):
+        headers = {"Authorization": f"Bearer {self.token('tira_vm_ours')}"}
+        for url in ["runs", "evaluations", f"submissions/upload-{self.submission.pk}/evaluations"]:
+            with self.subTest(url):
+                self.assertEqual(405, self.client.post(f"/v1/tasks/touche/{url}", headers=headers).status_code)

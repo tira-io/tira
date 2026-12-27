@@ -137,9 +137,12 @@ class TaskResource(Resource):
         """What teams and guests see. Nothing, unless a resource allows more."""
         return rows.none()
 
+    @property
+    def sees_all_subresources(self) -> bool:
+        """True iff the logged in user can see all subresources of the associated task."""
+        return is_admin(self.request.user) or self.task.organizer_id in get_organizations(self.request.user)
+
     @override
     def get_queryset(self) -> QuerySet:
         rows = super().get_queryset().filter(task=self.task)
-        if is_admin(self.request.user) or self.task.organizer_id in get_organizations(self.request.user):
-            return rows
-        return self._visible_to_non_organizers(rows)
+        return rows if self.sees_all_subresources else self._visible_to_non_organizers(rows)

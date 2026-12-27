@@ -8,7 +8,7 @@ from rest_framework_json_api.serializers import CharField, DictField, Serializer
 from rest_framework_json_api.views import ModelViewSet
 from typing_extensions import override
 
-from tira_app.model import Upload, VirtualMachine, normalize_upload_metadata
+from tira_app.model import Task, Upload, VirtualMachine, normalize_upload_metadata
 
 from .._common.permissions import get_teams
 from .._common.resource import ResourceSerializer, TaskResource
@@ -17,6 +17,16 @@ from .tasks import TaskSerializer, submission_form_of_task
 # Submissions are in several tables that all count from 1, so their ids start with a type, e.g. `upload-12`.
 # These are the types and the columns of a run that refer to the tables.
 SUBMISSION_COLUMNS = {"upload": "upload", "docker": "docker_software", "software": "software"}
+
+
+def check_may_upload(team: str, task: Task) -> None:
+    """Asserts that the task accepts uploads and the team is registered for it. Raises PermissionDenied otherwise."""
+    tabs = task.get_submission_tabs()  # the ways to submit that the organizers chose, or None if they did not choose
+    if tabs and not {"upload-submission", "upload-submission-simplified"}.intersection(tabs):
+        raise PermissionDenied("This task does not accept uploads.")
+    is_registered = team in task.allowed_task_teams.split() or task.registration_set.filter(pk=team).exists()
+    if (task.require_registration or task.restrict_groups) and not is_registered:
+        raise PermissionDenied("This team is not registered for the task.")
 
 
 class MetadataField(DictField):
@@ -52,9 +62,7 @@ class SubmissionSerializer(ResourceSerializer):
         if team not in get_teams(self.context["request"].user):
             raise PermissionDenied("You are not a member of this team.")
         task = self.context["view"].task
-        is_registered = team in task.allowed_task_teams.split() or task.registration_set.filter(pk=team).exists()
-        if (task.require_registration or task.restrict_groups) and not is_registered:
-            raise PermissionDenied("This team is not registered for the task.")
+        check_may_upload(team, task)
         return team
 
     def validate_metadata(self, metadata: dict[str, str]) -> str | None:

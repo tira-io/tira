@@ -162,3 +162,7 @@ Creating, Updating, and Deleting
         }
 
     ``type`` and ``id`` are required. `JSON Patch <https://www.rfc-editor.org/rfc/rfc6902>`_ is not supported.
+#.  **Files MUST be uploaded as** ``multipart/form-data``
+
+    since JSON cannot contain files. This is the only exception to JSON:API for requests. The response and its errors
+    follow JSON:API as usual.

@@ -19,6 +19,7 @@ SCOPES = [
     "organizations:read",
     "organizations:write",
     "runs:read",
+    "runs:write",
     "submissions:read",
     "submissions:write",
     "tasks:read",

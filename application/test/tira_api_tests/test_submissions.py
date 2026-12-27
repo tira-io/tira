@@ -139,6 +139,18 @@ class TestSubmissions(ApiTestCase):
         Registration.objects.create(team_name="ours", initial_owner="1", registered_on_task_id="require_registration")
         self.assertEqual(201, self.submit(token, task="require_registration").status_code)
 
+    def test_organizers_decide_whether_a_task_accepts_uploads(self):
+        token = self.token("tira_vm_ours")
+        for tabs, expected in [
+            (None, 201),
+            (["docker-submission", "upload-submission"], 201),
+            (["upload-submission-simplified"], 201),
+            (["docker-submission", "code-submission"], 403),
+        ]:
+            with self.subTest(tabs):
+                Task.objects.filter(pk="touche").update(submission_tabs=json.dumps(tabs))
+                self.assertEqual(expected, self.submit(token).status_code)
+
     def test_api_keys_need_the_scope_to_submit(self):
         self.assertEqual(201, self.submit(self.token("tira_vm_ours", scopes=["submissions:write"])).status_code)
         self.assertEqual(403, self.submit(self.token("tira_vm_ours", scopes=["submissions:read"])).status_code)
