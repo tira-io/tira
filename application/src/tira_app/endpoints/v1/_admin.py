@@ -56,17 +56,6 @@ def upload_response(request: Request, vm_id: str, job_id: str) -> Response:  # n
     if not dataset or "format" not in dataset or not dataset["format"] or "task" not in dataset or not dataset["task"]:
         return HttpResponseServerError(json.dumps({"status": 1, "message": "Uploads are not allowed for the dataset."}))
 
-    task = model.get_task(dataset["task"], False)
-    if not task or not task["featured"]:
-        return HttpResponseServerError(
-            json.dumps(
-                {
-                    "status": 1,
-                    "message": "The dataset is deprecated and therefore allows no uploads.",
-                }
-            )
-        )
-
     try:
         run_id = _extract_run_from_archive(request.FILES["file"], dataset_id, vm_id)
     except Exception as e:

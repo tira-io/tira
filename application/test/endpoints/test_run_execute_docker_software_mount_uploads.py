@@ -326,8 +326,6 @@ class TestUploadResponseDynamicMounts(TestCase):
         set_up_tira_environment()
         cls.factory = APIRequestFactory()
         cls.task = modeldb.Task.objects.get(task_id="shared-task-1")
-        cls.task.featured = True
-        cls.task.save(update_fields=["featured"])
 
     def test_upload_response_persists_dynamic_mounts_on_run(self):
         dataset = modeldb.Dataset.objects.get(dataset_id=dataset_1)

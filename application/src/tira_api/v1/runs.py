@@ -26,6 +26,7 @@ from tira.io_utils import get_tira_id
 from typing_extensions import override
 
 from tira_app.data.s3 import S3Database, upload_run_as_mirrored_resource
+from tira_app.evaluation import enqueue_evaluation
 from tira_app.model import Dataset, Review, Run, Upload
 
 from .._common.permissions import IsAdmin, IsOrganizer, ReadOnly, get_teams
@@ -201,4 +202,6 @@ class RunView(TaskResource, ReadOnlyModelViewSet):
         form.is_valid(raise_exception=True)
         self._save(form, task=self.task, upload=upload)
         _store_files(form.instance, form.validated_data["file"])
+        # Start the evaluation when the run is stored; the run is valid without scores
+        transaction.on_commit(lambda: enqueue_evaluation(form.instance), robust=True)
         return Response(self.get_serializer(form.instance).data, status=201)

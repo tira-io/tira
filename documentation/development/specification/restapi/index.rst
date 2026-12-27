@@ -12,8 +12,8 @@ The v1 API is available at ``https://api.tira.io/v1``. It follows `JSON:API <htt
 :doc:`guidelines <guidelines>` describe the details.
 
 .. attention:: The v1 API is under development. Submissions and runs can be read and created so far, but not
-    changed. Evaluations are read-only, and uploaded runs are not evaluated yet. The
-    :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have changed since.
+    changed. Evaluations are read-only. The :download:`draft <../rest-api.yml>` contains our earlier plans, but some of
+    them have changed since.
 
 Resources
 ---------
@@ -104,6 +104,8 @@ for each run. These requests are forms, because JSON cannot contain files:
 - ``file`` is a single file or a ZIP with all files of the run. The name of a single file does not matter.
 - If the files do not have the format that the dataset requires, the response is a 400 that explains the problem, and
   nothing is stored.
+- If the dataset has an evaluator, a worker computes the scores afterwards. They then appear below
+  ``/v1/tasks/<task>/submissions/<submission>/evaluations`` for everybody who can see them.
 
 Logging in
 ----------

@@ -275,6 +275,22 @@ class TestUploadRuns(ApiTestCase):
                 )
                 self.assert_nothing_is_stored(s3)
 
+    @patch("tira_api.v1.runs.enqueue_evaluation")
+    def test_valid_runs_are_evaluated(self, enqueue_evaluation, _):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.upload("tira_vm_ours", content=b"wrong")
+        enqueue_evaluation.assert_not_called()
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.upload("tira_vm_ours")
+        enqueue_evaluation.assert_called_once_with(Run.objects.get())
+
+    @patch("tira_api.v1.runs.enqueue_evaluation", side_effect=ConnectionError)
+    def test_a_run_is_kept_if_no_worker_can_be_reached(self, *_):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(201, self.upload("tira_vm_ours").status_code)
+        self.assertTrue(Run.objects.exists())
+
     def test_nothing_remains_if_s3_fails(self, s3):
         s3.side_effect = ConnectionError
         self.assertEqual(500, self.upload("tira_vm_ours").status_code)
