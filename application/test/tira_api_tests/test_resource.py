@@ -26,3 +26,17 @@ class TestResource(ApiTestCase):
         for resource in resources - {"tokens"}:
             with self.subTest(resource):
                 self.assertIn(f"{resource}:read", SCOPES)
+
+    @patch("tira_api.v1.tasks.TaskView.list", side_effect=RuntimeError("a secret"))
+    def test_the_id_of_a_crash_leads_to_its_stack_trace(self, _):
+        with self.assertLogs("tira", "ERROR") as logs:
+            response = self.send("GET", "tasks")
+
+        self.assertEqual(500, response.status_code)
+        self.assertEqual("application/vnd.api+json", response["Content-Type"])
+        self.assertNotContains(response, "a secret", status_code=500)
+        [error] = response.json()["errors"]
+        [log] = logs.output
+        self.assertIn(error["id"], log)
+        self.assertIn("GET /v1/tasks", log)
+        self.assertIn("RuntimeError: a secret", log)

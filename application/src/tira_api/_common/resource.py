@@ -1,4 +1,6 @@
+import logging
 import re
+from uuid import uuid4
 
 from django.db import transaction
 from django.db.models import Field, JSONField, Model, Q, QuerySet
@@ -7,6 +9,7 @@ from django.utils.functional import cached_property
 from django_filters import CharFilter, Filter, FilterSet
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import BasePermission
+from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_json_api.django_filters import DjangoFilterBackend
@@ -21,6 +24,8 @@ from tira_app.model import Task
 from tira_auth.authentication import TokenAuthentication
 
 from .permissions import HasScope, IsAdmin, get_organizations, is_admin
+
+_logger = logging.getLogger("tira")
 
 
 class Pagination(JsonApiLimitOffsetPagination):
@@ -103,7 +108,18 @@ class Resource(GenericViewSet):
 
     @override
     def get_exception_handler(self):
-        return exception_handler
+        def handler(error: Exception, context: dict) -> Response:
+            """A crash gets an id that is also in the log, so that a support ticket leads to the stack trace."""
+            response = exception_handler(error, context)
+            if response is None:  # nobody expected this error
+                id = str(uuid4())
+                request = context["request"]
+                _logger.error("Error %s: %s %s", id, request.method, request.get_full_path(), exc_info=error)
+                detail = "Something went wrong on our side. If you contact us, please include the id of this error."
+                response = Response([{"id": id, "status": "500", "code": "error", "detail": detail}], status=500)
+            return response
+
+        return handler
 
 
 class TaskResource(Resource):
