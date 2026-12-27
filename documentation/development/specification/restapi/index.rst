@@ -11,8 +11,9 @@ REST-API
 The v1 API is available at ``https://api.tira.io/v1``. It follows `JSON:API <https://jsonapi.org/format/>`_, and our
 :doc:`guidelines <guidelines>` describe the details.
 
-.. attention:: The v1 API is under development. Submissions, runs and evaluations are read-only so far. The
-    :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have changed since.
+.. attention:: The v1 API is under development. Runs and evaluations are read-only so far, and submissions can only be
+    created, but not changed. The :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have
+    changed since.
 
 Resources
 ---------
@@ -24,8 +25,8 @@ Endpoint                          Methods           Who may use it
                                   PATCH, DELETE     can change their own organization.
 ``/v1/tasks``                     GET, POST, PATCH  Everyone can read. Admins and organizers can create and change
                                                     tasks, organizers only those of their own organization.
-``/v1/tasks/<task>/submissions``  GET               Teams see their own submissions. Admins and the organizers of
-                                                    the task see all of them.
+``/v1/tasks/<task>/submissions``  GET, POST         Teams see and create their own submissions. Admins and the
+                                                    organizers of the task see all of them.
 ``/v1/tasks/<task>/runs``         GET               Everyone sees public runs, and teams also see their own. Admins
                                                     and the organizers of the task see all of them.
 ``/v1/tasks/<task>/evaluations``  GET               Everyone sees public scores, and teams also see their own once the
@@ -55,6 +56,38 @@ Without a login, this request returns the leaderboard of a dataset, i.e., its pu
 download them: only the ``organizers`` of the task, also the ``team`` that submitted the run, or everyone if it is
 ``public``. Admins always can. Evaluations have the same field and files, but their ``access`` is independent of the run
 and also tells who can see the scores.
+
+``/v1/tasks/<task>/submissions/<submission>/runs`` and ``…/evaluations`` only contain what belongs to one submission.
+
+Submitting
+----------
+A submission is an approach of a team, e.g., BM25. A run is its output on one dataset. This creates a submission:
+
+.. code:: http
+
+    POST /v1/tasks/touche/submissions HTTP/1.1
+    Host: api.tira.io
+    Content-Type: application/vnd.api+json
+    Authorization: Bearer <token>
+
+    {
+        "data": {
+            "type": "submissions",
+            "attributes": {
+                "team": "my-team",
+                "name": "BM25",
+                "description": "BM25 with k1=1.2 and b=0.75",
+                "paper": "https://example.org/paper.pdf",
+                "metadata": {"track": "main"}
+            }
+        }
+    }
+
+- ``team`` is one of your own teams, also for admins and organizers. If the task requires a registration, the team must
+  be registered.
+- ``metadata`` answers the questions that the organizers ask about each submission. The field ``submissionForm`` of the
+  task contains these questions. Missing required answers and answers to other questions are errors.
+- ``description`` and ``paper`` are optional.
 
 Logging in
 ----------
@@ -94,7 +127,8 @@ Programs use an API key instead of a login. Only a logged in user can create one
 
 - The response contains the API key as ``key``. **It is shown only once.**
 - ``scopes`` are the actions that the key allows: ``datasets:read``, ``evaluations:read``, ``organizations:read``,
-  ``organizations:write``, ``runs:read``, ``submissions:read``, ``tasks:read``, ``tasks:write`` and ``users:read``.
+  ``organizations:write``, ``runs:read``, ``submissions:read``, ``submissions:write``, ``tasks:read``, ``tasks:write``
+  and ``users:read``.
 - ``limitedTo`` is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
   them.
 - ``expiresAt`` is at most one year from now.

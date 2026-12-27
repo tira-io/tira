@@ -12,7 +12,7 @@ from tira_auth.models import Token
 
 from .._common.resource import Resource
 
-# What an API key can be allowed to do. Never add `ANY_SCOPE` or `tokens`: a stolen key could be used to create others
+# What an API key can be allowed to do. Never add `ANY_SCOPE` or `"tokens"`: a stolen key could be used to create others
 SCOPES = [
     "datasets:read",
     "evaluations:read",
@@ -20,6 +20,7 @@ SCOPES = [
     "organizations:write",
     "runs:read",
     "submissions:read",
+    "submissions:write",
     "tasks:read",
     "tasks:write",
     "users:read",

@@ -1,8 +1,9 @@
 import re
 
 from django.db import transaction
-from django.db.models import Field, JSONField, Q, QuerySet
+from django.db.models import Field, JSONField, Model, Q, QuerySet
 from django.shortcuts import get_object_or_404
+from django.utils.functional import cached_property
 from django_filters import CharFilter, Filter, FilterSet
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import BasePermission
@@ -91,9 +92,9 @@ class Resource(GenericViewSet):
         return rows.filter(allowed)
 
     @transaction.atomic
-    def _save(self, serializer: BaseSerializer) -> None:
+    def _save(self, serializer: BaseSerializer, **values: Model) -> None:
         """Checks the permissions for the result too, e.g. nobody can give a task to an organization of others."""
-        saved = serializer.save()
+        saved = serializer.save(**values)
         self.check_object_permissions(self.request, saved)
         if not self.get_queryset().contains(saved):
             raise PermissionDenied("This API key is limited to other organizations, tasks or datasets.")
@@ -108,14 +109,21 @@ class Resource(GenericViewSet):
 class TaskResource(Resource):
     """A resource below a task, e.g. `/tasks/touche/runs`. Admins and the organizers of the task see all of it."""
 
+    @cached_property
+    def task(self) -> Task:
+        return get_object_or_404(Task, pk=self.kwargs["task"])
+
+    @override
+    def perform_create(self, serializer: BaseSerializer) -> None:
+        self._save(serializer, task=self.task)
+
     def _visible_to_non_organizers(self, rows: QuerySet) -> QuerySet:
         """What teams and guests see. Nothing, unless a resource allows more."""
         return rows.none()
 
     @override
     def get_queryset(self) -> QuerySet:
-        task = get_object_or_404(Task, pk=self.kwargs["task"])
-        rows = super().get_queryset().filter(task=task)
-        if is_admin(self.request.user) or task.organizer_id in get_organizations(self.request.user):
+        rows = super().get_queryset().filter(task=self.task)
+        if is_admin(self.request.user) or self.task.organizer_id in get_organizations(self.request.user):
             return rows
         return self._visible_to_non_organizers(rows)
