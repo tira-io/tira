@@ -6,16 +6,22 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_json_api.serializers import CharField, ChoiceField, ListField, ModelSerializer, RegexField
 from rest_framework_json_api.views import ModelViewSet
+from typing_extensions import override
 
 from tira_auth.models import Token
 
 from .._common.resource import Resource
 
-# What an API key can be allowed to do. Never add `ANY_SCOPE` or `tokens`: a stolen key could be used to create others
+# What an API key can be allowed to do. Never add `ANY_SCOPE` or `"tokens"`: a stolen key could be used to create others
 SCOPES = [
     "datasets:read",
+    "evaluations:read",
     "organizations:read",
     "organizations:write",
+    "runs:read",
+    "runs:write",
+    "submissions:read",
+    "submissions:write",
     "tasks:read",
     "tasks:write",
     "users:read",
@@ -41,6 +47,7 @@ class TokenSerializer(ModelSerializer):
             raise ValidationError("Choose a time in the future, but at most one year from now.")
         return value
 
+    @override
     def create(self, validated_data: dict) -> Token:
         """An API key gets the current groups of its owner. It never gains any, but loses those its owner loses."""
         request = self.context["request"]
@@ -55,5 +62,6 @@ class TokenView(Resource, ModelViewSet):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "head", "options", "post", "delete"]
 
+    @override
     def get_queryset(self) -> QuerySet:
         return super().get_queryset().filter(login__user=self.request.user, expires_at__gt=timezone.now())

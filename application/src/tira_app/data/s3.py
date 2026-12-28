@@ -1,5 +1,9 @@
 import configparser
+import hashlib
 import os
+import shutil
+import tempfile
+from pathlib import Path
 from typing import Optional, Tuple
 
 import boto3
@@ -79,6 +83,38 @@ class S3Database:
                 return ("404", 0)
             else:
                 raise  # Some other error (permissions, etc.)
+
+
+def upload_as_mirrored_resource(file: Path) -> modeldb.MirroredResource:
+    """Uploads a file to S3 and keeps a copy on disk. Files with the same content share one MirroredResource."""
+    with file.open("rb") as f:
+        md5_first_kilobyte = hashlib.md5(f.read(1024)).hexdigest()
+        f.seek(0)
+        md5_sum = hashlib.file_digest(f, "md5").hexdigest()
+
+    resource, _ = modeldb.MirroredResource.objects.get_or_create(
+        md5_sum=md5_sum,
+        defaults={
+            "md5_first_kilobyte": md5_first_kilobyte,
+            "size": file.stat().st_size,
+            "mirrors": "webis-s3",
+        },
+    )
+    path = resource.get_path_in_file_system()
+    path.parent.mkdir(exist_ok=True, parents=True)
+    shutil.copyfile(file, path)
+    S3Database().upload_mirrored_resource(resource)
+    return resource
+
+
+def upload_run_as_mirrored_resource(run: modeldb.Run) -> modeldb.MirroredResource:
+    """Uploads the folder of a run as a ZIP, which the run then refers to."""
+    directory = run.get_path_in_file_system().parent
+    with tempfile.TemporaryDirectory() as tmp:
+        zip_file = shutil.make_archive(f"{tmp}/run", "zip", root_dir=directory.parent, base_dir=directory.name)
+        run.mirrored_resource = upload_as_mirrored_resource(Path(zip_file))
+    run.save(update_fields=["mirrored_resource"])
+    return run.mirrored_resource
 
 
 def fail_if_target_bucket_does_not_exist() -> None:

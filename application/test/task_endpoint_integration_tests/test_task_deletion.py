@@ -253,7 +253,7 @@ class TestTaskDeletion(TestCase):
             with patch(
                 "tira_app.endpoints.v1._datasets.tempfile.TemporaryDirectory", return_value=nullcontext(archive_dir)
             ):
-                with patch("tira_app.endpoints.v1._datasets.upload_mirrored_resource", side_effect=verify_archive):
+                with patch("tira_app.endpoints.v1._datasets.upload_as_mirrored_resource", side_effect=verify_archive):
                     with self.assertRaisesRegex(RuntimeError, "archive checked"):
                         upload_dataset_part_as_mirrored_resource(deleted_first, first_id, "truth")
         finally:

@@ -166,9 +166,9 @@ class TestUploadFieldConfiguration(TestCase):
         task = modeldb.Task.objects.get(task_id="shared-task-1")
         self.assertTrue(task.hide_upload_via_cli)
 
-    @patch("tira_app.endpoints.vm_api._run_evaluation")
+    @patch("tira_app.endpoints.vm_api.enqueue_evaluation")
     @patch("tira_app.endpoints.v1._anonymous.check_format_for_dataset", return_value=(_fmt.OK, "ok"))
-    def test_upload_uses_default_metadata_when_task_has_no_configuration(self, _check_format, _run_evaluation):
+    def test_upload_uses_default_metadata_when_task_has_no_configuration(self, _check_format, enqueue_evaluation):
         sleep(2)
         request = self._upload_request(
             {
@@ -195,9 +195,9 @@ class TestUploadFieldConfiguration(TestCase):
             created_upload.get_upload_metadata(),
         )
 
-    @patch("tira_app.endpoints.vm_api._run_evaluation")
+    @patch("tira_app.endpoints.vm_api.enqueue_evaluation")
     @patch("tira_app.endpoints.v1._anonymous.check_format_for_dataset", return_value=(_fmt.OK, "ok"))
-    def test_upload_stores_configured_metadata(self, _check_format, _run_evaluation):
+    def test_upload_stores_configured_metadata(self, _check_format, enqueue_evaluation):
         modeldb.Task.objects.filter(task_id="shared-task-1").update(
             upload_form_fields=json.dumps(
                 [

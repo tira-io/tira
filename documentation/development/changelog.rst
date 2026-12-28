@@ -8,8 +8,8 @@ v1.0.0 (in development)
 
 Features Added
 ~~~~~~~~~~~~~~
-- Standardized REST-API. Organizations, tasks, datasets and API keys are available so far, see
-  :doc:`specification/restapi/index`.
+- Standardized REST-API. Organizations, tasks, submissions, runs, evaluations, datasets and API keys are available so
+  far, see :doc:`specification/restapi/index`.
 - Login without Disraptor. It must be set up once, see :doc:`/organizers/deployment/application`.
 - API keys that expire, can be revoked and can be limited to certain actions, organizations, tasks and datasets
 - ``/.well-known/tira-configuration`` tells clients where to find the API and the login

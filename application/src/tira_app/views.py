@@ -18,7 +18,7 @@ from tira_app import model as modeldb
 from . import tira_model as model
 from .authentication import auth
 from .checks import check_conditional_permissions, check_permissions, check_resources_exist
-from .data.s3 import S3Database
+from .data.s3 import S3Database, upload_as_mirrored_resource
 
 s3_db = S3Database()
 
@@ -151,13 +151,11 @@ def view_ir_metadata_of_run(request, task_id, dataset_id, vm_id, run_id, metadat
 @check_resources_exist("json")
 def download_rundir(request, task_id, dataset_id, vm_id, run_id):
     """Zip the given run and hand it out for download. Deletes the zip on the server again."""
-    from .endpoints.v1._datasets import upload_mirrored_resource
-
     db_run = modeldb.Run.objects.select_related("mirrored_resource").get(run_id=run_id)
     if db_run.mirrored_resource is None:
         zipped = zip_run(dataset_id, vm_id, run_id)
         try:
-            mirror = upload_mirrored_resource(zipped)
+            mirror = upload_as_mirrored_resource(zipped)
         except Exception as e:
             msg = f"Could not upload data from s3 in download_rundir {e}."
             print(msg, e)

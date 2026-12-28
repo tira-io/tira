@@ -4,14 +4,12 @@ import html
 import json
 import logging
 import shutil
-import threading
 import uuid
 import zipfile
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any, List, Mapping, Optional
 from urllib.parse import quote
-from uuid import uuid4
 
 from discourse_client_in_disraptor.discourse_api_client import get_disraptor_user
 from django.conf import settings
@@ -30,7 +28,6 @@ from tira.check_format import _fmt, check_format
 from tira.io_utils import hostnames_required_for_network_access, requires_mount_workflow, sanitize_text
 from tira.third_party_integrations import temporary_directory
 
-from .. import model as modeldb
 from .. import tira_model as model
 from ..authentication import auth
 from ..checks import (
@@ -38,7 +35,8 @@ from ..checks import (
     check_permissions,
     check_resources_exist,
 )
-from ..model import EvaluationLog, normalize_upload_metadata
+from ..evaluation import enqueue_evaluation
+from ..model import EvaluationLog, Run, normalize_upload_metadata
 from ..util import link_to_discourse_team
 from ..views import add_context
 
@@ -211,73 +209,6 @@ def upload_group_details(request: "HttpRequest", context, task_id: str, vm_id: s
 # ---------------------------------------------------------------------
 #   Software actions
 # ---------------------------------------------------------------------
-def run_unsandboxed_eval(vm_id: str, dataset_id: str, run_id: str) -> None:
-    from tira.evaluators import evaluate
-    from tira.io_utils import run_prototext
-
-    dataset = model.get_dataset(dataset_id)
-    task_id = dataset["task"]
-
-    if dataset_id.endswith("-test"):
-        dataset_prefix = "test-"
-    elif dataset_id.endswith("-training"):
-        dataset_prefix = "training-"
-    else:
-        raise ValueError("Unknown dataset_id.")
-
-    storage_task_id = modeldb.Dataset.objects.get(dataset_id=dataset_id).local_storage_task_id
-    truth_directory = model.model.data_path / (dataset_prefix + "datasets-truth") / storage_task_id / dataset_id
-    run_directory = model.model.runs_dir_path / dataset_id / vm_id / run_id / "output"
-
-    class EvalInBackground(threading.Thread):
-        def run(self, *args, **kwargs):
-            eval_result = evaluate(run_directory, truth_directory, dataset, monitored=True)
-            print(eval_result)
-            eval_run_id = str(uuid4()) + "-evaluates-" + run_id
-
-            (eval_result / "run.prototext").write_text(
-                run_prototext(eval_run_id, run_id, dataset["evaluator_id"], dataset_id, task_id)
-            )
-
-            shutil.move(
-                src=eval_result,
-                dst=model.model.runs_dir_path / dataset_id / vm_id / eval_run_id,
-            )
-            print(model.model.runs_dir_path / dataset_id / vm_id / eval_run_id)
-
-            model.add_run(dataset_id, vm_id, eval_run_id)
-
-    EvalInBackground().start()
-
-
-def run_sandboxed_eval(run_id: str, dataset: str, task: str, team: str) -> None:
-    from tira_worker import evaluate
-
-    dataset_configuration = model.get_dataset(dataset)
-    evaluator_id = dataset_configuration["evaluator_id"]
-    evaluator = model.get_evaluator(dataset, task)
-    job_id = add_job("evaluator", task, team, dataset, evaluator)
-    queue = dataset_configuration.get("queue", "evaluator")
-    if not queue:
-        queue = "evaluator"
-
-    result = evaluate.apply_async(args=[run_id, dataset, evaluator_id, task, team, job_id], queue=queue)
-    try:
-        add_celery_id_to_job(job_id, result.id)
-    except Exception as e:
-        logger.exception("Could not add celery id to evaluation job", exc_info=e)
-
-
-def _run_evaluation(vm_id: str, task_id: str, run_id: str, dataset_id: str):
-    from tira.evaluators import unsandboxed_evaluation_is_allowed
-
-    ds = model.get_dataset(dataset_id)
-    if unsandboxed_evaluation_is_allowed(ds):
-        run_unsandboxed_eval(vm_id=vm_id, dataset_id=dataset_id, run_id=run_id)
-    else:
-        run_sandboxed_eval(run_id=run_id, dataset=dataset_id, task=task_id, team=vm_id)
-
-
 def run_sandboxed_software(
     task_id: str,
     dataset_id: str,
@@ -364,10 +295,7 @@ def run_eval(request, vm_id, dataset_id, run_id):
             {"status": "1", "message": "An evaluation is already in progress."},
             status=HTTPStatus.PRECONDITION_FAILED,
         )
-
-    ds = model.get_dataset(dataset_id)
-    _run_evaluation(vm_id, ds["task"], run_id, dataset_id)
-
+    enqueue_evaluation(Run.objects.get(pk=run_id))
     return JsonResponse({"status": 0, "message": "ok", "new_run": run_id, "started_evaluation": True})
 
 
@@ -403,7 +331,7 @@ def upload(request: "HttpRequest", task_id: str, vm_id: str, dataset_id: str, up
 
         from shutil import rmtree
 
-        from ..model import Dataset, Run, Task
+        from ..model import Dataset, Task
         from .v1._anonymous import check_format_for_dataset
 
         dataset = Dataset.objects.get(dataset_id=dataset_id)
@@ -435,8 +363,7 @@ def upload(request: "HttpRequest", task_id: str, vm_id: str, dataset_id: str, up
             Run.objects.get(run_id=new_run["run"]["run_id"]).delete()
             return JsonResponse({"status": 1, "message": message})
 
-        _run_evaluation(vm_id, task_id, new_run["run"]["run_id"], dataset_id)
-
+        enqueue_evaluation(Run.objects.get(pk=new_run["run"]["run_id"]))
         return JsonResponse(
             {
                 "status": 0,

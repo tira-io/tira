@@ -1,9 +1,14 @@
+import json
+
+from typing_extensions import override
+
 from tira_app.model import Organizer, Task
 
 from .utils import ApiTestCase
 
 
 class TestTasks(ApiTestCase):
+    @override
     def setUp(self):
         super().setUp()
         a = Organizer.objects.create(organizer_id="a", name="A")
@@ -36,6 +41,7 @@ class TestTasks(ApiTestCase):
             "synopsis": "",
             "website": "https://a.example",
             "featured": True,
+            "submissionForm": [],
         }
         self.assertEqual(expected, task["attributes"])
         self.assertEqual({"organizer": {"data": {"type": "organizations", "id": "a"}}}, task["relationships"])
@@ -105,3 +111,30 @@ class TestTasks(ApiTestCase):
 
         self.assertEqual(["a-1", "b-1"], self.ids())
         self.assertEqual(404, self.send("GET", "tasks/a-2__DELETED__1").status_code)
+
+    def test_shows_what_submissions_have_to_answer(self):
+        fields = [
+            {"name": "run_id", "display_name": "Run ID", "type": "text"},
+            {"name": "team_size", "display_name": "Team size", "type": "text", "required": False},
+            {
+                "name": "track",
+                "display_name": "Track",
+                "type": "select",
+                "options": [{"id": "bio", "display_value": "Biomedical track"}],
+            },
+        ]
+        Task.objects.filter(pk="a-1").update(upload_form_fields=json.dumps(fields))
+
+        self.assertEqual(
+            [
+                {"name": "team_size", "label": "Team size", "type": "text", "required": False, "options": []},
+                {
+                    "name": "track",
+                    "label": "Track",
+                    "type": "select",
+                    "required": True,
+                    "options": [{"id": "bio", "label": "Biomedical track"}],
+                },
+            ],
+            self.send("GET", "tasks/a-1").json()["data"]["attributes"]["submissionForm"],
+        )

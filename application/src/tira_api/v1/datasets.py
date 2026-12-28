@@ -4,6 +4,7 @@ from django.db.models import Q, QuerySet
 from rest_framework_json_api.relations import ResourceRelatedField
 from rest_framework_json_api.serializers import CharField, SerializerMethodField
 from rest_framework_json_api.views import ReadOnlyModelViewSet
+from typing_extensions import override
 
 from tira_app.model import Dataset
 
@@ -51,6 +52,7 @@ class DatasetView(Resource, ReadOnlyModelViewSet):
     belongs_to = {"organizations": "default_task__organizer", "tasks": "default_task", "datasets": "pk"}
     permission_classes = [ReadOnly]
 
+    @override
     def get_queryset(self) -> QuerySet:
         datasets = super().get_queryset()
         if is_admin(self.request.user):

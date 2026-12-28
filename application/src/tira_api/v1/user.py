@@ -1,6 +1,7 @@
 from rest_framework.mixins import RetrieveModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_json_api.serializers import CharField, ModelSerializer, SerializerMethodField
+from typing_extensions import override
 
 from tira_auth.models import User
 
@@ -37,5 +38,6 @@ class UserView(Resource, RetrieveModelMixin):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
 
+    @override
     def get_object(self) -> User:
         return self.request.user

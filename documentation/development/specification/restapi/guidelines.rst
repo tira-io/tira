@@ -97,6 +97,11 @@ Errors
             ]
         }
 
+#.  **Unexpected errors MUST return a 500 with an** ``id`` **and MUST NOT reveal details.**
+
+    The log contains the same ``id`` together with the stack trace. If a user includes the ``id`` in a support ticket,
+    we can find out what went wrong. All resources of the v1 API do this automatically.
+
 
 
 Filtering and Pagination
@@ -157,3 +162,7 @@ Creating, Updating, and Deleting
         }
 
     ``type`` and ``id`` are required. `JSON Patch <https://www.rfc-editor.org/rfc/rfc6902>`_ is not supported.
+#.  **Files MUST be uploaded as** ``multipart/form-data``
+
+    since JSON cannot contain files. This is the only exception to JSON:API for requests. The response and its errors
+    follow JSON:API as usual.

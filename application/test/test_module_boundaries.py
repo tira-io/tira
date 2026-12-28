@@ -9,17 +9,27 @@ SRC = Path(__file__).parent.parent / "src"
 FORBIDDEN = [
     ("tira_auth", ("tira_api", "tira_app")),
     ("tira_app", ("tira_api", "tira_auth")),
-    ("tira_api", ("tira_app.authentication", "tira_app.checks", "tira_app.endpoints", "tira_app.tira_model")),
+    (
+        "tira_api",
+        (
+            "tira_app.authentication",
+            "tira_app.checks",
+            "tira_app.data.data",
+            "tira_app.data.HybridDatabase",
+            "tira_app.endpoints",
+            "tira_app.tira_model",
+        ),
+    ),
 ]
 
 
 def _imports(file: Path) -> list[str]:
-    names = []
+    names: list[str] = []
     for node in ast.walk(ast.parse(file.read_text())):
         if isinstance(node, ast.Import):
-            names += [alias.name for alias in node.names]
+            names.extend(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.level == 0:
-            names += [f"{node.module}.{alias.name}" for alias in node.names]
+            names.extend(f"{node.module}.{alias.name}" for alias in node.names)
     return names
 
 
