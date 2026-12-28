@@ -1,3 +1,5 @@
+import logging
+
 from django.urls import path
 from rest_framework import pagination, status
 from rest_framework.permissions import IsAdminUser
@@ -9,6 +11,8 @@ from ... import model as modeldb
 from ... import tira_model
 from ._evaluations import EvaluationSerializer
 from ._organizers import OrganizerSerializer
+
+logger = logging.getLogger(__name__)
 
 
 class DatasetNameOnlySerializer(ModelSerializer):
@@ -55,13 +59,15 @@ class _TaskView(ModelViewSet):
         try:
             tira_model.delete_task(task.task_id)
         except tira_model.TaskHasActiveDatasetsError as e:
+            logger.warning("Task deletion conflict for task_id=%s: %s", task.task_id, e)
             return Response(
-                {"errors": [{"status": "409", "detail": str(e)}]},
+                {"errors": [{"status": "409", "detail": "Task cannot be deleted while active datasets exist."}]},
                 status=status.HTTP_409_CONFLICT
             )
-        except tira_model.TaskDeletionError as e:
+        except tira_model.TaskDeletionError:
+            logger.exception("Task deletion failed for task_id=%s", task.task_id)
             return Response(
-                {"errors": [{"status": "400", "detail": str(e)}]},
+                {"errors": [{"status": "400", "detail": "Task deletion failed due to an internal validation error."}]},
                 status=status.HTTP_400_BAD_REQUEST
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
