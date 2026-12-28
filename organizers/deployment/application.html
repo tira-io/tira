@@ -371,7 +371,7 @@ changed using the <code class="docutils literal notranslate"><span class="pre">T
 <span class="c1">##########################################################################################</span>
 <span class="c1"># Discourse                                                                              #</span>
 <span class="c1">##########################################################################################</span>
-<span class="nt">discourse_api_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DISCOURSE_API_URL:https://www.tira.io}</span>
+<span class="nt">discourse_api_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DISCOURSE_API_URL:https://forum.tira.io}</span>
 
 <span class="c1"># [SECRET]</span>
 <span class="nt">discourse_api_key</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DISCOURSE_API_KEY:&quot;&quot;}</span>
@@ -386,6 +386,8 @@ changed using the <code class="docutils literal notranslate"><span class="pre">T
 <span class="nt">allowed_hosts</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;*&quot;</span>
 
+<span class="nt">csrf_trusted_origins</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_CSRF_TRUSTED_ORIGINS:&quot;&quot;}</span>
+
 <span class="c1"># [SECRET] See https://docs.djangoproject.com/en/5.1/ref/settings/#std-setting-SECRET_KEY</span>
 <span class="c1"># for more information.</span>
 <span class="nt">django_secret</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DJANGO_SECRET:change-me!}</span>
@@ -394,12 +396,12 @@ changed using the <code class="docutils literal notranslate"><span class="pre">T
 <span class="c1"># Deprecated and removed soon (we hope)                                                  #</span>
 <span class="c1">##########################################################################################</span>
 <span class="nt">tira_rest_api</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">base_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_API_BASE_URL:https://www.tira.io}</span>
+<span class="w">  </span><span class="nt">base_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_API_BASE_URL:https://forum.tira.io}</span>
 <span class="w">  </span><span class="nt">archived_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_ARCHIVED_URL:https://archive.tira.io}</span>
-<span class="w">  </span><span class="nt">login_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_LOGIN_URL:https://www.tira.io}</span>
-<span class="w">  </span><span class="nt">logout_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_LOGOUT_URL:https://www.tira.io}</span>
-<span class="w">  </span><span class="nt">disraptor_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DISRAPTOR_URL:https://www.tira.io}</span>
-<span class="w">  </span><span class="nt">notifications_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_NOTIFICATIONS_URL:https://www.tira.io}</span>
+<span class="w">  </span><span class="nt">login_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_LOGIN_URL:https://forum.tira.io}</span>
+<span class="w">  </span><span class="nt">logout_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_LOGOUT_URL:https://forum.tira.io}</span>
+<span class="w">  </span><span class="nt">disraptor_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DISRAPTOR_URL:https://forum.tira.io}</span>
+<span class="w">  </span><span class="nt">notifications_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_NOTIFICATIONS_URL:https://forum.tira.io}</span>
 </pre></div>
 </div>
 </div>

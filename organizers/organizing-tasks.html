@@ -437,7 +437,7 @@ This command should create the following output in `tira-output`: &lt;TODO_ADD_E
 </section>
 <hr class="docutils" />
 <section id="add-a-new-dataset">
-<h2>Add a new Dataset<a class="headerlink" href="#add-a-new-dataset" title="Link to this heading">¶</a></h2>
+<span id="add-a-dataset"></span><h2>Add a new Dataset<a class="headerlink" href="#add-a-new-dataset" title="Link to this heading">¶</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>TIRA can run evaluations on confidential and public datasets. Shared tasks on confidential datasets require software submissions whereas shared tasks on public datasets can enable run submissions.</p>
@@ -448,6 +448,7 @@ This command should create the following output in `tira-output`: &lt;TODO_ADD_E
 <li><p><strong>Truth labels</strong>: This partition contains the ground truth labels used to evaluate system predictions. Submitted systems do not have access to the truth labels, only the evaluator of the organizer can process the ground truth labels, to calculate evaluation measures for the output of systems. It is possible to upload the truth labels after the shared task, e.g., when the truth labels require to annotate outputs of all submitted systems.</p></li>
 </ol>
 <p>The recommended way to add a dataset is <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span></code> with a dataset card, see the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial: From Zero to a Shared Task in TIRA</span></a> and <a class="reference internal" href="local-shared-task.html"><span class="doc">Set Up a Shared Task Locally with a Coding Agent</span></a>. The card describes the system inputs, the truths, the formats, the baseline, and the evaluator.</p>
+<p>The web interface cannot create datasets: the button “New dataset” in the admin area of a task only points to this section. In the web interface, you can edit, download, and delete existing datasets.</p>
 <p>As soon as the system inputs are ready, you define the expected output format in which systems should produce their predictions. TIRA has a set of (optional) validators (e.g., <code class="docutils literal notranslate"><span class="pre">*.jsonl</span></code>, <code class="docutils literal notranslate"><span class="pre">run.txt</span></code>, and <code class="docutils literal notranslate"><span class="pre">*.tsv</span></code>, see <a class="reference external" href="https://github.com/tira-io/tira/blob/main/python-client/tira/check_format.py">check_format.py</a>) for standard output formats that allow to give participants fast feedback in case their predictions have an invalid format. We recommend to use .jsonl as output format for NLP tasks and .run files for IR tasks (if a format that you would like to use is not yet supported, <a class="reference external" href="https://github.com/tira-io/tira/issues">please create an issue</a>, we are able to include new formats fastly during the setup of a shared task). Use the format <code class="docutils literal notranslate"><span class="pre">arbitrary</span></code> if no validator fits.</p>
 <p>If your dataset allows it and is final, we recommend that you upload it to <a class="reference external" href="https://zenodo.org">Zenodo</a> and import it to TIRA from Zenodo. Zenodo allows per-request access to datasets, so you can make the inputs publicly available to participants and leave the ground truth labels in a private record (potentially publishing it after the shared task). Zenodo aims to <a class="reference external" href="https://about.zenodo.org/policies/">operate for the next 20+ years</a>, making it a perfect choice for research data produced for/in shared tasks. It is fine to have non-final datasets only in TIRA, but for final datasets, uploading them to Zenodo and importing them to TIRA from Zenodo has major benefits. TIRA can either import .zip files from Zenodo (e.g., like <a class="reference external" href="https://zenodo.org/records/12722918/files/dl-top-10-docs-20240701-inputs.zip">zenodo.org/records/12722918/dl-top-10-docs-20240701-inputs.zip</a>) or the files directly.</p>
 <p>It is important that datasets for the same task use the same format for their system inputs, including the structure and names of the files so that software submissions can run on different datasets without modification. For that reason, we renamed the <code class="code docutils literal notranslate"><span class="pre">arguments-training.tsv</span></code> and the <code class="code docutils literal notranslate"><span class="pre">labels-training.tsv</span></code> that we import from Zenodo into <code class="code docutils literal notranslate"><span class="pre">inputs.tsv</span></code> respectively <code class="code docutils literal notranslate"><span class="pre">labels.tsv</span></code>. If you split a task into a training and a test dataset, use one dataset directory (and one <code class="docutils literal notranslate"><span class="pre">tira-cli</span> <span class="pre">dataset-submission</span></code> call) per split.</p>
@@ -512,6 +513,12 @@ Test in TIRA.io</label><div class="sd-tab-content docutils" id="sd-tab-item-4-co
 <p>The simplest option to test that your evaluator works in TIRA.io is to upload the predictions so that the evaluator will run.</p>
 </div>
 </div>
+</section>
+<hr class="docutils" />
+<section id="delete-a-task">
+<h2>Delete a Task<a class="headerlink" href="#delete-a-task" title="Link to this heading">¶</a></h2>
+<p>Only administrators can delete a task (organizers ask them to). All datasets of the task must be deleted first: as long as a dataset of the task is not deleted, the deletion is refused and the web interface shows which datasets are left.</p>
+<p>Deleting a task hides it from everyone except administrators, and participants can no longer register or submit. Datasets, runs, and evaluations stay in TIRA. The task ID is renamed to <code class="docutils literal notranslate"><span class="pre">&lt;task-id&gt;__DELETED__&lt;n&gt;</span></code> so that the original ID can be used for a new task. Administrators see the deleted tasks below the task list (“Deleted tasks”) and can restore them there, as long as the original ID is not in use.</p>
 </section>
 <hr class="docutils" />
 <section id="maintenance">
@@ -589,6 +596,7 @@ Test in TIRA.io</label><div class="sd-tab-content docutils" id="sd-tab-item-4-co
 <li><a class="reference internal" href="#add-an-evaluator">Add an Evaluator</a></li>
 <li><a class="reference internal" href="#add-a-new-dataset">Add a new Dataset</a></li>
 <li><a class="reference internal" href="#test-your-evaluator">Test your Evaluator</a></li>
+<li><a class="reference internal" href="#delete-a-task">Delete a Task</a></li>
 <li><a class="reference internal" href="#maintenance">Maintenance</a></li>
 </ul>
 </li>
