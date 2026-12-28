@@ -44,6 +44,8 @@ SECRET_KEY = custom_settings["django_secret"]
 
 
 ALLOWED_HOSTS = custom_settings["allowed_hosts"]
+BACKEND_URL = custom_settings["backend_url"]
+FRONTEND_URL = custom_settings["frontend_url"]
 
 TIRA_ROOT = Path(custom_settings["tira_root"])
 if not TIRA_ROOT.is_dir():
@@ -72,10 +74,12 @@ TIRA_DB = {
 
 INSTALLED_APPS = [
     "tira_app.apps.TiraConfig",
+    "tira_auth",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "corsheaders",
     "django_filters",
     "rest_framework",
     "rest_framework_json_api",
@@ -84,6 +88,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",  # has to be above CommonMiddleware
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -91,10 +96,20 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Any website may call these URLs, so that anybody can write a frontend for TIRA. This is safe because they are either
+# public or only accept tokens, which other websites do not know, and never cookies, which browsers would send along on
+# their own.
+CORS_ALLOW_ALL_ORIGINS = True
+# The endpoints of the legacy API below /v1/ are excluded
+CORS_URLS_REGEX = r"^/(v1/(?!admin/|anonymous/|datasets/(all$|view/)|systems/)|auth/token$|info$|\.well-known/)"
+
+JSON_API_FORMAT_FIELD_NAMES = "camelize"  # e.g. `datasetCount`
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("tira_app.authentication.TrustedHeaderAuthentication",),
     "DEFAULT_FILTER_BACKENDS": ("rest_framework_json_api.django_filters.DjangoFilterBackend",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
+    "UNAUTHENTICATED_USER": "tira_auth.models.Guest",
 }
 
 ROOT_URLCONF = "django_admin.urls"
@@ -124,6 +139,14 @@ DATABASES = {"default": TIRA_DB}
 
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+AUTH_USER_MODEL = "tira_auth.User"
+
+# Only the configuration. The providers themselves are in `apps.get_app_config("tira_auth").login_providers`.
+LOGIN_PROVIDERS = {
+    name: provider
+    for name, provider in custom_settings.get("login_providers", {}).items()
+    if str2bool(provider["enabled"])
+}
 
 
 def logger_config(log_dir: Path):
@@ -249,6 +272,8 @@ def logger_config(log_dir: Path):
     }
 
 
+# TODO: I had an idea: could we instead let workers publish their amount of resources and give them a name?
+# That is, the worker says: I provide "small-resources" and has 1 core, 10GB RAM, no GPU, ...?
 ALL_POSSIBLE_RESOURCES = {
     "small-resources": {
         "cores": 1,

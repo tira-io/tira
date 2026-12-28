@@ -16,6 +16,7 @@ evaluations_function = method_for_url_pattern(url)
 class TestEvaluationResults(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_for_non_existing_task_and_dataset(self):
@@ -106,7 +107,3 @@ class TestEvaluationResults(TestCase):
 
         self.assertEqual(200, actual.status_code)
         verify_as_json(content, options=Options().with_namer(CliNamer(test_name)))
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

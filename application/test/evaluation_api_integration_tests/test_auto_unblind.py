@@ -22,6 +22,7 @@ class TestAutoUnblind(TestCase):
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_filesystem()
         tira_model.edit_organizer("auto-unblind-organizer", "organizer", "years", "web", [])
         tira_model.add_vm(
@@ -153,7 +154,3 @@ class TestAutoUnblind(TestCase):
 
         review = modeldb.Review.objects.get(run__run_id=result["run"]["run_id"])
         self.assertTrue(review.blinded)
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

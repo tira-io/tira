@@ -31,6 +31,7 @@ UPLOAD = None
 class TestEvaluationsForVm(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_filesystem()
         tira_model.edit_organizer("vm-eval-organizer", "organizer", "years", "web", [])
         tira_model.add_vm("master-vm-for-vm-eval-task", "user_name", "initial_user_password", "ip", "host", "12", "12")
@@ -340,10 +341,6 @@ class TestEvaluationsForVm(TestCase):
         self.assertEqual(200, actual.status_code)
         verify_as_json(content, options=Options().with_namer(CliNamer(test_name)))
 
-    @classmethod
-    def tearDownClass(cls):
-        pass
-
 
 class TestGetAllUploadsForVm(TestCase):
     """Tests get_all_uploads_for_vm directly, in particular that it also returns evaluations for
@@ -351,6 +348,7 @@ class TestGetAllUploadsForVm(TestCase):
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_filesystem()
         tira_model.edit_organizer("uploads-eval-organizer", "organizer", "years", "web", [])
         tira_model.add_vm(
@@ -463,7 +461,3 @@ class TestGetAllUploadsForVm(TestCase):
         self.assertTrue(entry["published"])
         self.assertFalse(entry["blinded"])
         self.assertEqual("2.0", entry["measures"][keylist.index("k-1")])
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

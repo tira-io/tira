@@ -9,7 +9,7 @@ from typing import Any
 
 from django.conf import settings
 from django.core.cache import cache
-from django.http import FileResponse, HttpResponseServerError, JsonResponse
+from django.http import FileResponse, HttpRequest, HttpResponseServerError, JsonResponse
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
@@ -254,3 +254,8 @@ def download_datadir(request, dataset_type, input_type, dataset_id):
         return HttpResponseServerError(json.dumps({"status": 1, "message": "Could not load data from s3."}))
 
     return FileResponse(ret_body, as_attachment=True, filename=f"{dataset_id}-{dataset_type}{input_type}.zip")
+
+
+def well_known(request: HttpRequest) -> JsonResponse:
+    """For the old frontend. Clients of the v1 API use `/.well-known/tira-configuration`."""
+    return JsonResponse(settings.WELL_KNOWN)

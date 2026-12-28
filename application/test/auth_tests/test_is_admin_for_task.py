@@ -17,6 +17,7 @@ org_1 = "tira_org_EXAMPLE-ORGANIZER"
 class TestIsAdminForTask(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_wrong_org_on_wrong_url(self):
@@ -168,7 +169,3 @@ class TestIsAdminForTask(TestCase):
 
         # Assert
         self.assertFalse(actual)
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

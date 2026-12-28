@@ -10,6 +10,7 @@ TASK = "shared-task-1"
 class TestMultiStepJobsWithMultipleInputs(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_for_none_as_input(self):
@@ -46,7 +47,3 @@ class TestMultiStepJobsWithMultipleInputs(TestCase):
         self.assertIsNotNone(docker_software["docker_software_id"])
         self.assertEqual(len(actual), 3, "Should return list of length 3")
         self.assertEqual(actual, expected, "Order should be public, non public, public")
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

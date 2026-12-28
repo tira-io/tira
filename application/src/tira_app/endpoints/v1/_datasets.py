@@ -181,7 +181,10 @@ def upload_dataset_part_as_mirrored_resource(task_id: str, dataset_id: str, data
         raise ValueError(f"can not handle dataset id {dataset_id}.")
 
     target_directory: Path = (
-        model.model.data_path / (dataset_prefix + "datasets" + dataset_suffix) / dataset.local_storage_task_id / dataset_id
+        model.model.data_path
+        / (dataset_prefix + "datasets" + dataset_suffix)
+        / dataset.local_storage_task_id
+        / dataset_id
     )
 
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -290,7 +293,6 @@ def add_mirrored_resource(dataset_id: str, url_inputs: str, url_truths: str, nam
 
 
 endpoints = [
-    path("", _DatasetView.as_view({"get": "list"})),
     path("all", _DatasetView.as_view({"get": "list"})),
     path("view/<str:dataset_id>", _DatasetView.as_view({"get": "retrieve"})),
 ]

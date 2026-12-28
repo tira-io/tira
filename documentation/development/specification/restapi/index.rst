@@ -8,5 +8,77 @@ REST-API
 
     *
 
-.. include-openapi:: ./development/specification/rest-api.yml
-    :filter-tags: v1
+The v1 API is available at ``https://api.tira.io/v1``. It follows `JSON:API <https://jsonapi.org/format/>`_, and our
+:doc:`guidelines <guidelines>` describe the details.
+
+.. attention:: The v1 API is under development. Submissions, runs and evaluations are not part of it yet. The
+    :download:`draft <../rest-api.yml>` contains our earlier plans, but some of them have changed since.
+
+Resources
+---------
+
+======================  ======================  ================================================================
+Endpoint                Methods                 Who may use it
+======================  ======================  ================================================================
+``/v1/organizations``   GET, POST, PATCH,       Everyone can read. Admins can do everything else, and organizers
+                        DELETE                  can change their own organization.
+``/v1/tasks``           GET, POST, PATCH        Everyone can read. Admins and organizers can create and change
+                                                tasks, organizers only those of their own organization.
+``/v1/datasets``        GET                     Everyone, but only admins and the organizers of its task see a
+                                                hidden dataset.
+``/v1/tokens``          GET, POST, DELETE       Users manage their own logins and API keys.
+``/v1/user``            GET                     The user who sends the request
+======================  ======================  ================================================================
+
+Except for ``/v1/user``, each of them is a collection. A single resource is available below it, e.g.,
+``/v1/tasks/touche``. This request returns the featured tasks of an organization, together with the organization itself:
+
+.. code:: bash
+
+    curl -g "https://api.tira.io/v1/tasks?filter[organizer]=webis&filter[featured]=true&include=organizer"
+
+Logging in
+----------
+Public resources need no login. For everything else, clients send the header ``Authorization: Bearer <token>``. A website
+gets the token of a user as follows:
+
+#.  ``GET /.well-known/tira-configuration`` returns the login providers with their URLs, and the ``tokenUrl``.
+#.  Send the browser to the URL of a login provider with a random ``state``, e.g.,
+    ``/auth/discourse/login?state=<state>``.
+#.  After the login, the browser returns to ``/login?code=<code>&state=<state>`` of the frontend. Make sure that the
+    ``state`` is the one you have sent.
+#.  ``POST`` the ``code`` to the ``tokenUrl`` within 60 seconds. The ``access_token`` in the response is valid for 30 days.
+#.  To log out, send a ``DELETE`` request to the ``tokenUrl`` with the token.
+
+API Keys
+--------
+Programs use an API key instead of a login. Only a logged in user can create one, not another API key:
+
+.. code:: http
+
+    POST /v1/tokens HTTP/1.1
+    Host: api.tira.io
+    Content-Type: application/vnd.api+json
+    Authorization: Bearer <access_token>
+
+    {
+        "data": {
+            "type": "tokens",
+            "attributes": {
+                "name": "Update our tasks",
+                "scopes": ["tasks:read", "tasks:write"],
+                "limitedTo": ["organizations/webis"],
+                "expiresAt": "2027-06-30T00:00:00Z"
+            }
+        }
+    }
+
+- The response contains the API key as ``key``. **It is shown only once.**
+- ``scopes`` are the actions that the key allows: ``datasets:read``, ``organizations:read``, ``organizations:write``,
+  ``tasks:read``, ``tasks:write`` and ``users:read``.
+- ``limitedTo`` is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
+  them.
+- ``expiresAt`` is at most one year from now.
+- A key never allows more than its owner may do. If the owner leaves an organization, the key loses access to it as well.
+
+``DELETE /v1/tokens/<id>`` revokes a key.

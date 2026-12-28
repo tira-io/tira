@@ -11,6 +11,7 @@ submission_function = method_for_url_pattern(
 class TestTaskEndpoint(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_response_for_non_existing_task(self):
@@ -113,7 +114,3 @@ class TestTaskEndpoint(TestCase):
                 d["display_name"] = d["display_name"].split("-20")[0]
 
         verify_as_json(content, options=Options().with_namer(CliNamer(test_name)))
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

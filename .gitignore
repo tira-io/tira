@@ -1,4 +1,6 @@
-model/
+/model/
+/.devcontainer/claude-home/*
+!/.devcontainer/claude-home/.gitkeep
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

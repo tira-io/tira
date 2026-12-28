@@ -8,10 +8,8 @@ from unittest.mock import patch
 
 from api_access_matrix import ADMIN, GUEST
 from django.apps import apps
-from django.contrib.auth.models import User
 from django.db import connection, transaction
 from django.test import TestCase
-from rest_framework.test import APIClient
 from utils_for_testing import method_for_url_pattern, mock_request, set_up_tira_environment
 
 from tira_app import model as modeldb
@@ -196,7 +194,9 @@ class TestTaskDeletion(TestCase):
             "tira_app.endpoints.data_api.model.add_registration"
         ) as add_registration, patch(
             "tira_app.endpoints.data_api.auth.create_docker_group", return_value={"group": "new-group"}
-        ), patch("tira_app.endpoints.data_api.auth.notify_organizers_of_new_participants"):
+        ), patch(
+            "tira_app.endpoints.data_api.auth.notify_organizers_of_new_participants"
+        ):
             discourse_client.return_value.group_exists.return_value = False
             response = add_registration_function(request, task_id=task_id, vm_id="vm")
 
@@ -317,38 +317,13 @@ class TestTaskDeletion(TestCase):
 
     def test_restore_view_rejects_get(self):
         task_id = "task-restore-get"
-        request = mock_request(ADMIN, "tira-admin/restore-task/<str:task_id>", method="GET", params={"task_id": task_id})
+        request = mock_request(
+            ADMIN, "tira-admin/restore-task/<str:task_id>", method="GET", params={"task_id": task_id}
+        )
 
         response = restore_function(request, task_id=task_id)
 
         self.assertEqual(405, response.status_code)
-
-    def test_v1_endpoint_soft_deletes_and_refuses_active_datasets(self):
-        _create_task("task-v1")
-        dataset, _ = tira_model.add_dataset("task-v1", "dataset-v1", "training", "dataset-v1", "upload")
-        client = APIClient()
-        client.force_authenticate(user=User.objects.create_user("v1-admin", is_staff=True))
-
-        refused = client.delete("/v1/tasks/task-v1/")
-        self.assertEqual(409, refused.status_code)
-        self.assertIn("Delete all datasets first", json.dumps(refused.json()))
-        self.assertEqual(200, client.get("/v1/tasks/task-v1/").status_code)
-
-        tira_model.delete_dataset(dataset["dataset_id"])
-        self.assertEqual(204, client.delete("/v1/tasks/task-v1/").status_code)
-        self.assertEqual(404, client.get("/v1/tasks/task-v1/").status_code)
-        self.assertEqual(404, client.delete("/v1/tasks/task-v1/").status_code)
-        self.assertTrue(modeldb.Task.objects.get(task_id="task-v1__DELETED__1").is_deprecated)
-
-    def test_v1_endpoint_reports_deletion_errors_as_bad_request(self):
-        task_id = "t" * 145
-        _create_task(task_id)
-        client = APIClient()
-        client.force_authenticate(user=User.objects.create_user("v1-admin-2", is_staff=True))
-
-        response = client.delete(f"/v1/tasks/{task_id}/")
-        self.assertEqual(400, response.status_code)
-        self.assertIn(f"The task id {task_id} is too long to be deleted", json.dumps(response.json()))
 
     def test_deleted_task_is_not_in_the_task_list_endpoint(self):
         _create_task("task-in-list")

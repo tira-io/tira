@@ -17,5 +17,7 @@ Including another URLconf
 from django.urls import include, path
 
 urlpatterns = [
-    path("", include("tira_app.urls")),
+    path("", include("tira_app.urls")),  # TODO: legacy API, remove later in favor of tira_api
+    path("auth/", include("tira_auth.urls")),
+    path("", include("tira_api.urls")),
 ]

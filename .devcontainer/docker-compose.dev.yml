@@ -1,7 +1,7 @@
 services:
   devenv:
     build:
-      # Dockerfile.dev just does "FROM webis/tira:dev-container-0.0.2" (see that file), so the
+      # Dockerfile.dev just does "FROM webis/tira:dev-container-0.0.3" (see that file), so the
       # build context can be the .devcontainer folder itself; the heavy base image (build steps,
       # baked Python/Node dependencies, etc.) lives in .devcontainer/base-image/Dockerfile.dev.
       context: .
@@ -19,6 +19,14 @@ services:
       TIRA_DEBUG: true
       TIRA_API_BASE_URL: https://127.0.0.1:8080
       TIRA_ARCHIVED_URL: https://127.0.0.1:8080
+      TIRA_BACKEND_URL: https://127.0.0.1:8080
+      TIRA_FRONTEND_URL: https://127.0.0.1:8082
+      # Login with the fake Discourse, see devfiles/fake_discourse.py
+      TIRA_DISCOURSE_LOGIN: true
+      DISCOURSE_API_URL: http://127.0.0.1:8083
+      DISCOURSE_API_KEY: dev-api-key
+      TIRA_DISCOURSE_CONNECT_SECRET: dev-connect-secret
+      TIRA_DISCOURSE_WEBHOOK_SECRET: dev-webhook-secret
       TIRA_CSRF_TRUSTED_ORIGINS: "https://127.0.0.1:8082,https://127.0.0.1:8080,https://127.0.0.1:8081"
     external_links:
       - "auth:auth.tira.local"

@@ -11,6 +11,7 @@ now = datetime.now().strftime("%Y%m%d")
 class TestCreationOfDatasetId(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_dataset_id_for_existing_dataset_on_task_1(self):
@@ -32,7 +33,3 @@ class TestCreationOfDatasetId(TestCase):
         actual_dataset_id = model.get_new_dataset_id(dataset_name, task_id, dataset_type)
 
         self.assertEqual(expected_dataset_id, actual_dataset_id)
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

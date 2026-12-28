@@ -13,6 +13,7 @@ now = datetime.now().strftime("%Y%m%d")
 class TestMultiStepJobsWithAlternativeInput(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_for_non_existing_software(self):
@@ -69,7 +70,3 @@ class TestMultiStepJobsWithAlternativeInput(TestCase):
         )
 
         self.assertIsNone(actual)
-
-    @classmethod
-    def tearDownClass(cls):
-        pass

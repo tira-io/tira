@@ -7,7 +7,7 @@
 # .devcontainer/Dockerfile.dev) whenever you change OS-level tooling or the preinstalled dependencies. Run the        #
 # build from the repository root (the build context needs the whole repo to bake dependencies).                      #
 ########################################################################################################################
-#docker build -t webis/tira:dev-container-0.0.2 -f .devcontainer/Dockerfile-base.dev . && docker push webis/tira:dev-container-0.0.2
+#docker build -t webis/tira:dev-container-0.0.3 -f .devcontainer/Dockerfile-base.dev . && docker push webis/tira:dev-container-0.0.3
 FROM ubuntu:24.04
 
 ENV TZ=Europe/Berlin

@@ -14,6 +14,7 @@ from utils_for_testing import (
 class TestAccessibilityOfEndpoints(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         set_up_tira_environment()
 
     def test_route(self):
@@ -38,16 +39,13 @@ class TestAccessibilityOfEndpoints(TestCase):
             tested_urls.append(url_pattern)
 
         assert_all_url_patterns_are_tested(tested_urls)
-
-    @classmethod
-    def tearDownClass(cls):
-        pass
 """  # noqa: E501
 
 
 class TestAccessibilityOfEndpointsForAdminUser(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.tested_urls = []
         set_up_tira_environment()
 
@@ -67,12 +65,14 @@ class TestAccessibilityOfEndpointsForAdminUser(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         assert_all_url_patterns_are_tested(cls.tested_urls)
 
 
 class TestAccessibilityOfEndpointsForGuestUser(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.tested_urls = []
         set_up_tira_environment()
 
@@ -92,12 +92,14 @@ class TestAccessibilityOfEndpointsForGuestUser(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         assert_all_url_patterns_are_tested(cls.tested_urls)
 
 
 class TestAccessibilityOfEndpointsForOrganizerWrongUser(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.tested_urls = []
         set_up_tira_environment()
 
@@ -117,12 +119,14 @@ class TestAccessibilityOfEndpointsForOrganizerWrongUser(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         assert_all_url_patterns_are_tested(cls.tested_urls)
 
 
 class TestAccessibilityOfEndpointsForOrganizerUser(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.tested_urls = []
         set_up_tira_environment()
 
@@ -142,12 +146,14 @@ class TestAccessibilityOfEndpointsForOrganizerUser(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         assert_all_url_patterns_are_tested(cls.tested_urls)
 
 
 class TestAccessibilityOfEndpointsForParticipantUser(TestCase):
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         cls.tested_urls = []
         set_up_tira_environment()
 
@@ -167,4 +173,5 @@ class TestAccessibilityOfEndpointsForParticipantUser(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         assert_all_url_patterns_are_tested(cls.tested_urls)
