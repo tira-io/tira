@@ -16,7 +16,7 @@ TASKS_TO_SKIP = set(["ir-benchmarks"])
 class Command(BaseCommand):
     def featured_tasks(self):
         ret = set()
-        for i in modeldb.Task.objects.all():
+        for i in modeldb.Task.objects.filter(is_deprecated=False):
             if not i.featured or i.task_id in TASKS_TO_SKIP:
                 continue
             ret.add(i.task_id)

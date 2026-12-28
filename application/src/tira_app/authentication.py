@@ -422,7 +422,12 @@ Best regards"""
 
         return (
             path == "/api/organizer-list"
-            or (task and "organizer_id" in task and task["organizer_id"] in organizer_ids)
+            or (
+                task
+                and "organizer_id" in task
+                and task["organizer_id"] in organizer_ids
+                and not path.startswith(("/tira-admin/delete-task/", "/tira-admin/restore-task/"))
+            )
             or (
                 organizer_id_from_params is not None
                 and organizer_id_from_params in organizer_ids

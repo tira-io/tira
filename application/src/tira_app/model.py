@@ -337,6 +337,7 @@ class Task(models.Model):
     allow_network_access_on_request = models.BooleanField(default=False)
     task_export_metadata = models.TextField(default=None, null=True)
     export_buttons = models.TextField(default=None, null=True)
+    is_deprecated = models.BooleanField(default=False)
 
     def get_submission_tabs(self) -> "Optional[List[str]]":
         return normalize_submission_tabs(self.submission_tabs)

@@ -40,7 +40,7 @@ for measure, evaluator in MEASURE_TO_EVALUATORS.items():
 try:
     SOFTWARE_COUNT = len(json.loads(public_submissions(None).content.decode("UTF-8")))
     DATASET_COUNT = modeldb.Dataset.objects.count()
-    TASK_COUNT = modeldb.Task.objects.count()
+    TASK_COUNT = modeldb.Task.objects.filter(is_deprecated=False).count()
 except Exception:
     SOFTWARE_COUNT = 0
     DATASET_COUNT = 0

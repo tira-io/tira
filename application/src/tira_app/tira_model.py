@@ -18,7 +18,7 @@ from django.db import connections, router
 from slugify import slugify
 from tira.io_utils import get_tira_id
 
-from .data.HybridDatabase import HybridDatabase
+from .data.HybridDatabase import HybridDatabase, TaskDeletionError, TaskHasActiveDatasetsError  # noqa: F401
 from .git_runner import get_git_runner, get_git_runner_for_software_integration
 from .util import register_run
 
@@ -45,8 +45,12 @@ def get_vm(vm_id: str, create_if_none: bool = False) -> "dict[str, Any]":
     return model.get_vm(vm_id, create_if_none)
 
 
-def get_tasks(include_dataset_stats: bool = False) -> "list[dict[str, Any]]":
-    return model.get_tasks(include_dataset_stats)
+def get_tasks(include_dataset_stats: bool = False, include_deprecated: bool = False) -> "list[dict[str, Any]]":
+    return model.get_tasks(include_dataset_stats, include_deprecated)
+
+
+def get_deleted_tasks() -> "list[dict[str, Any]]":
+    return model.get_deleted_tasks()
 
 
 def get_run(
@@ -1037,9 +1041,15 @@ def delete_run(dataset_id: str, vm_id: str, run_id: str) -> bool:
     return model.delete_run(dataset_id, vm_id, run_id)
 
 
-def delete_task(task_id: str) -> None:
-    """Delete a task from the model"""
+def delete_task(task_id: str) -> str:
+    """Soft delete a task (flag and rename). Raises TaskHasActiveDatasetsError while it has datasets that are not
+    deleted. Returns the new task id."""
     return model.delete_task(task_id)
+
+
+def restore_task(deleted_task_id: str) -> str:
+    """Restore a soft deleted task. Returns the original task id."""
+    return model.restore_task(deleted_task_id)
 
 
 def delete_dataset(dataset_id: str) -> None:
@@ -1102,6 +1112,10 @@ def get_git_integration(
 
 def task_exists(task_id: str) -> bool:
     return model.task_exists(task_id)
+
+
+def task_is_deleted(task_id: str) -> bool:
+    return model.task_is_deleted(task_id)
 
 
 def dataset_exists(dataset_id: str) -> bool:

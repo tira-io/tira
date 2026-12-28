@@ -49,7 +49,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):  # noqa: C901
         git_runner = get_git_integration("webis", None)
         teams = set()
-        for t in Task.objects.all():
+        for t in Task.objects.filter(is_deprecated=False):
             if t and t.featured:
                 for team in t.allowed_task_teams.split("\n"):
                     teams.add(team.strip())

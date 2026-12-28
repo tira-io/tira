@@ -172,8 +172,36 @@ def admin_edit_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
 @check_permissions
 @check_resources_exist("json")
 def admin_delete_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
-    model.delete_task(task_id)
-    return JsonResponse({"status": 0, "message": f"Deleted task {task_id}"})
+    try:
+        deleted_task_id = model.delete_task(task_id)
+    except (model.TaskHasActiveDatasetsError, model.TaskDeletionError) as e:
+        return JsonResponse({"status": 1, "message": str(e)})
+
+    return JsonResponse(
+        {
+            "status": 0,
+            "message": f"Deleted task {task_id} (it can be restored by an administrator)",
+            "context": {"deleted_task_id": deleted_task_id},
+        }
+    )
+
+
+@check_permissions
+@check_resources_exist("json")
+def admin_restore_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
+    try:
+        restored_task_id = model.restore_task(task_id)
+    except model.TaskDeletionError as e:
+        return JsonResponse({"status": 1, "message": str(e)})
+
+    return JsonResponse(
+        {"status": 0, "message": f"Restored task {restored_task_id}", "context": {"task_id": restored_task_id}}
+    )
+
+
+@check_permissions
+def admin_deleted_tasks(request: "HttpRequest") -> "HttpResponse":
+    return JsonResponse({"status": 0, "context": {"deleted_tasks": model.get_deleted_tasks()}})
 
 
 def _file_listing(path: PathLike, title: str) -> "dict[str, Union[str, int, dict, list]]":

@@ -32,6 +32,7 @@
             "irds_re_ranking_command": "",
             "irds_re_ranking_image": "",
             "irds_re_ranking_resource": "",
+            "is_deprecated": false,
             "is_ir_task": false,
             "master_vm_id": "master-vm-for-task-1",
             "max_file_list_chars_on_test_data": 0,

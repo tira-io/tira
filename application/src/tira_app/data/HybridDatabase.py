@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, overload
 
 import randomname
 from django.conf import settings
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from google.protobuf.text_format import Parse
 from tira.evaluation_output import validate_output_format
@@ -34,6 +34,25 @@ if TYPE_CHECKING:
     from google.protobuf.message import Message
 
 logger = logging.getLogger("tira_db")
+
+DELETED_TASK_SUFFIX = "__DELETED__"
+_TASK_ID_MAX_LENGTH = 150
+
+
+class TaskHasActiveDatasetsError(Exception):
+    """Raised when a task can not be deleted because some of its datasets are not deleted (deprecated) yet."""
+
+    def __init__(self, task_id: str, dataset_ids: "list[str]") -> None:
+        self.task_id = task_id
+        self.dataset_ids = dataset_ids
+        super().__init__(
+            f"The task {task_id} still has {len(dataset_ids)} dataset(s) that are not deleted. "
+            f"Delete all datasets first: {', '.join(dataset_ids)}"
+        )
+
+
+class TaskDeletionError(Exception):
+    """Raised when a task can not be deleted or restored (the message is meant to be shown to the user)."""
 
 
 class HybridDatabase(object):
@@ -265,6 +284,7 @@ class HybridDatabase(object):
             "allow_network_access_on_request": task.allow_network_access_on_request,
             "task_export_metadata": task_export_metadata,
             "export_buttons": export_buttons,
+            "is_deprecated": task.is_deprecated,
         }
 
         if include_dataset_stats:
@@ -281,8 +301,29 @@ class HybridDatabase(object):
 
             yield self._task_to_dict(task, include_dataset_stats)
 
-    def get_tasks(self, include_dataset_stats: bool = False) -> "list[dict[str, Any]]":
-        return list(self._tasks_to_dict(modeldb.Task.objects.select_related("organizer").all(), include_dataset_stats))
+    def get_tasks(
+        self, include_dataset_stats: bool = False, include_deprecated: bool = False
+    ) -> "list[dict[str, Any]]":
+        tasks = modeldb.Task.objects.select_related("organizer")
+        if not include_deprecated:
+            tasks = tasks.filter(is_deprecated=False)
+        return list(self._tasks_to_dict(tasks.all(), include_dataset_stats))
+
+    def get_deleted_tasks(self) -> "list[dict[str, Any]]":
+        """The deleted tasks with the data for the admin overview (the original id is the id without the suffix)."""
+        ret = []
+        for task in modeldb.Task.objects.select_related("organizer").filter(is_deprecated=True).order_by("task_id"):
+            ret.append(
+                {
+                    "task_id": task.task_id,
+                    "original_task_id": task.task_id.rsplit(DELETED_TASK_SUFFIX, 1)[0],
+                    "task_name": task.task_name,
+                    "organizer": task.organizer.name if task.organizer else "",
+                    "dataset_count": task.dataset_set.count(),
+                    "run_count": modeldb.Run.objects.filter(task=task).count(),
+                }
+            )
+        return ret
 
     def get_task(self, task_id: str, include_dataset_stats: bool) -> "dict[str, Any]":
         return self._task_to_dict(
@@ -3017,8 +3058,95 @@ class HybridDatabase(object):
         modeldb.Run.objects.filter(run_id=run_id).delete()
         return True
 
-    def delete_task(self, task_id: str) -> None:
-        modeldb.Task.objects.filter(task_id=task_id).delete()
+    @staticmethod
+    def _active_dataset_ids_of_task(task_id: str) -> "list[str]":
+        dataset_ids = set(
+            modeldb.Dataset.objects.filter(default_task=task_id, is_deprecated=False).values_list(
+                "dataset_id", flat=True
+            )
+        )
+        dataset_ids.update(
+            modeldb.TaskHasDataset.objects.filter(task=task_id, dataset__is_deprecated=False).values_list(
+                "dataset__dataset_id", flat=True
+            )
+        )
+        return sorted(dataset_ids)
+
+    @staticmethod
+    def _rename_task(old: modeldb.Task, new_task_id: str, is_deprecated: bool) -> None:
+        """Task.task_id is the primary key and can not be updated in place: copy the row, move all references to the
+        copy, and delete the old row afterwards (so that nothing cascades)."""
+        related = [r for r in modeldb.Task._meta.related_objects if not r.many_to_many]
+        counts_before = {
+            r.related_model: r.related_model._default_manager.filter(**{r.field.name: old}).count() for r in related
+        }
+
+        values = {f.attname: getattr(old, f.attname) for f in modeldb.Task._meta.concrete_fields}
+        values["task_id"] = new_task_id
+        values["is_deprecated"] = is_deprecated
+        new = modeldb.Task.objects.create(**values)
+
+        for r in related:
+            r.related_model._default_manager.filter(**{r.field.name: old}).update(**{r.field.name: new})
+
+        for r in related:
+            if r.related_model._default_manager.filter(**{r.field.name: old}).exists():
+                raise TaskDeletionError(f"Could not move all references of {old.task_id}.")
+            count_after = r.related_model._default_manager.filter(**{r.field.name: new}).count()
+            if count_after != counts_before[r.related_model]:
+                raise TaskDeletionError(f"Lost references of {old.task_id} in {r.related_model.__name__}.")
+
+        old.delete()
+
+    def delete_task(self, task_id: str) -> str:
+        """Soft delete: flags the task as deprecated and renames it to <task_id>__DELETED__<n>. Refused while the task
+        has datasets that are not deprecated. Returns the new task id."""
+        with transaction.atomic():
+            try:
+                task = modeldb.Task.objects.select_for_update().get(task_id=task_id)
+            except modeldb.Task.DoesNotExist:
+                raise TaskDeletionError(f"The task {task_id} does not exist.")
+
+            if task.is_deprecated:
+                raise TaskDeletionError(f"The task {task_id} is already deleted.")
+
+            active_datasets = self._active_dataset_ids_of_task(task_id)
+            if active_datasets:
+                raise TaskHasActiveDatasetsError(task_id, active_datasets)
+
+            n = 1
+            while modeldb.Task.objects.filter(task_id=f"{task_id}{DELETED_TASK_SUFFIX}{n}").exists():
+                n += 1
+            new_task_id = f"{task_id}{DELETED_TASK_SUFFIX}{n}"
+
+            if len(new_task_id) > _TASK_ID_MAX_LENGTH:
+                raise TaskDeletionError(
+                    f"The task id {task_id} is too long to be deleted: the deleted id {new_task_id} would have more "
+                    f"than {_TASK_ID_MAX_LENGTH} characters."
+                )
+
+            self._rename_task(task, new_task_id, True)
+            return new_task_id
+
+    def restore_task(self, deleted_task_id: str) -> str:
+        """Reverts delete_task. Returns the original task id."""
+        with transaction.atomic():
+            try:
+                task = modeldb.Task.objects.select_for_update().get(task_id=deleted_task_id, is_deprecated=True)
+            except modeldb.Task.DoesNotExist:
+                raise TaskDeletionError(f"There is no deleted task {deleted_task_id}.")
+
+            if DELETED_TASK_SUFFIX not in deleted_task_id:
+                raise TaskDeletionError(f"The task {deleted_task_id} has no deleted id and can not be restored.")
+
+            original_task_id = deleted_task_id.rsplit(DELETED_TASK_SUFFIX, 1)[0]
+            if modeldb.Task.objects.filter(task_id=original_task_id).exists():
+                raise TaskDeletionError(
+                    f"The task {original_task_id} can not be restored because a task with this id exists already."
+                )
+
+            self._rename_task(task, original_task_id, False)
+            return original_task_id
 
     def delete_dataset(self, dataset_id: str) -> None:
         modeldb.Dataset.objects.filter(dataset_id=dataset_id).update(is_deprecated=True)
@@ -3094,6 +3222,10 @@ class HybridDatabase(object):
     @staticmethod
     def task_exists(task_id: str) -> bool:
         return modeldb.Task.objects.filter(task_id=task_id).exists()
+
+    @staticmethod
+    def task_is_deleted(task_id: str) -> bool:
+        return modeldb.Task.objects.filter(task_id=task_id, is_deprecated=True).exists()
 
     @staticmethod
     def dataset_exists(dataset_id: str) -> bool:

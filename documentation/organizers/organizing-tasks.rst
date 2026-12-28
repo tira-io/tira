@@ -242,6 +242,16 @@ As soon as you have `added a dataset <#add-a-new-dataset>`_ and `configured the 
 
 ------
 
+Delete a Task
+~~~~~~~~~~~~~
+
+Only administrators can delete a task (organizers ask them to). All datasets of the task must be deleted first: as long as a dataset of the task is not deleted, the deletion is refused and the web interface shows which datasets are left.
+
+Deleting a task hides it from everyone except administrators, and participants can no longer register or submit. Datasets, runs, and evaluations stay in TIRA. The task ID is renamed to ``<task-id>__DELETED__<n>`` so that the original ID can be used for a new task. Administrators see the deleted tasks below the task list ("Deleted tasks") and can restore them there, as long as the original ID is not in use.
+
+
+------
+
 Maintenance
 ~~~~~~~~~~~
 
