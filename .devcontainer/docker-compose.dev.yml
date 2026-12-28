@@ -19,6 +19,7 @@ services:
       TIRA_DEBUG: true
       TIRA_API_BASE_URL: https://127.0.0.1:8080
       TIRA_ARCHIVED_URL: https://127.0.0.1:8080
+      TIRA_CSRF_TRUSTED_ORIGINS: "https://127.0.0.1:8082,https://127.0.0.1:8080,https://127.0.0.1:8081"
     external_links:
       - "auth:auth.tira.local"
       - "nginx:api.tira.local"

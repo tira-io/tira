@@ -337,6 +337,7 @@ class Task(models.Model):
     allow_network_access_on_request = models.BooleanField(default=False)
     task_export_metadata = models.TextField(default=None, null=True)
     export_buttons = models.TextField(default=None, null=True)
+    is_deprecated = models.BooleanField(default=False)
 
     def get_submission_tabs(self) -> "Optional[List[str]]":
         return normalize_submission_tabs(self.submission_tabs)
@@ -393,6 +394,7 @@ class VirtualMachineHasEvaluator(models.Model):
 class Dataset(models.Model):
     dataset_id = models.CharField(max_length=150, primary_key=True)
     default_task = models.ForeignKey(Task, on_delete=models.SET_NULL, null=True, default=None)
+    storage_task_id = models.CharField(max_length=150, null=True, default=None)
     display_name = models.CharField(max_length=150, default="")
     evaluator = models.ForeignKey(Evaluator, on_delete=models.CASCADE, null=True, default=None)
     is_confidential = models.BooleanField(default=True)
@@ -421,6 +423,10 @@ class Dataset(models.Model):
     truth_format_configuration = models.CharField(max_length=300, null=True, default=None)
     workflow_configuration = models.TextField(default=None, null=True)
     queue = models.CharField(max_length=50, null=True, default=None)
+
+    @property
+    def local_storage_task_id(self):
+        return self.storage_task_id or self.default_task_id
 
     def get_format(self) -> "Optional[List[str]]":
         if self and self.format:

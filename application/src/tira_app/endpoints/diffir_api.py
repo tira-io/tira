@@ -6,6 +6,7 @@ from pathlib import Path
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 
+from .. import model as modeldb
 from .. import tira_model as model
 from ..checks import check_permissions
 from ..views import add_context
@@ -31,6 +32,7 @@ def doc_file_for_run(vm_id, dataset_id, task_id, run_id):
 
 def load_irds_metadata_of_task(task, dataset):
     dataset_type = "training-datasets" if dataset.endswith("-training") else "test-datasets"
+    task = modeldb.Dataset.objects.get(dataset_id=dataset).local_storage_task_id
 
     metadata_file = Path(settings.TIRA_ROOT) / "data" / "datasets" / dataset_type / task / dataset / "metadata.json"
 

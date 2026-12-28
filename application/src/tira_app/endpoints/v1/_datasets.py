@@ -171,6 +171,7 @@ def upload_mirrored_resource(zipped: Path):
 
 def upload_dataset_part_as_mirrored_resource(task_id: str, dataset_id: str, dataset_type: str) -> str:
     dataset_suffix = "" if dataset_type == "input" else "-truth"
+    dataset = modeldb.Dataset.objects.get(dataset_id=dataset_id)
 
     if dataset_id.endswith("-test"):
         dataset_prefix = "test-"
@@ -180,7 +181,7 @@ def upload_dataset_part_as_mirrored_resource(task_id: str, dataset_id: str, data
         raise ValueError(f"can not handle dataset id {dataset_id}.")
 
     target_directory: Path = (
-        model.model.data_path / (dataset_prefix + "datasets" + dataset_suffix) / task_id / dataset_id
+        model.model.data_path / (dataset_prefix + "datasets" + dataset_suffix) / dataset.local_storage_task_id / dataset_id
     )
 
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -189,7 +190,6 @@ def upload_dataset_part_as_mirrored_resource(task_id: str, dataset_id: str, data
             for f in target_directory.rglob("*"):
                 zipf.write(f, arcname=f.relative_to(target_directory.parent))
 
-        dataset = modeldb.Dataset.objects.get(dataset_id=dataset_id)
         mirror = upload_mirrored_resource(zipped)
 
         modeldb.DatasetHasMirroredResource.objects.create(
