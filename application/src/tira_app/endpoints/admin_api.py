@@ -174,8 +174,9 @@ def admin_edit_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
 def admin_delete_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
     try:
         deleted_task_id = model.delete_task(task_id)
-    except (model.TaskHasActiveDatasetsError, model.TaskDeletionError) as e:
-        return JsonResponse({"status": 1, "message": str(e)})
+    except (model.TaskHasActiveDatasetsError, model.TaskDeletionError):
+        logger.exception("admin_delete_task failed for task_id=%s", task_id)
+        return JsonResponse({"status": 1, "message": "Could not delete task due to an internal error."})
 
     return JsonResponse(
         {
@@ -192,7 +193,8 @@ def admin_restore_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
     try:
         restored_task_id = model.restore_task(task_id)
     except model.TaskDeletionError:
-        logger.exception("Failed to restore task %s", task_id)
+        logger.exception("admin_restore_task failed for task_id=%s", task_id)
+        return JsonResponse({"status": 1, "message": "Could not restore task due to an internal error."})
         return JsonResponse({"status": 1, "message": "Could not restore task."})
 
     return JsonResponse(
