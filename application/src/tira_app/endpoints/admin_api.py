@@ -191,8 +191,9 @@ def admin_delete_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
 def admin_restore_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
     try:
         restored_task_id = model.restore_task(task_id)
-    except model.TaskDeletionError as e:
-        return JsonResponse({"status": 1, "message": str(e)})
+    except model.TaskDeletionError:
+        logger.exception("Failed to restore task %s", task_id)
+        return JsonResponse({"status": 1, "message": "Could not restore task."})
 
     return JsonResponse(
         {"status": 0, "message": f"Restored task {restored_task_id}", "context": {"task_id": restored_task_id}}
