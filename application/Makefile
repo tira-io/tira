@@ -31,7 +31,7 @@ setup:
 	python3 src/manage.py index_model
 
 # Runs the backend test suite (application/test) in a throwaway container based on the devcontainer
-# base image (webis/tira:dev-container-0.0.2, see ../.devcontainer/Dockerfile-base.dev), which already
+# base image (webis/tira:dev-container-0.0.3, see ../.devcontainer/Dockerfile-base.dev), which already
 # bakes in the Python [test,dev] extras and TIRA_ROOT/TIRA_CONFIG env vars, so we only need to
 # re-link the package in editable mode (--no-deps, no network access needed), prepare the database
 # (make setup), and run pytest -- mirroring .github/workflows/tests.yml.
@@ -47,7 +47,7 @@ setup:
 tests:
 	tar -C .. --exclude=.git --exclude=__pycache__ --exclude='*.egg-info' --exclude=node_modules -cf - . | \
 		docker run --rm -i --user root -w /workspaces/tira/application \
-		webis/tira:dev-container-0.0.2 \
+		webis/tira:dev-container-0.0.3 \
 		bash -lc "mkdir -p /workspaces/tira && tar -xf - -C /workspaces/tira && cd /workspaces/tira/application \
 			&& export TIRA_S3_BUCKET=none \
 			&& touch ~/.s3cfg && pip install --no-deps -e . && make clean && make setup && cd test && pytest"

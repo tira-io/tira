@@ -1,7 +1,7 @@
 services:
   devenv:
     build:
-      # Dockerfile.dev just does "FROM webis/tira:dev-container-0.0.2" (see that file), so the
+      # Dockerfile.dev just does "FROM webis/tira:dev-container-0.0.3" (see that file), so the
       # build context can be the .devcontainer folder itself; the heavy base image (build steps,
       # baked Python/Node dependencies, etc.) lives in .devcontainer/base-image/Dockerfile.dev.
       context: .
