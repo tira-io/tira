@@ -8,12 +8,18 @@ v1.0.0 (in development)
 
 Features Added
 ~~~~~~~~~~~~~~
-- Standardized REST-API
+- Standardized REST-API. Organizations, tasks, datasets and API keys are available so far, see
+  :doc:`specification/restapi/index`.
+- Login without Disraptor. It must be set up once, see :doc:`/organizers/deployment/application`.
+- API keys that expire, can be revoked and can be limited to certain actions, organizations, tasks and datasets
+- ``/.well-known/tira-configuration`` tells clients where to find the API and the login
 - TIRA CLI
 
 Removed
 ~~~~~~~
 - Legacy REST-API and gRPC endpoints (superseded by a more standardized REST-API)
+- ``/v1/tirex/…``, ``/v1/datasets/``, ``/v1/systems/`` and the unused drafts of the evaluations, organizers, runs, tasks and
+  user endpoints below ``/v1``
 - TIRA Run command (superseeded by TIRA CLI)
 
 

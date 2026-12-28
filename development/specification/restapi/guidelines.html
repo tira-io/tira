@@ -311,7 +311,17 @@
 <section id="general">
 <h2>General<a class="headerlink" href="#general" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p><strong>REST-APIs MUST be stateless</strong></p></li>
+<li><p><strong>REST-APIs MUST follow</strong> <a class="reference external" href="https://jsonapi.org/format/">JSON:API</a></p>
+<p>for requests, responses and errors. The content type is <code class="docutils literal notranslate"><span class="pre">application/vnd.api+json</span></code>. The guidelines below only
+describe what JSON:API leaves open or what is easily overlooked.</p>
+</li>
+<li><p><strong>The version MUST be part of the URL</strong>, e.g., <code class="docutils literal notranslate"><span class="pre">/v1/tasks</span></code>.</p>
+<p>The other examples on this page omit <code class="docutils literal notranslate"><span class="pre">/v1</span></code>.</p>
+</li>
+<li><p><strong>REST-APIs MUST be stateless</strong></p>
+<p>Clients authenticate each request with the header <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>, never with a cookie. Logins and
+API keys use the same kind of token.</p>
+</li>
 <li><p><strong>REST-APIs MUST be at least</strong> <a class="reference external" href="https://en.wikipedia.org/wiki/Richardson_Maturity_Model#Level_2:_HTTP_verbs">maturity level 2</a>,</p>
 <p>i.e., URIs point to resources and proper HTTP verbs are used.</p>
 </li>
@@ -321,70 +331,131 @@
 autoincremented primary keys (especially performance through sortability).</p>
 </li>
 <li><p><strong>Resources MUST be plural names except if it is a single resource.</strong></p>
-<p>For example, <code class="docutils literal notranslate"><span class="pre">/users/</span></code> for all users and <code class="docutils literal notranslate"><span class="pre">/users/1234</span></code> for a single user with ID <code class="docutils literal notranslate"><span class="pre">1234</span></code> but the resource
+<p>For example, <code class="docutils literal notranslate"><span class="pre">/users</span></code> for all users and <code class="docutils literal notranslate"><span class="pre">/users/1234</span></code> for a single user with ID <code class="docutils literal notranslate"><span class="pre">1234</span></code> but the resource
 <code class="docutils literal notranslate"><span class="pre">avatar</span></code> is singular in <code class="docutils literal notranslate"><span class="pre">/users/1234/avatar</span></code> since a user has exactly one avatar.</p>
 </li>
 <li><p><strong>Resources MUST NOT be verbs</strong></p></li>
+<li><p><strong>URIs MUST NOT end with a slash.</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">/users</span></code> and <code class="docutils literal notranslate"><span class="pre">/users/</span></code> are different URIs, and only the first one exists.</p>
+</li>
+<li><p><strong>Collections SHOULD be nested if clients only need them within their parent</strong></p>
+<p>For example, the registrations for a task are only needed together with that task: <code class="docutils literal notranslate"><span class="pre">/tasks/1234/registrations</span></code>. If
+clients need a collection across several parents, it is flat and has a filter for the parent, e.g.,
+<code class="docutils literal notranslate"><span class="pre">/tasks?filter[organizer]=webis</span></code>.</p>
+</li>
+<li><p><strong>A collection MAY be available at several levels if clients need it. All its URIs MUST share one implementation.</strong></p>
+<p>For example, the page of a submission only needs the evaluations of that submission
+(<code class="docutils literal notranslate"><span class="pre">/tasks/1234/submissions/5678/evaluations</span></code>), while the leaderboard needs those of all submissions to the task
+(<code class="docutils literal notranslate"><span class="pre">/tasks/1234/evaluations</span></code>). Both return the same resources with the same fields, filters, and permissions. The URI
+only determines the parent that the collection is limited to.</p>
+</li>
+<li><p><strong>Relationships SHOULD point from the child to the parent</strong></p>
+<p>For example, a task refers to its organization. An organization does not list its tasks, since there can be many and
+the user may not be allowed to see all of them. They are available through a filter.</p>
+</li>
 <li><p><strong>URIs MUST be in lower kebab case</strong></p>
 <p>This means especially that underscores MUST NOT be used in URIs to avoid problems when the URI underlined.</p>
 </li>
 <li><p><strong>Parameters and fields MUST be in lower camel case</strong></p>
 <p>following the <a class="reference external" href="https://google.github.io/styleguide/jsoncstyleguide.xml?showone=Property_Name_Format#Property_Name_Format">Google JSON Style Guide</a></p>
 </li>
+<li><p><strong>Boolean fields SHOULD be named without a prefix</strong>, e.g., <code class="docutils literal notranslate"><span class="pre">featured</span></code> instead of <code class="docutils literal notranslate"><span class="pre">isFeatured</span></code>.</p></li>
+<li><p><strong>Resources MUST NOT contain what the current user may do with them</strong></p>
+<p>For example, a task has no field <code class="docutils literal notranslate"><span class="pre">canEdit</span></code>. Clients compare the organizer of the task with the organizations in
+<code class="docutils literal notranslate"><span class="pre">/user</span></code>. The server checks the permissions of each request regardless.</p>
+</li>
 <li><p><strong>GET requests SHOULD NOT contain payload</strong></p>
 <p>This is recommended by <a class="reference external" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET">Mozilla</a>.</p>
 </li>
-<li><p><strong>The query parameter</strong> <code class="docutils literal notranslate"><span class="pre">fields</span></code> <strong>MAY be used with GET requests to only retrieve certain fields.</strong></p>
-<p>For example, the hypothetical GET request <code class="docutils literal notranslate"><span class="pre">/users?fields=lastName,age</span></code> returns only the last name and age of all
-users.</p>
+<li><p><strong>The query parameter</strong> <code class="docutils literal notranslate"><span class="pre">fields[&lt;type&gt;]</span></code> <strong>MAY be used with GET requests to only retrieve certain fields.</strong></p>
+<p>For example, the hypothetical GET request <code class="docutils literal notranslate"><span class="pre">/users?fields[users]=lastName,age</span></code> returns only the last name and age of
+all users.</p>
 </li>
 </ol>
 </section>
 <section id="errors">
 <h2>Errors<a class="headerlink" href="#errors" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p><strong>404 SHOULD be used instead of 401</strong></p>
-<p>if a 401 would disclose to an unauthorized party that the resource exists</p>
+<li><p><strong>404 SHOULD be used instead of 401 or 403</strong></p>
+<p>if these would disclose to an unauthorized party that the resource exists</p>
 </li>
 <li><p><strong>If a URL points at an existing resource, all parent URLs MUST NOT return a 404.</strong></p>
-<p>For example, if <code class="docutils literal notranslate"><span class="pre">/users/1234</span></code> returns a 200, then <code class="docutils literal notranslate"><span class="pre">/users/</span></code> must exist and cannot return 404. If it cannot be
+<p>For example, if <code class="docutils literal notranslate"><span class="pre">/users/1234</span></code> returns a 200, then <code class="docutils literal notranslate"><span class="pre">/users</span></code> must exist and cannot return 404. If it cannot be
 accessed by anyone, 403 should be returned or, if the user could access it by logging in, 401.</p>
 </li>
 <li><p><strong>Endpoints MUST respond with appropriate HTTP status codes.</strong></p></li>
 <li><p><strong>Errors MUST NOT be conveyed using a 2xx HTTP status codes.</strong></p></li>
-<li><p><strong>Errors MUST be reported using</strong> <a class="reference external" href="https://www.rfc-editor.org/rfc/rfc7807">application/problem+json</a>.</p></li>
+<li><p><strong>Errors MUST be reported as</strong> <a class="reference external" href="https://jsonapi.org/format/#error-objects">JSON:API error objects</a>.</p>
+<p>For example, creating a user without a name returns a 400 with the following body:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;errors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;400&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;required&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;detail&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;This field is required.&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;pointer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/data/attributes/name&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</li>
 </ol>
 </section>
 <section id="filtering-and-pagination">
 <h2>Filtering and Pagination<a class="headerlink" href="#filtering-and-pagination" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
 <li><p><strong>Big collections MUST be paginated and SHOULD be filterable</strong></p></li>
-<li><p><strong>Filtering SHOULD follow the</strong> <a class="reference external" href="https://jsonapi.org/recommendations/#filtering">JSON:API</a></p></li>
-<li><p><strong>Pagination SHOULD use cursors instead of offsets if able</strong></p>
-<p>(e.g. cursor based pagination does not work with sorting)</p>
+<li><p><strong>Filters MUST have the form</strong> <code class="docutils literal notranslate"><span class="pre">filter[&lt;field&gt;]=&lt;value&gt;</span></code></p>
+<p>as <a class="reference external" href="https://jsonapi.org/recommendations/#filtering">recommended by JSON:API</a>, e.g.,
+<code class="docutils literal notranslate"><span class="pre">/users?filter[lastName]=Doe</span></code>. All fields of a resource SHOULD be available as filters. Fields that the user cannot
+see MUST NOT be, since the filter would reveal their value.</p>
 </li>
-<li><p><strong>If pagination returns no elements (possible for offset-based pagination if the offset is too large), a 204 MUST be
-returned.</strong></p></li>
-<li><p><strong>If the pagination parameters a malformed, a 400 MUST be returned.</strong></p>
-<p>This is the case for example if the cursor points to a resource that does not exist or the user does not have access
-to it or if the limit is less than or equal to 0.</p>
+<li><p><strong>Unknown filters MUST return a 400.</strong></p>
+<p>Otherwise, a typo returns the entire collection.</p>
 </li>
-<li><p><strong>PUT requests MUST update the entire resource.</strong></p>
-<p>Especially if a resource is a collection, PUT MUST set the entire colleciton.</p>
+<li><p><strong>Pagination MUST use</strong> <code class="docutils literal notranslate"><span class="pre">page[offset]</span></code> <strong>and</strong> <code class="docutils literal notranslate"><span class="pre">page[limit]</span></code></p>
+<p>A collection that is large and changes often MAY use <code class="docutils literal notranslate"><span class="pre">page[cursor]</span></code> instead of <code class="docutils literal notranslate"><span class="pre">page[offset]</span></code>, but MUST NOT
+support both.</p>
 </li>
-<li><p><strong>To update only part of a resource, PATCH SHOULD be used</strong> (<a class="reference external" href="https://www.rfc-editor.org/rfc/rfc5789">RFC 5789</a>).</p></li>
-<li><p><strong>To update (parts of) a resource, JSON Patch</strong> (<a class="reference external" href="https://www.rfc-editor.org/rfc/rfc6902">RFC 6902</a>) <strong>MAY be used.</strong></p>
-<p>For example, the following HTTP request will rename the user with ID <code class="docutils literal notranslate"><span class="pre">1234</span></code> to <code class="docutils literal notranslate"><span class="pre">newname</span></code>:</p>
-<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="nf">PATCH</span> <span class="nn">/users/1234</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">2</span>
-<span class="na">Host</span><span class="o">:</span> <span class="l">http://example.org/</span>
-<span class="na">Accept</span><span class="o">:</span> <span class="l">*/*</span>
-<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/json-patch+json</span>
+<li><p><strong>Clients SHOULD follow</strong> <code class="docutils literal notranslate"><span class="pre">links.next</span></code> <strong>to read an entire collection</strong></p>
+<p>instead of building the URLs themselves. This works with offsets and cursors.</p>
+</li>
+<li><p><strong>Empty collections MUST return a 200 with an empty list.</strong></p>
+<p>This also applies if no element matches the filters.</p>
+</li>
+</ol>
+</section>
+<section id="creating-updating-and-deleting">
+<h2>Creating, Updating, and Deleting<a class="headerlink" href="#creating-updating-and-deleting" title="Link to this heading">¶</a></h2>
+<ol class="arabic">
+<li><p><strong>If clients choose the ID of a new resource, an ID that is already taken MUST return a 409.</strong></p>
+<p>The existing resource MUST NOT change.</p>
+</li>
+<li><p><strong>The ID of a resource MUST NOT change.</strong></p></li>
+<li><p><strong>Resources that others still depend on MUST NOT be deleted.</strong></p>
+<p>For example, deleting an organization that still has tasks returns a 409.</p>
+</li>
+<li><p><strong>Resources MUST be updated using PATCH</strong>
+(<a class="reference external" href="https://jsonapi.org/format/#crud-updating">as defined by JSON:API</a>). <strong>PUT MUST NOT be used.</strong></p>
+<p>Only the attributes in the request change; all others keep their value. For example, the following HTTP request
+renames the user with ID <code class="docutils literal notranslate"><span class="pre">1234</span></code> to <code class="docutils literal notranslate"><span class="pre">newname</span></code>:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="nf">PATCH</span> <span class="nn">/users/1234</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="o">:</span> <span class="l">example.org</span>
+<span class="na">Accept</span><span class="o">:</span> <span class="l">application/vnd.api+json</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/vnd.api+json</span>
+<span class="na">Authorization</span><span class="o">:</span> <span class="l">Bearer &lt;token&gt;</span>
 
-<span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;op&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;replace&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;username&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;value&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;newname&quot;</span><span class="p">}</span>
-<span class="p">]</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;users&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1234&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;attributes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;username&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;newname&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">type</span></code> and <code class="docutils literal notranslate"><span class="pre">id</span></code> are required. <a class="reference external" href="https://www.rfc-editor.org/rfc/rfc6902">JSON Patch</a> is not supported.</p>
 </li>
 </ol>
 </section>
@@ -456,6 +527,7 @@ to it or if the limit is less than or equal to 0.</p>
 <li><a class="reference internal" href="#general">General</a></li>
 <li><a class="reference internal" href="#errors">Errors</a></li>
 <li><a class="reference internal" href="#filtering-and-pagination">Filtering and Pagination</a></li>
+<li><a class="reference internal" href="#creating-updating-and-deleting">Creating, Updating, and Deleting</a></li>
 </ul>
 </li>
 </ul>

@@ -403,6 +403,35 @@ reverse proxy handles login and authorization.</p>
 <img alt="../_images/devenv.svg" class="umlet" src="../_images/devenv.svg" />
 </figure>
 </section>
+<section id="logging-in-to-the-v1-api">
+<span id="devenvv1login"></span><h2>Logging in to the v1 API<a class="headerlink" href="#logging-in-to-the-v1-api" title="Link to this heading">¶</a></h2>
+<p>The <a class="reference internal" href="specification/restapi/index.html"><span class="doc">v1 API</span></a> does not use Authelia. Its login goes directly to Discourse, which is
+replaced by a small script in the development environment. It lets you log in as any demo user without a password and
+change the groups of the users.</p>
+<ol class="arabic">
+<li><p>Start the backend and, in a second shell, the fake Discourse:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>.devcontainer/devfiles/fake_discourse.py
+</pre></div>
+</div>
+</li>
+<li><p>Visit <a class="reference external" href="https://127.0.0.1:8080/auth/discourse/login">https://127.0.0.1:8080/auth/discourse/login</a> and log in as one of the users.</p></li>
+<li><p>You are redirected to the frontend, with a <code class="docutils literal notranslate"><span class="pre">code</span></code> in the address bar. Exchange it for a token within 60 seconds:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-k<span class="w"> </span>https://127.0.0.1:8080/auth/token<span class="w"> </span>-d<span class="w"> </span><span class="nv">code</span><span class="o">=</span>&lt;code&gt;
+</pre></div>
+</div>
+</li>
+<li><p>Send the <code class="docutils literal notranslate"><span class="pre">access_token</span></code> of the response with your requests:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-k<span class="w"> </span>https://127.0.0.1:8080/v1/user<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer &lt;access_token&gt;&quot;</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>These commands are meant for your own machine. In a shell of the development container, the backend is
+available at <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8080</span></code> instead.</p>
+</div>
+</section>
 <section id="lookup-tables-for-useful-information">
 <h2>Lookup Tables for Useful Information<a class="headerlink" href="#lookup-tables-for-useful-information" title="Link to this heading">¶</a></h2>
 <section id="root-password">
@@ -468,9 +497,13 @@ it is such a popular choice, it must be because it is a secure password).</p>
 <tr class="row-even"><td><p>TIRA Backend</p></td>
 <td><p><a class="reference external" href="https://127.0.0.1:8080">https://127.0.0.1:8080</a></p></td>
 </tr>
+<tr class="row-odd"><td><p>Fake Discourse</p></td>
+<td><p><a class="reference external" href="http://127.0.0.1:8083">http://127.0.0.1:8083</a></p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<p>The fake Discourse is the exception: it has no reverse proxy and only runs after you have started it.</p>
 <div class="admonition attention">
 <p class="admonition-title">Attention</p>
 <p>The reverse proxy only serves <code class="docutils literal notranslate"><span class="pre">https</span></code>. Your browser should tell you that it does not trust the
@@ -554,6 +587,7 @@ The reverse proxy should do the forwarding.</p>
 <li><a class="reference internal" href="#getting-started">Getting Started</a></li>
 <li><a class="reference internal" href="#debugging">Debugging</a></li>
 <li><a class="reference internal" href="#the-development-infrastructure">The Development Infrastructure</a></li>
+<li><a class="reference internal" href="#logging-in-to-the-v1-api">Logging in to the v1 API</a></li>
 <li><a class="reference internal" href="#lookup-tables-for-useful-information">Lookup Tables for Useful Information</a><ul>
 <li><a class="reference internal" href="#root-password">Root Password</a></li>
 <li><a class="reference internal" href="#demo-users">Demo Users</a></li>

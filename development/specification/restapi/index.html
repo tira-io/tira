@@ -176,7 +176,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -301,7 +301,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -310,204 +310,103 @@
 <h1>REST-API<a class="headerlink" href="#rest-api" title="Link to this heading">¶</a></h1>
 <div class="toctree-wrapper compound">
 </div>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /health</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Check if TIRA is up and running</p>
+<p>The v1 API is available at <code class="docutils literal notranslate"><span class="pre">https://api.tira.io/v1</span></code>. It follows <a class="reference external" href="https://jsonapi.org/format/">JSON:API</a>, and our
+<a class="reference internal" href="guidelines.html"><span class="doc">guidelines</span></a> describe the details.</p>
+<div class="admonition attention">
+<p class="admonition-title">Attention</p>
+<p>The v1 API is under development. Submissions, runs and evaluations are not part of it yet. The
+<a class="reference download internal" download="" href="../../../_downloads/8af19d1a316b5f1b75e51ae7073963f1/rest-api.yml"><code class="xref download docutils literal notranslate"><span class="pre">draft</span></code></a> contains our earlier plans, but some of them have changed since.</p>
 </div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /info</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">General information about the running server</p>
+<section id="resources">
+<h2>Resources<a class="headerlink" href="#resources" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Endpoint</p></th>
+<th class="head"><p>Methods</p></th>
+<th class="head"><p>Who may use it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/v1/organizations</span></code></p></td>
+<td><p>GET, POST, PATCH,
+DELETE</p></td>
+<td><p>Everyone can read. Admins can do everything else, and organizers
+can change their own organization.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/v1/tasks</span></code></p></td>
+<td><p>GET, POST, PATCH</p></td>
+<td><p>Everyone can read. Admins and organizers can create and change
+tasks, organizers only those of their own organization.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/v1/datasets</span></code></p></td>
+<td><p>GET</p></td>
+<td><p>Everyone, but only admins and the organizers of its task see a
+hidden dataset.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/v1/tokens</span></code></p></td>
+<td><p>GET, POST, DELETE</p></td>
+<td><p>Users manage their own logins and API keys.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/v1/user</span></code></p></td>
+<td><p>GET</p></td>
+<td><p>The user who sends the request</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/datasets</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a (optionally filtered) list of all datasets</p>
+<p>Except for <code class="docutils literal notranslate"><span class="pre">/v1/user</span></code>, each of them is a collection. A single resource is available below it, e.g.,
+<code class="docutils literal notranslate"><span class="pre">/v1/tasks/touche</span></code>. This request returns the featured tasks of an organization, together with the organization itself:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-g<span class="w"> </span><span class="s2">&quot;https://api.tira.io/v1/tasks?filter[organizer]=webis&amp;filter[featured]=true&amp;include=organizer&quot;</span>
+</pre></div>
 </div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-muted sd-bg-text-muted">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">POST</span> /v1/datasets</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Creates a new dataset and returns it</p>
+</section>
+<section id="logging-in">
+<h2>Logging in<a class="headerlink" href="#logging-in" title="Link to this heading">¶</a></h2>
+<p>Public resources need no login. For everything else, clients send the header <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code>. A website
+gets the token of a user as follows:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/.well-known/tira-configuration</span></code> returns the login providers with their URLs, and the <code class="docutils literal notranslate"><span class="pre">tokenUrl</span></code>.</p></li>
+<li><p>Send the browser to the URL of a login provider with a random <code class="docutils literal notranslate"><span class="pre">state</span></code>, e.g.,
+<code class="docutils literal notranslate"><span class="pre">/auth/discourse/login?state=&lt;state&gt;</span></code>.</p></li>
+<li><p>After the login, the browser returns to <code class="docutils literal notranslate"><span class="pre">/login?code=&lt;code&gt;&amp;state=&lt;state&gt;</span></code> of the frontend. Make sure that the
+<code class="docutils literal notranslate"><span class="pre">state</span></code> is the one you have sent.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">POST</span></code> the <code class="docutils literal notranslate"><span class="pre">code</span></code> to the <code class="docutils literal notranslate"><span class="pre">tokenUrl</span></code> within 60 seconds. The <code class="docutils literal notranslate"><span class="pre">access_token</span></code> in the response is valid for 30 days.</p></li>
+<li><p>To log out, send a <code class="docutils literal notranslate"><span class="pre">DELETE</span></code> request to the <code class="docutils literal notranslate"><span class="pre">tokenUrl</span></code> with the token.</p></li>
+</ol>
+</section>
+<section id="api-keys">
+<h2>API Keys<a class="headerlink" href="#api-keys" title="Link to this heading">¶</a></h2>
+<p>Programs use an API key instead of a login. Only a logged in user can create one, not another API key:</p>
+<div class="highlight-http notranslate"><div class="highlight"><pre><span></span><span class="nf">POST</span> <span class="nn">/v1/tokens</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="o">:</span> <span class="l">api.tira.io</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/vnd.api+json</span>
+<span class="na">Authorization</span><span class="o">:</span> <span class="l">Bearer &lt;access_token&gt;</span>
+
+<span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tokens&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;attributes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Update our tasks&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;scopes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;tasks:read&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;tasks:write&quot;</span><span class="p">],</span>
+<span class="w">            </span><span class="nt">&quot;limitedTo&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;organizations/webis&quot;</span><span class="p">],</span>
+<span class="w">            </span><span class="nt">&quot;expiresAt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2027-06-30T00:00:00Z&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
 </div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/datasets/{datasetId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns information on the specified dataset</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-warning sd-bg-text-warning">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">PATCH</span> /v1/datasets/{datasetId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Updates the specified dataset</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-danger sd-bg-text-danger">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">DELETE</span> /v1/datasets/{datasetId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Deletes the specified dataset</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/evaluations</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/organizers</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a (optionally filtered) list of all organizers</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-muted sd-bg-text-muted">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">POST</span> /v1/organizers</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Creates a new organizer and returns its URL</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/organizers/{organizerId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns the specified organizer</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-warning sd-bg-text-warning">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">PATCH</span> /v1/organizers/{organizerId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Updates the specified organizer</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-danger sd-bg-text-danger">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">DELETE</span> /v1/organizers/{organizerId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Deletes the specified organizer</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/runs/{runId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a (optionally filtered) list of all runs</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-warning sd-bg-text-warning">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">PATCH</span> /v1/runs/{runId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Updates the specified organizer</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-danger sd-bg-text-danger">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">DELETE</span> /v1/runs/{runId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Deletes the specified organizer</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/runs/{runId}/review</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns the review of the specified run.</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-warning sd-bg-text-warning">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">PATCH</span> /v1/runs/{runId}/review</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Updates the specified review</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tasks</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a (optionally filtered) list of all tasks</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-muted sd-bg-text-muted">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">POST</span> /v1/tasks</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Creates a new task and returns its URL</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tasks/{taskId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns the specified task</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-danger sd-bg-text-danger">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">DELETE</span> /v1/tasks/{taskId}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Deletes the specified task</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tasks/{taskId}/evaluations</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a list of all evaluations associated with this task</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tasks/{taskId}/registrations</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a list of all users registered for the task referenced by <cite>taskId</cite></p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-muted sd-bg-text-muted">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">POST</span> /v1/tasks/{taskId}/registrations</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Registers a new user for the task referenced by <cite>taskId</cite></p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tasks/{taskId}/submissions</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a (optionally filtered) list of all submissions for the task references by <cite>taskId</cite></p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-muted sd-bg-text-muted">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">POST</span> /v1/tasks/{taskId}/submissions</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Submits a new submission for the authenticated user</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tirex/components</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a description of all tirex components</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tirex/components/{componentId}/snippet</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a snippet demonstrating the usage of the specified TIREx component</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/tools</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns a list of tools</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-muted sd-bg-text-muted">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">POST</span> /v1/tools/{tool}</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Invokes the specified tool</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/user</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">The user associated with the authenticated state</p>
-</div>
-</details></p>
-<p><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header sd-bg-dark sd-bg-text-dark">
-<span class="sd-summary-text"><span class="sd-sphinx-override sd-badge sd-bg-primary sd-bg-text-primary">GET</span> /v1/users/{userId}/submissions</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Returns all submissions of the specified user
-Returns all submissions of the specified user.</p>
-</div>
-</details></p>
+<ul class="simple">
+<li><p>The response contains the API key as <code class="docutils literal notranslate"><span class="pre">key</span></code>. <strong>It is shown only once.</strong></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scopes</span></code> are the actions that the key allows: <code class="docutils literal notranslate"><span class="pre">datasets:read</span></code>, <code class="docutils literal notranslate"><span class="pre">organizations:read</span></code>, <code class="docutils literal notranslate"><span class="pre">organizations:write</span></code>,
+<code class="docutils literal notranslate"><span class="pre">tasks:read</span></code>, <code class="docutils literal notranslate"><span class="pre">tasks:write</span></code> and <code class="docutils literal notranslate"><span class="pre">users:read</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">limitedTo</span></code> is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
+them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">expiresAt</span></code> is at most one year from now.</p></li>
+<li><p>A key never allows more than its owner may do. If the owner leaves an organization, the key loses access to it as well.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/v1/tokens/&lt;id&gt;</span></code> revokes a key.</p>
+</section>
 </section>
 
         </article>
@@ -560,8 +459,29 @@ Returns all submissions of the specified user.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">REST-API</a><ul>
+<li><a class="reference internal" href="#resources">Resources</a></li>
+<li><a class="reference internal" href="#logging-in">Logging in</a></li>
+<li><a class="reference internal" href="#api-keys">API Keys</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

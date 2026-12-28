@@ -348,6 +348,10 @@ changed using the <code class="docutils literal notranslate"><span class="pre">T
 <span class="c1"># Settings this value to true in production is a security risk!</span>
 <span class="nt">debug</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DEBUG:false}</span>
 
+<span class="c1"># The addresses under which browsers reach the backend and the frontend</span>
+<span class="nt">backend_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_BACKEND_URL:https://api.tira.io}</span>
+<span class="nt">frontend_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_FRONTEND_URL:https://www.tira.io}</span>
+
 <span class="nt">tira_root</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_ROOT:/tira}</span>
 <span class="c1"># The directory where logs are written to. Defaults to TIRA_ROOT/log/tira-application</span>
 <span class="c1"># logging_dir: /mnt/ceph/tira/log/tira-application</span>
@@ -369,7 +373,17 @@ changed using the <code class="docutils literal notranslate"><span class="pre">T
 <span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DB_PORT:3306}</span><span class="w"> </span><span class="c1"># ignored when using sqlite3</span>
 
 <span class="c1">##########################################################################################</span>
-<span class="c1"># Discourse                                                                              #</span>
+<span class="c1"># S3                                                                                     #</span>
+<span class="c1"># Stores the ZIP files that users download: datasets, runs and anonymous uploads.        #</span>
+<span class="c1">##########################################################################################</span>
+<span class="nt">tira_s3_config</span><span class="p">:</span>
+<span class="w">  </span><span class="c1"># The value &quot;none&quot; turns S3 off; these downloads then fail</span>
+<span class="w">  </span><span class="nt">s3_bucket</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_S3_BUCKET:tira-mirrored-resources}</span>
+<span class="w">  </span><span class="c1"># An s3cmd configuration file: endpoint and credentials</span>
+<span class="w">  </span><span class="nt">s3_config_file</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_S3_CONFIG_FILE:~/.s3cfg}</span>
+
+<span class="c1">##########################################################################################</span>
+<span class="c1"># Discourse (only for the legacy API, will be removed together with Disraptor)           #</span>
 <span class="c1">##########################################################################################</span>
 <span class="nt">discourse_api_url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DISCOURSE_API_URL:https://forum.tira.io}</span>
 
@@ -393,6 +407,24 @@ changed using the <code class="docutils literal notranslate"><span class="pre">T
 <span class="nt">django_secret</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DJANGO_SECRET:change-me!}</span>
 
 <span class="c1">##########################################################################################</span>
+<span class="c1"># Login providers                                                                        #</span>
+<span class="c1"># The external services that users can log in with. The name of an entry is part of the  #</span>
+<span class="c1"># login URL and is stored with every user, so do not rename it later.                    #</span>
+<span class="c1">##########################################################################################</span>
+<span class="nt">login_providers</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">discourse</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DISCOURSE_LOGIN:false}</span>
+<span class="w">    </span><span class="nt">class</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tira_auth.providers.DiscourseConnect</span>
+<span class="w">    </span><span class="nt">settings</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DISCOURSE_API_URL:https://www.tira.io}</span>
+<span class="w">      </span><span class="c1"># [SECRET] Discourse setting &quot;discourse connect provider secrets&quot;</span>
+<span class="w">      </span><span class="nt">secret</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DISCOURSE_CONNECT_SECRET}</span>
+<span class="w">      </span><span class="c1"># [SECRET] The secret of the webhook in Discourse that reports group events</span>
+<span class="w">      </span><span class="nt">webhook_secret</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TIRA_DISCOURSE_WEBHOOK_SECRET}</span>
+<span class="w">      </span><span class="c1"># [SECRET] Used to look up the current groups of a user</span>
+<span class="w">      </span><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="kt">!ENV</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DISCOURSE_API_KEY}</span>
+
+<span class="c1">##########################################################################################</span>
 <span class="c1"># Deprecated and removed soon (we hope)                                                  #</span>
 <span class="c1">##########################################################################################</span>
 <span class="nt">tira_rest_api</span><span class="p">:</span>
@@ -412,9 +444,40 @@ default values for production and use <a class="reference external" href="https:
 to set them.</p>
 </div>
 </section>
+<section id="setting-up-the-login">
+<h2>Setting up the Login<a class="headerlink" href="#setting-up-the-login" title="Link to this heading">¶</a></h2>
+<p>Users of the <a class="reference internal" href="../../development/specification/restapi/index.html"><span class="doc">v1 API</span></a> log in with their account of your Discourse
+instance. The legacy API does not need this section, since Disraptor handles its login.</p>
+<ol class="arabic">
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">TIRA_BACKEND_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">TIRA_FRONTEND_URL</span></code> to the addresses under which browsers reach the backend and the
+frontend. After the login, users are redirected to <code class="docutils literal notranslate"><span class="pre">/login</span></code> of the frontend.</p></li>
+<li><p>In the settings of Discourse, turn on <code class="docutils literal notranslate"><span class="pre">enable</span> <span class="pre">discourse</span> <span class="pre">connect</span> <span class="pre">provider</span></code> and add an entry to
+<code class="docutils literal notranslate"><span class="pre">discourse</span> <span class="pre">connect</span> <span class="pre">provider</span> <span class="pre">secrets</span></code>: the hostname of the <strong>backend</strong> and a new, random secret. Set
+<code class="docutils literal notranslate"><span class="pre">TIRA_DISCOURSE_CONNECT_SECRET</span></code> to the same secret.</p></li>
+<li><p>In Discourse, create an API key for the user <code class="docutils literal notranslate"><span class="pre">system</span></code> and set <code class="docutils literal notranslate"><span class="pre">DISCOURSE_API_KEY</span></code> to it. TIRA uses it to look up
+the current groups of a user.</p></li>
+<li><p>In Discourse, create a webhook that is sent when users are added to or removed from a group:</p>
+<ul class="simple">
+<li><p>Payload URL: <code class="docutils literal notranslate"><span class="pre">&lt;TIRA_BACKEND_URL&gt;/auth/discourse/webhook</span></code></p></li>
+<li><p>Content type: <code class="docutils literal notranslate"><span class="pre">application/json</span></code></p></li>
+<li><p>Secret: a second random secret. Set <code class="docutils literal notranslate"><span class="pre">TIRA_DISCOURSE_WEBHOOK_SECRET</span></code> to the same value.</p></li>
+</ul>
+<p>Without the webhook, it takes up to 15 minutes until TIRA notices that the groups of a user have changed.</p>
+</li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">DISCOURSE_API_URL</span></code> to the address of your Discourse instance and <code class="docutils literal notranslate"><span class="pre">TIRA_DISCOURSE_LOGIN</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. TIRA
+does not start if the login is turned on but one of the three secrets is missing.</p></li>
+</ol>
+<p>To check the result, visit <code class="docutils literal notranslate"><span class="pre">&lt;TIRA_BACKEND_URL&gt;/.well-known/tira-configuration</span></code>. It lists the login providers with their
+login URLs.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Clients must reach the backend directly at <code class="docutils literal notranslate"><span class="pre">TIRA_BACKEND_URL</span></code>, not through Disraptor. If there is
+another reverse proxy in between, it must pass on redirects, cookies and the <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> header.</p>
+</div>
+</section>
 <section id="endpoints">
 <h2>Endpoints<a class="headerlink" href="#endpoints" title="Link to this heading">¶</a></h2>
-<p>Lastly, of course, Disraptor has to be supplied with the routes for TIRA at <code class="code docutils literal notranslate"><span class="pre">Settings</span> <span class="pre">&gt;</span> <span class="pre">Plugins</span> <span class="pre">&gt;</span> <span class="pre">Disraptor</span></code>.
+<p>The legacy API is only available through Disraptor, which has to be supplied with the routes for TIRA at <code class="code docutils literal notranslate"><span class="pre">Settings</span> <span class="pre">&gt;</span> <span class="pre">Plugins</span> <span class="pre">&gt;</span> <span class="pre">Disraptor</span></code>.
 Since routes may change in the future and depending on what you want to test you maybe do no need the full set of
 routes arranged it is recommended to take a look at <code class="code docutils literal notranslate"><span class="pre">application/src/tira/urls.py</span></code>. Here is an example of
 what can be used to have access to most of the <strong>current</strong> TIRA:</p>
@@ -483,21 +546,33 @@ what can be used to have access to most of the <strong>current</strong> TIRA:</p
 <td><p><cite>http://127.0.0.1:8080/info</cite></p></td>
 <td><p>GET</p></td>
 </tr>
-<tr class="row-even"><td><p><cite>/v1/*wildcard</cite></p></td>
-<td><p><cite>http://127.0.0.1:8080/v1/*wildcard</cite></p></td>
+<tr class="row-even"><td><p><cite>/v1/admin/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/admin/*wildcard</cite></p></td>
 <td><p>GET</p></td>
 </tr>
-<tr class="row-odd"><td><p><cite>/v1/*wildcard</cite></p></td>
-<td><p><cite>http://127.0.0.1:8080/v1/*wildcard</cite></p></td>
+<tr class="row-odd"><td><p><cite>/v1/admin/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/admin/*wildcard</cite></p></td>
 <td><p>POST</p></td>
 </tr>
-<tr class="row-even"><td><p><cite>/v1/*wildcard</cite></p></td>
-<td><p><cite>http://127.0.0.1:8080/v1/*wildcard</cite></p></td>
-<td><p>DELETE</p></td>
+<tr class="row-even"><td><p><cite>/v1/admin/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/admin/*wildcard</cite></p></td>
+<td><p>PUT</p></td>
 </tr>
-<tr class="row-odd"><td><p><cite>/v1/*wildcard</cite></p></td>
-<td><p><cite>http://127.0.0.1:8080/v1/*wildcard</cite></p></td>
-<td><p>UPDATE</p></td>
+<tr class="row-odd"><td><p><cite>/v1/anonymous/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/anonymous/*wildcard</cite></p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>/v1/anonymous/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/anonymous/*wildcard</cite></p></td>
+<td><p>POST</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>/v1/datasets/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/datasets/*wildcard</cite></p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>/v1/systems/*wildcard</cite></p></td>
+<td><p><cite>http://127.0.0.1:8080/v1/systems/*wildcard</cite></p></td>
+<td><p>GET</p></td>
 </tr>
 </tbody>
 </table>
@@ -577,6 +652,7 @@ what can be used to have access to most of the <strong>current</strong> TIRA:</p
             <ul>
 <li><a class="reference internal" href="#">Deploying the Backend</a><ul>
 <li><a class="reference internal" href="#configuring-tira">Configuring TIRA</a></li>
+<li><a class="reference internal" href="#setting-up-the-login">Setting up the Login</a></li>
 <li><a class="reference internal" href="#endpoints">Endpoints</a></li>
 </ul>
 </li>

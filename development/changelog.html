@@ -317,7 +317,11 @@
 <section id="features-added">
 <h3>Features Added<a class="headerlink" href="#features-added" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Standardized REST-API</p></li>
+<li><p>Standardized REST-API. Organizations, tasks, datasets and API keys are available so far, see
+<a class="reference internal" href="specification/restapi/index.html"><span class="doc">REST-API</span></a>.</p></li>
+<li><p>Login without Disraptor. It must be set up once, see <a class="reference internal" href="../organizers/deployment/application.html"><span class="doc">Deploying the Backend</span></a>.</p></li>
+<li><p>API keys that expire, can be revoked and can be limited to certain actions, organizations, tasks and datasets</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/.well-known/tira-configuration</span></code> tells clients where to find the API and the login</p></li>
 <li><p>TIRA CLI</p></li>
 </ul>
 </section>
@@ -325,6 +329,8 @@
 <h3>Removed<a class="headerlink" href="#removed" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Legacy REST-API and gRPC endpoints (superseded by a more standardized REST-API)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/v1/tirex/…</span></code>, <code class="docutils literal notranslate"><span class="pre">/v1/datasets/</span></code>, <code class="docutils literal notranslate"><span class="pre">/v1/systems/</span></code> and the unused drafts of the evaluations, organizers, runs, tasks and
+user endpoints below <code class="docutils literal notranslate"><span class="pre">/v1</span></code></p></li>
 <li><p>TIRA Run command (superseeded by TIRA CLI)</p></li>
 </ul>
 </section>
