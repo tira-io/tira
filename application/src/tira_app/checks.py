@@ -360,6 +360,12 @@ def check_resources_exist(reply_as: str = "json"):  # noqa: C901
                     logger.error(f"{resolve(request.path_info).url_name}: task_id does not exist")
                     return return_fail("task_id does not exist")
 
+                if model.task_is_deleted(kwargs["task_id"]) and auth.get_role(
+                    request, user_id=auth.get_user_id(request)
+                ) not in (auth.ROLE_ADMIN, auth.ROLE_TIRA):
+                    logger.error(f"{resolve(request.path_info).url_name}: task_id was deleted")
+                    return return_fail("task_id does not exist")
+
             if "organizer_id" in kwargs:
                 if not model.organizer_exists(kwargs["organizer_id"]):
                     logger.error(f"{resolve(request.path_info).url_name}: organizer_id does not exist")

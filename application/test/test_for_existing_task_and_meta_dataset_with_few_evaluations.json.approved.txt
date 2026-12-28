@@ -604,7 +604,7 @@
                 "link_code": null,
                 "link_results_download": "/task/shared-task-1/user/participant-1/dataset/<TIME>/download/run-9-participant-1-eval.zip",
                 "link_run_download": "/task/shared-task-1/user/participant-1/dataset/<TIME>/download/run-9-participant-1.zip",
-                "link_to_team": "https://www.tira.io/g/tira_vm_participant-1",
+                "link_to_team": "https://forum.tira.io/g/tira_vm_participant-1",
                 "owned_by_user": false,
                 "published": true,
                 "review_state": "no-review",

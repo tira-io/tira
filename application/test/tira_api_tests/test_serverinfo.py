@@ -32,6 +32,7 @@ class TestServerInfo(ApiTestCase):
 
     def test_info_counts_tasks_and_visible_datasets(self):
         Task.objects.create(task_id="t")
+        Task.objects.create(task_id="t__DELETED__1", is_deprecated=True)
         Dataset.objects.create(dataset_id="d")
         Dataset.objects.create(dataset_id="hidden", is_visible_to_participants=False)
         Dataset.objects.create(dataset_id="deprecated", is_deprecated=True)

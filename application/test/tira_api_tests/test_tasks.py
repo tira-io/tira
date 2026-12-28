@@ -99,3 +99,9 @@ class TestTasks(ApiTestCase):
 
     def test_tasks_cannot_be_deleted(self):
         self.assertEqual(405, self.send("DELETE", "tasks/a-1", self.token("admins")).status_code)
+
+    def test_soft_deleted_tasks_are_hidden(self):
+        Task.objects.create(task_id="a-2__DELETED__1", task_name="A2", is_deprecated=True)
+
+        self.assertEqual(["a-1", "b-1"], self.ids())
+        self.assertEqual(404, self.send("GET", "tasks/a-2__DELETED__1").status_code)

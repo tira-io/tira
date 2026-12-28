@@ -77,6 +77,8 @@ urlpatterns: list[Union[URLResolver, URLPattern]] = [
     path("tira-admin/<str:organizer_id>/create-task", admin_api.admin_create_task, name="tira-admin-create-task"),
     path("tira-admin/edit-task/<str:task_id>", admin_api.admin_edit_task, name="tira-admin-edit-task"),
     path("tira-admin/delete-task/<str:task_id>", admin_api.admin_delete_task, name="tira-admin-delete-task"),
+    path("tira-admin/restore-task/<str:task_id>", admin_api.admin_restore_task, name="tira-admin-restore-task"),
+    path("tira-admin/deleted-tasks", admin_api.admin_deleted_tasks, name="tira-admin-deleted-tasks"),
     path("tira-admin/add-dataset/<str:task_id>", admin_api.admin_add_dataset, name="tira-admin-add-dataset"),
     path(
         "tira-admin/upload-dataset/<str:task_id>/<str:dataset_id>/<str:dataset_type>",

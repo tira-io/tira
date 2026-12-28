@@ -100,9 +100,9 @@ def run_cmd(cmd: str, ignore_failure: bool = False) -> None:
 
 def link_to_discourse_team(vm_id: str) -> str:
     if not vm_id.endswith("-default"):
-        return "https://www.tira.io/g/tira_vm_" + vm_id
+        return "https://forum.tira.io/g/tira_vm_" + vm_id
     else:
-        return "https://www.tira.io/u/" + vm_id.split("-default")[0]
+        return "https://forum.tira.io/u/" + vm_id.split("-default")[0]
 
 
 def register_run(dataset_id: str, vm_id: str, run_id: str, software_id: str) -> None:

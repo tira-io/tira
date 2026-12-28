@@ -148,6 +148,9 @@ Your custom evaluator must be compiled as a docker image and published in a publ
 
 ------
 
+
+.. _add-a-dataset:
+
 Add a new Dataset
 ~~~~~~~~~~~~~~~~~
 
@@ -159,6 +162,8 @@ TIRA expects that every dataset is partitioned into two parts:
 2. **Truth labels**: This partition contains the ground truth labels used to evaluate system predictions. Submitted systems do not have access to the truth labels, only the evaluator of the organizer can process the ground truth labels, to calculate evaluation measures for the output of systems. It is possible to upload the truth labels after the shared task, e.g., when the truth labels require to annotate outputs of all submitted systems.
 
 The recommended way to add a dataset is ``tira-cli dataset-submission`` with a dataset card, see the :doc:`tutorial` and :doc:`local-shared-task`. The card describes the system inputs, the truths, the formats, the baseline, and the evaluator.
+
+The web interface cannot create datasets: the button "New dataset" in the admin area of a task only points to this section. In the web interface, you can edit, download, and delete existing datasets.
 
 As soon as the system inputs are ready, you define the expected output format in which systems should produce their predictions. TIRA has a set of (optional) validators (e.g., ``*.jsonl``, ``run.txt``, and ``*.tsv``, see `check_format.py <https://github.com/tira-io/tira/blob/main/python-client/tira/check_format.py>`_) for standard output formats that allow to give participants fast feedback in case their predictions have an invalid format. We recommend to use .jsonl as output format for NLP tasks and .run files for IR tasks (if a format that you would like to use is not yet supported, `please create an issue <https://github.com/tira-io/tira/issues>`_, we are able to include new formats fastly during the setup of a shared task). Use the format ``arbitrary`` if no validator fits.
 
@@ -233,6 +238,16 @@ As soon as you have `added a dataset <#add-a-new-dataset>`_ and `configured the 
    .. tab-item:: Test in TIRA.io
 
        The simplest option to test that your evaluator works in TIRA.io is to upload the predictions so that the evaluator will run.
+
+
+------
+
+Delete a Task
+~~~~~~~~~~~~~
+
+Only administrators can delete a task (organizers ask them to). All datasets of the task must be deleted first: as long as a dataset of the task is not deleted, the deletion is refused and the web interface shows which datasets are left.
+
+Deleting a task hides it from everyone except administrators, and participants can no longer register or submit. Datasets, runs, and evaluations stay in TIRA. The task ID is renamed to ``<task-id>__DELETED__<n>`` so that the original ID can be used for a new task. Administrators see the deleted tasks below the task list ("Deleted tasks") and can restore them there, as long as the original ID is not in use.
 
 
 ------

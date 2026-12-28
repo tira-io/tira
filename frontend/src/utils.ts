@@ -148,11 +148,11 @@ export const slugify = (str: string) => {
 }
 
 export function get_link_to_organizer(organizer_id: string) {
-    return 'https://www.tira.io/g/tira_org_' + organizer_id;
+    return 'https://forum.tira.io/g/tira_org_' + organizer_id;
 }
 
 export function get_contact_link_to_organizer(organizer_id: string) {
-    return 'https://www.tira.io/new-message?username=tira_org_' + organizer_id + '&title=Request%20&body=message%20body'
+    return 'https://forum.tira.io/new-message?username=tira_org_' + organizer_id + '&title=Request%20&body=message%20body'
 }
 
 export function extractDatasetFromCurrentUrl(options: Array<any> = [], default_choice: string = '') {

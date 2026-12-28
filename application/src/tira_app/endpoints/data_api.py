@@ -427,6 +427,7 @@ def get_running_software(
     return JsonResponse({"status": 0, "context": context})
 
 
+@check_resources_exist("json")
 @add_context
 def public_submissions(request: "HttpRequest", context: "Context", task_id: str) -> "HttpResponse":
     context["public_submissions"] = model.model.get_public_docker_softwares(task_id)
@@ -441,6 +442,7 @@ def public_submission_or_none(task_id: "HttpRequest", user_id: str, display_name
     return None
 
 
+@check_resources_exist("json")
 @add_context
 def public_submission(
     request: "HttpRequest", context: "Context", task_id: str, user_id: str, display_name: str
@@ -487,6 +489,9 @@ def get_review(request: "HttpRequest", context: "Context", dataset_id: str, vm_i
 @add_context
 def add_registration(request: "HttpRequest", context: "Context", task_id: str, vm_id: str) -> "HttpResponse":
     """get the registration of a user on a task. If there is none"""
+    if not model.task_exists(task_id) or model.task_is_deleted(task_id):
+        return JsonResponse({"status": 1, "message": "task_id does not exist"})
+
     try:
         data: "dict[str, Any]" = json.loads(request.body)
         data["group"] = sanitize_text(slugify(data["group"].lower().replace("_", "-")))

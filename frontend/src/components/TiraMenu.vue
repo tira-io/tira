@@ -33,7 +33,7 @@
                   <v-spacer/>
                   <v-btn variant="text">Cancel</v-btn>
                   <v-btn color="primary" v-if="userinfo.role !== 'guest'" variant="text" @click="logout">Logout</v-btn>
-                  <v-btn color="primary" v-if="userinfo.role === 'guest'" variant="text" href="https://www.tira.io/login" target="_blank">Login</v-btn>
+                  <v-btn color="primary" v-if="userinfo.role === 'guest'" variant="text" href="https://forum.tira.io/login" target="_blank">Login</v-btn>
                 </v-card-actions>
               </v-card>
               </v-menu>
@@ -52,7 +52,7 @@
   
           <v-col class="text-right">
             <v-btn href="https://pypi.org/project/tira/">API</v-btn>
-            <v-btn href="https://www.tira.io/categories">Forum</v-btn>
+            <v-btn href="https://forum.tira.io/categories">Forum</v-btn>
             <v-menu>
               <template v-slot:activator="{ props }">
                 <v-btn v-bind="props">
@@ -79,7 +79,7 @@
                   <v-spacer/>
                   <v-btn variant="text">Cancel</v-btn>
                   <v-btn color="primary" v-if="userinfo.role !== 'guest'" variant="text" @click="logout">Logout</v-btn>
-                  <v-btn color="primary" v-if="userinfo.role === 'guest'" variant="text" href="https://www.tira.io/login" target="_blank">Login</v-btn>
+                  <v-btn color="primary" v-if="userinfo.role === 'guest'" variant="text" href="https://forum.tira.io/login" target="_blank">Login</v-btn>
                 </v-card-actions>
               </v-card>
             </v-menu>

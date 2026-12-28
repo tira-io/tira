@@ -51,7 +51,7 @@ def info(request: HttpRequest) -> JsonResponse:
             "restApiVersion": "v1.0.0-draft",
             "publicSystemCount": _count_public_systems(),
             "datasetCount": Dataset.objects.filter(is_deprecated=False, is_visible_to_participants=True).count(),
-            "taskCount": Task.objects.count(),
+            "taskCount": Task.objects.filter(is_deprecated=False).count(),
             "supportedFormats": sorted(SUPPORTED_FORMATS),
             "supportedEvaluationOutputFormats": SUPPORTED_OUTPUT_FORMATS,
             "trustedEvaluators": TRUSTED_EVALUATORS,

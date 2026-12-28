@@ -45,7 +45,7 @@ tira_s3_config:
 ##########################################################################################
 # Discourse (only for the legacy API, will be removed together with Disraptor)           #
 ##########################################################################################
-discourse_api_url: !ENV ${DISCOURSE_API_URL:https://www.tira.io}
+discourse_api_url: !ENV ${DISCOURSE_API_URL:https://forum.tira.io}
 
 # [SECRET]
 discourse_api_key: !ENV ${DISCOURSE_API_KEY:""}
@@ -59,6 +59,8 @@ discourse_api_key: !ENV ${DISCOURSE_API_KEY:""}
 # https://docs.djangoproject.com/en/5.1/ref/settings/#allowed-hosts for more information.
 allowed_hosts:
   - "*"
+
+csrf_trusted_origins: !ENV ${TIRA_CSRF_TRUSTED_ORIGINS:""}
 
 # [SECRET] See https://docs.djangoproject.com/en/5.1/ref/settings/#std-setting-SECRET_KEY
 # for more information.
@@ -86,9 +88,9 @@ login_providers:
 # Deprecated and removed soon (we hope)                                                  #
 ##########################################################################################
 tira_rest_api:
-  base_url: !ENV ${TIRA_API_BASE_URL:https://www.tira.io}
+  base_url: !ENV ${TIRA_API_BASE_URL:https://forum.tira.io}
   archived_url: !ENV ${TIRA_ARCHIVED_URL:https://archive.tira.io}
-  login_url: !ENV ${TIRA_LOGIN_URL:https://www.tira.io}
-  logout_url: !ENV ${TIRA_LOGOUT_URL:https://www.tira.io}
-  disraptor_url: !ENV ${TIRA_DISRAPTOR_URL:https://www.tira.io}
-  notifications_url: !ENV ${TIRA_NOTIFICATIONS_URL:https://www.tira.io}
+  login_url: !ENV ${TIRA_LOGIN_URL:https://forum.tira.io}
+  logout_url: !ENV ${TIRA_LOGOUT_URL:https://forum.tira.io}
+  disraptor_url: !ENV ${TIRA_DISRAPTOR_URL:https://forum.tira.io}
+  notifications_url: !ENV ${TIRA_NOTIFICATIONS_URL:https://forum.tira.io}
