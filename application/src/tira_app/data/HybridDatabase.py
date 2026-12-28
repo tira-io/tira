@@ -3086,6 +3086,9 @@ class HybridDatabase(object):
         values["is_deprecated"] = is_deprecated
         new = modeldb.Task.objects.create(**values)
 
+        modeldb.Dataset.objects.filter(default_task=old, storage_task_id__isnull=True).update(
+            storage_task_id=old.task_id
+        )
         for r in related:
             r.related_model._default_manager.filter(**{r.field.name: old}).update(**{r.field.name: new})
 

@@ -1053,6 +1053,7 @@ API_ACCESS_MATRIX = [
     route_to_test(
         url_pattern="tira-admin/restore-task/<str:task_id>",
         params={"task_id": "task-does-not-exist"},
+        method="POST",
         group_to_expected_status_code={
             ADMIN: 200,
             GUEST: 405,

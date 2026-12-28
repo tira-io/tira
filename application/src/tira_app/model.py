@@ -394,6 +394,7 @@ class VirtualMachineHasEvaluator(models.Model):
 class Dataset(models.Model):
     dataset_id = models.CharField(max_length=150, primary_key=True)
     default_task = models.ForeignKey(Task, on_delete=models.SET_NULL, null=True, default=None)
+    storage_task_id = models.CharField(max_length=150, null=True, default=None)
     display_name = models.CharField(max_length=150, default="")
     evaluator = models.ForeignKey(Evaluator, on_delete=models.CASCADE, null=True, default=None)
     is_confidential = models.BooleanField(default=True)
@@ -422,6 +423,10 @@ class Dataset(models.Model):
     truth_format_configuration = models.CharField(max_length=300, null=True, default=None)
     workflow_configuration = models.TextField(default=None, null=True)
     queue = models.CharField(max_length=50, null=True, default=None)
+
+    @property
+    def local_storage_task_id(self):
+        return self.storage_task_id or self.default_task_id
 
     def get_format(self) -> "Optional[List[str]]":
         if self and self.format:

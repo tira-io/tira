@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponseNotAllowed, JsonResponse
+from django.views.decorators.http import require_POST
 from slugify import slugify
 from tira.evaluation_output import validate_output_format
 
@@ -174,9 +175,9 @@ def admin_edit_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
 def admin_delete_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
     try:
         deleted_task_id = model.delete_task(task_id)
-    except (model.TaskHasActiveDatasetsError, model.TaskDeletionError):
+    except (model.TaskHasActiveDatasetsError, model.TaskDeletionError) as e:
         logger.exception("admin_delete_task failed for task_id=%s", task_id)
-        return JsonResponse({"status": 1, "message": "Could not delete task due to an internal error."})
+        return JsonResponse({"status": 1, "message": str(e)})
 
     return JsonResponse(
         {
@@ -188,14 +189,14 @@ def admin_delete_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
 
 
 @check_permissions
+@require_POST
 @check_resources_exist("json")
 def admin_restore_task(request: "HttpRequest", task_id: str) -> "HttpResponse":
     try:
         restored_task_id = model.restore_task(task_id)
-    except model.TaskDeletionError:
+    except model.TaskDeletionError as e:
         logger.exception("admin_restore_task failed for task_id=%s", task_id)
-        return JsonResponse({"status": 1, "message": "Could not restore task due to an internal error."})
-        return JsonResponse({"status": 1, "message": "Could not restore task."})
+        return JsonResponse({"status": 1, "message": str(e)})
 
     return JsonResponse(
         {"status": 0, "message": f"Restored task {restored_task_id}", "context": {"task_id": restored_task_id}}
@@ -234,7 +235,7 @@ def _file_listing(path: PathLike, title: str) -> "dict[str, Union[str, int, dict
 def update_file_listing_for_dataset(dataset_id: str) -> None:
     dataset = modeldb.Dataset.objects.get(dataset_id=dataset_id)
     dataset_type = "test" if dataset.is_confidential else "training"
-    task_id = model.get_dataset(dataset_id)["task"]
+    task_id = dataset.local_storage_task_id
     listing = []
 
     for k, v in [("", "$inputDir"), ("-truth", "$inputDataset")]:
@@ -1072,8 +1073,9 @@ def admin_upload_dataset(  # noqa: C901
     else:
         return JsonResponse({"status": 1, "message": "Unknown dataset_id."})
 
+    storage_task_id = modeldb.Dataset.objects.get(dataset_id=dataset_id).local_storage_task_id
     target_directory: Path = (
-        model.model.data_path / (dataset_prefix + "datasets" + dataset_suffix) / task_id / dataset_id
+        model.model.data_path / (dataset_prefix + "datasets" + dataset_suffix) / storage_task_id / dataset_id
     )
 
     if not target_directory.is_dir():

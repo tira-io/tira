@@ -30,6 +30,7 @@ from tira.check_format import _fmt, check_format
 from tira.io_utils import hostnames_required_for_network_access, requires_mount_workflow, sanitize_text
 from tira.third_party_integrations import temporary_directory
 
+from .. import model as modeldb
 from .. import tira_model as model
 from ..authentication import auth
 from ..checks import (
@@ -224,7 +225,8 @@ def run_unsandboxed_eval(vm_id: str, dataset_id: str, run_id: str) -> None:
     else:
         raise ValueError("Unknown dataset_id.")
 
-    truth_directory = model.model.data_path / (dataset_prefix + "datasets-truth") / task_id / dataset_id
+    storage_task_id = modeldb.Dataset.objects.get(dataset_id=dataset_id).local_storage_task_id
+    truth_directory = model.model.data_path / (dataset_prefix + "datasets-truth") / storage_task_id / dataset_id
     run_directory = model.model.runs_dir_path / dataset_id / vm_id / run_id / "output"
 
     class EvalInBackground(threading.Thread):

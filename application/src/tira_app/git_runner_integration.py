@@ -629,12 +629,15 @@ class GitRunner:
         # open((Path(working_directory) / 'README.md').absolute(), 'a+').write(render_to_string('tira/tira_git_cmd.py', context={}))  # noqa: E501
 
         if persist_datasets:
+            from tira_app.model import Dataset
+
             logger.info("Archive datasets")
             for dataset_name, dataset_definition in tqdm(datasets.items(), "Archive Datasets"):
                 if "is_confidential" in dataset_definition and not dataset_definition["is_confidential"]:
+                    storage_task_id = Dataset.objects.get(dataset_id=dataset_name).local_storage_task_id
                     for i in ["training-datasets", "training-datasets-truth"]:
                         shutil.copytree(
-                            Path(settings.TIRA_ROOT) / "data" / "datasets" / i / job["TIRA_TASK_ID"] / dataset_name,
+                            Path(settings.TIRA_ROOT) / "data" / "datasets" / i / storage_task_id / dataset_name,
                             Path(working_directory) / dataset_name / i,
                         )
 

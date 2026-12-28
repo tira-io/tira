@@ -54,10 +54,12 @@ class Command(BaseCommand):
         for i in modeldb.Dataset.objects.filter(default_task__task_id=task_id):
             dataset_type = i.dataset_id.split("-")[-1]
             # mirror inputs dir
-            self.mirror_directory(db.data_path / f"{dataset_type}-datasets" / task_id / i.dataset_id)
+            self.mirror_directory(db.data_path / f"{dataset_type}-datasets" / i.local_storage_task_id / i.dataset_id)
 
             # mirror truths dir
-            self.mirror_directory(db.data_path / f"{dataset_type}-datasets-truth" / task_id / i.dataset_id)
+            self.mirror_directory(
+                db.data_path / f"{dataset_type}-datasets-truth" / i.local_storage_task_id / i.dataset_id
+            )
 
             # mirror run dir
             self.mirror_directory(db.runs_dir_path / i.dataset_id)

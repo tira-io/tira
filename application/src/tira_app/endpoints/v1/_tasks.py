@@ -54,14 +54,14 @@ class _TaskView(ModelViewSet):
         task = self.get_object()
         try:
             tira_model.delete_task(task.task_id)
-        except tira_model.TaskHasActiveDatasetsError as _:
+        except tira_model.TaskHasActiveDatasetsError as e:
             return Response(
-                {"errors": [{"status": "409", "detail": "Task cannot be deleted because it has active datasets."}]},
+                {"errors": [{"status": "409", "detail": str(e)}]},
                 status=status.HTTP_409_CONFLICT
             )
-        except tira_model.TaskDeletionError as _:
+        except tira_model.TaskDeletionError as e:
             return Response(
-                {"errors": [{"status": "400", "detail": "Task deletion failed."}]},
+                {"errors": [{"status": "400", "detail": str(e)}]},
                 status=status.HTTP_400_BAD_REQUEST
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
