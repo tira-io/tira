@@ -121,6 +121,60 @@ class TestTokens(ApiTestCase):
         self.assertNotEqual(marked_first, marked_second)
         self.assertTrue(self.send("GET", f"tokens/{marked_first[0]}", first).json()["data"]["attributes"]["current"])
 
+    def test_every_token_tells_about_itself_without_a_scope(self):
+        login = self.token("tira_org_a")
+        created = self.create(login, name="minimal", scopes=["tasks:read"], limitedTo=["tasks/a"]).json()["data"]
+        key = created["attributes"]["key"]
+
+        self.assertEqual(403, self.send("GET", "tokens", key).status_code)
+        response = self.send("GET", "tokens/current", key)
+
+        self.assertEqual(200, response.status_code)
+        data = response.json()["data"]
+        self.assertEqual(created["id"], data["id"])
+        attributes = data["attributes"]
+        self.assertEqual(
+            {"name", "scopes", "groups", "limitedTo", "current", "createdAt", "expiresAt", "owner"}, attributes.keys()
+        )
+        self.assertEqual(
+            ("minimal", ["tasks:read"], ["tasks/a"]), tuple(attributes[k] for k in ["name", "scopes", "limitedTo"])
+        )
+        self.assertEqual(("jane", True), (attributes["owner"], attributes["current"]))
+        self.assertNotIn(key, response.content.decode())
+
+    def test_the_login_tells_about_itself(self):
+        attributes = self.send("GET", "tokens/current", self.token("tira_org_a")).json()["data"]["attributes"]
+
+        self.assertEqual((["*"], None), (attributes["scopes"], attributes["groups"]))
+
+    def test_only_valid_tokens_tell_about_themselves(self):
+        key = self.create(self.token("tira_org_a")).json()["data"]
+        secret = key["attributes"]["key"]
+        Token.objects.filter(pk=key["id"]).update(expires_at=timezone.now() - timedelta(seconds=1))
+
+        self.assertEqual(401, self.send("GET", "tokens/current", secret).status_code)
+        self.assertEqual(401, self.send("GET", "tokens/current", "unknown").status_code)
+        self.assertEqual(401, self.send("GET", "tokens/current").status_code)
+
+    def test_rejected_tokens_reveal_nothing(self):
+        login = self.token("tira_org_a")
+        key = self.create(login).json()["data"]
+        secret = key["attributes"]["key"]
+        self.assertEqual(204, self.send("DELETE", f"tokens/{key['id']}", login).status_code)
+
+        for token in [secret, "unknown", "", secret[:-1], secret + "x"]:
+            response = self.send("GET", "tokens/current", token)
+            self.assertEqual(401, response.status_code)
+            self.assertNotIn("data", response.json())
+            self.assertNotIn("jane", response.content.decode())
+
+    def test_current_is_read_only(self):
+        login = self.token("tira_org_a")
+
+        for method in ["POST", "PATCH", "PUT", "DELETE"]:
+            self.assertEqual(405, self.send(method, "tokens/current", login).status_code, method)
+        self.assertEqual(1, len(self.send("GET", "tokens", login).json()["data"]))
+
     def test_current_cannot_be_set(self):
         created = self.create(self.token("tira_org_a"), current=True).json()["data"]
 

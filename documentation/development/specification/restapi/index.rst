@@ -90,6 +90,11 @@ Programs use an API key instead of a login. Only a logged in user can create one
 active sessions. ``current`` is ``true`` for the token that sent the request. ``DELETE /v1/tokens/<id>`` revokes a key or
 ends a login session.
 
+``GET /v1/tokens/current`` returns the token that sent the request, with the same attributes and the ``owner`` (the
+username), but never the key. Unlike the rest of ``/v1/tokens``, every valid token may call it, whatever its scopes.
+Clients use it to show what a key may do and to check if it is still valid: an invalid, revoked or expired key gets
+``401``, otherwise ``expiresAt`` tells how long it remains valid.
+
 In the web UI, users manage them under :code:`Your API keys` of the account menu: they name a key, choose its permissions
 (``scopes``), the teams and organizations it may act for (``groups``) and its expiry (30, 90, 180 or 365 days), copy the key
 from the dialog that shows it once, revoke keys, and end sessions. Ending the session in use signs the user out.

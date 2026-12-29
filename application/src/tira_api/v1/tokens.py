@@ -2,8 +2,11 @@ from datetime import datetime, timedelta
 
 from django.db.models import QuerySet
 from django.utils import timezone
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
 from rest_framework_json_api.serializers import (
     CharField,
     ChoiceField,
@@ -67,6 +70,16 @@ class TokenSerializer(ModelSerializer):
         return Token.issue(login=self.context["request"].auth.login, **validated_data)
 
 
+class CurrentTokenSerializer(TokenSerializer):
+    owner = SerializerMethodField(method_name="get_owner")
+
+    class Meta(TokenSerializer.Meta):
+        fields = [*TokenSerializer.Meta.fields, "owner"]
+
+    def get_owner(self, token: Token) -> str:
+        return self.context["request"].user.profile.username
+
+
 class TokenView(Resource, ModelViewSet):
     """The logins and API keys of the user. API keys cannot use this, because they cannot have a scope for it."""
 
@@ -77,3 +90,13 @@ class TokenView(Resource, ModelViewSet):
 
     def get_queryset(self) -> QuerySet:
         return super().get_queryset().filter(login__user=self.request.user, expires_at__gt=timezone.now())
+
+    def get_permissions(self) -> list[BasePermission]:
+        if self.action == "current":
+            return [IsAuthenticated()]  # every token may look at itself, whatever its scopes
+        return super().get_permissions()
+
+    @action(detail=False, methods=["get"])
+    def current(self, request: Request) -> Response:
+        """The token that sent this request, e.g., for a client to check if its key is still valid and for how long."""
+        return Response(CurrentTokenSerializer(request.auth, context=self.get_serializer_context()).data)

@@ -149,8 +149,9 @@ def api_key_is_valid():
     try:
         from tira.rest_api_client import Client
 
-        assert Client().api_key_is_valid()
-        return _fmt.OK, "You are authenticated against www.tira.io."
+        client = Client()
+        assert client.api_key_is_valid()
+        return _fmt.OK, f"You are authenticated against {client.base_url}."
     except:
         return (
             _fmt.ERROR,
