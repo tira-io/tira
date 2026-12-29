@@ -17,12 +17,12 @@ Demo Deployment
             external_links:
                 - "broker:broker.tira.local"
         tira-frontend:
-            image: ghcr.io/tira-io/tira-frontend
+            build:
+                context: https://github.com/tira-io/tira-frontend.git
+                args:
+                    TIRA_API_URL: https://api.tira.local
+                    TIRA_LEGACY_API_URL: https://api.tira.local
             restart: unless-stopped
-            environment:
-                TIRA_REST_BASE_URL: https://api.tira.local
-            external_links:
-                - "nginx:api.tira.local"
         tira-worker-1:
             image: ghcr.io/tira-io/tira-worker
             restart: unless-stopped
