@@ -18,6 +18,7 @@ class TestUser(ApiTestCase):
                 "admin": False,
                 "organizations": ["a", "b"],
                 "teams": ["c"],
+                "groups": ["tira_org_a", "tira_org_b", "tira_vm_c", "unrelated"],
             },
             response.json()["data"]["attributes"],
         )
