@@ -12,6 +12,8 @@ Features Added
   :doc:`specification/restapi/index`.
 - Login without Disraptor. It must be set up once, see :doc:`/organizers/deployment/application`.
 - API keys that expire, can be revoked and can be limited to certain actions, organizations, tasks and datasets
+- API keys only get the groups of their owner that are chosen with ``groups`` (none by default). ``GET /v1/user`` lists the
+  ``groups`` of the owner, and ``GET /v1/tokens`` the logins and API keys, with ``current`` for the own token.
 - ``/.well-known/tira-configuration`` tells clients where to find the API and the login
 - TIRA CLI
 

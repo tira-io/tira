@@ -4,7 +4,14 @@ from django.db.models import QuerySet
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
-from rest_framework_json_api.serializers import CharField, ChoiceField, ListField, ModelSerializer, RegexField
+from rest_framework_json_api.serializers import (
+    CharField,
+    ChoiceField,
+    ListField,
+    ModelSerializer,
+    RegexField,
+    SerializerMethodField,
+)
 from rest_framework_json_api.views import ModelViewSet
 
 from tira_auth.models import Token
@@ -31,10 +38,23 @@ class TokenSerializer(ModelSerializer):
         child=RegexField(r"^(organizations|tasks|datasets)/[^/]+$"), allow_empty=False, required=False
     )
 
+    # The groups of the owner that the key may use, as in `groups` of `/v1/user`. Logins have none (null): they use all
+    groups = ListField(child=CharField(), required=False)
+    current = SerializerMethodField(method_name="is_current")  # the token that sent this request, i.e. the own session
+
     class Meta:
         model = Token
         resource_name = "tokens"
-        fields = ["name", "scopes", "limited_to", "created_at", "expires_at", "key"]
+        fields = ["name", "scopes", "groups", "limited_to", "current", "created_at", "expires_at", "key"]
+
+    def is_current(self, token: Token) -> bool:
+        return token.pk == self.context["request"].auth.pk
+
+    def validate_groups(self, value: list[str]) -> list[str]:
+        unknown = set(value) - self.context["request"].user.profile.groups
+        if unknown:
+            raise ValidationError(f"You do not belong to: {', '.join(sorted(unknown))}.")
+        return sorted(set(value))
 
     def validate_expires_at(self, value: datetime) -> datetime:
         if not timezone.now() < value <= timezone.now() + MAX_LIFETIME:
@@ -42,9 +62,9 @@ class TokenSerializer(ModelSerializer):
         return value
 
     def create(self, validated_data: dict) -> Token:
-        """An API key gets the current groups of its owner. It never gains any, but loses those its owner loses."""
-        request = self.context["request"]
-        return Token.issue(login=request.auth.login, groups=sorted(request.user.profile.groups), **validated_data)
+        """An API key only gets the groups that its owner chose. It never gains any, but loses those its owner loses."""
+        validated_data.setdefault("groups", [])
+        return Token.issue(login=self.context["request"].auth.login, **validated_data)
 
 
 class TokenView(Resource, ModelViewSet):

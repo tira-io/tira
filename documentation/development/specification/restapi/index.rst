@@ -67,6 +67,7 @@ Programs use an API key instead of a login. Only a logged in user can create one
             "attributes": {
                 "name": "Update our tasks",
                 "scopes": ["tasks:read", "tasks:write"],
+                "groups": ["tira_org_webis"],
                 "limitedTo": ["organizations/webis"],
                 "expiresAt": "2027-06-30T00:00:00Z"
             }
@@ -76,9 +77,18 @@ Programs use an API key instead of a login. Only a logged in user can create one
 - The response contains the API key as ``key``. **It is shown only once.**
 - ``scopes`` are the actions that the key allows: ``datasets:read``, ``organizations:read``, ``organizations:write``,
   ``tasks:read``, ``tasks:write`` and ``users:read``.
+- ``groups`` are the groups of the owner that the key may use, e.g., ``tira_org_webis`` for the organization ``webis``.
+  ``GET /v1/user`` lists the ``groups`` of the owner. They are optional, **a key without them has no group** and
+  therefore only works for what needs no group, such as reading public data. A key can only get groups that its owner
+  has: otherwise, the response is ``400`` with the ``source.pointer`` ``/data/attributes/groups``.
 - ``limitedTo`` is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
   them.
 - ``expiresAt`` is at most one year from now.
 - A key never allows more than its owner may do. If the owner leaves an organization, the key loses access to it as well.
 
-``DELETE /v1/tokens/<id>`` revokes a key.
+``GET /v1/tokens`` lists the API keys and the logins (``name`` is ``Login``, ``groups`` is ``null``) of the user, i.e., their
+active sessions. ``current`` is ``true`` for the token that sent the request. ``DELETE /v1/tokens/<id>`` revokes a key or
+ends a login session.
+
+Websites can call the API from any origin, because the API allows all origins and no cookies. Invalid requests return
+problem details whose ``source.pointer`` names the attribute, e.g., ``/data/attributes/expiresAt``.
