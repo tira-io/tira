@@ -45,8 +45,6 @@ services:
     image: ghcr.io/tira-io/tira-frontend:latest
     pull_policy: always
     restart: unless-stopped
-    environment:
-      TIRA_BACKEND_URL: http://devenv:8080
   auth:
     image: ghcr.io/authelia/authelia
     restart: unless-stopped
