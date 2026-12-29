@@ -5,10 +5,6 @@
 			"path": "application"
 		},
 		{
-			"name": "Frontend",
-			"path": "frontend"
-		},
-		{
 			"name": "Worker",
 			"path": "worker"
 		},

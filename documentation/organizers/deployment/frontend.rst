@@ -3,7 +3,7 @@
 Deploying the Frontend
 ======================
 
-The recommended way to deploy TIRA's frontend is Docker (or Docker Compose) using the official image, `ghcr.io/tira-io/tira-frontend:latest <https://github.com/tira-io/tira/pkgs/container/tira-frontend>`_.
+TIRA's frontend is developed and released in its own repository, `tira-io/tira-frontend <https://github.com/tira-io/tira-frontend>`_. Deploy it as described there. The frontend of this repository (``tira-io/tira``) was removed.
 
 The frontend is configured using the following environment variables:
 

@@ -8,8 +8,6 @@ services:
       dockerfile: Dockerfile.dev
     restart: unless-stopped
     environment:
-      # TIRA Frontend Environment Variables
-      VITE_TIRA_REST_BASE_URL: https://127.0.0.1:8080
       # TIRA Worker Environment Variables
       TIRA_WORKER_CONFIG: "/workspaces/tira/worker/tira-worker-config.yml"
       TIRA_BROKER_URL: "amqp://broker.tira.local"
@@ -42,6 +40,13 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     privileged: true
+  frontend:
+    # The most recent frontend of https://github.com/tira-io/tira-frontend, published by its CI
+    image: ghcr.io/tira-io/tira-frontend:latest
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      TIRA_BACKEND_URL: http://devenv:8080
   auth:
     image: ghcr.io/authelia/authelia
     restart: unless-stopped

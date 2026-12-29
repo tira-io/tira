@@ -62,18 +62,7 @@ RUN wget 'https://nodejs.org/dist/v20.10.0/node-v20.10.0-linux-x64.tar.xz' \
     && mv node-v20.10.0-linux-x64/lib/node_modules/ /usr/local/lib/ \
     && npm install --global yarn
 
-ADD frontend/package.json frontend/yarn.lock frontend/vite.config.ts frontend/jest.config.js frontend/babel.config.js /tmp-del/
-
-RUN cd /tmp-del \
-    && yarn create vuetify \
-    && yarn install \
-    && yarn install --dev \
-    && mv node_modules/* /usr/local/lib/node_modules \
-    && mv node_modules/.bin /usr/local/lib/node_modules/.bin \
-    && mv node_modules/.yarn-integrity /usr/local/lib/node_modules/.yarn-integrity \
-    && cd / \
-    && rm -R /tmp-del/ \
-    && apt-get install -y vim htop bash-completion \
+RUN apt-get install -y vim htop bash-completion \
     && echo "\n. /usr/share/bash-completion/bash_completion" >> ~/.bashrc
 
 ENV PATH=${PATH}:./usr/local/lib/node_modules/.bin

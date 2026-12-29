@@ -290,6 +290,5 @@ tira-web/tira-web/lib/
 .DS_Store
 
 # TextMate
-frontend/.editorconfig
 python-client/tests/resources/local_cached_zip/extracted_datasets/
 .devcontainer/devfiles/tira-settings.json

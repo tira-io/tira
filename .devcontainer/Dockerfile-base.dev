@@ -46,26 +46,6 @@ EOF
 
 
 ########################################################################################################################
-# Frontend                                                                                                             #
-########################################################################################################################
-USER root
-
-RUN <<EOF
-    apt-get update
-    apt-get install -y npm
-    npm install --global yarn
-EOF
-
-# Use a fixed, world-writable global cache folder for yarn so that we can populate it during the
-# image build (see "Preinstall project dependencies" below) and reuse it later at container
-# runtime (postCreateCommand), regardless of which user yarn is invoked as.
-ENV YARN_CACHE_FOLDER=/opt/yarn-cache
-RUN mkdir -p /opt/yarn-cache && chmod -R 777 /opt/yarn-cache
-
-
-
-
-########################################################################################################################
 # Backend (Application)                                                                                                #
 ########################################################################################################################
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
@@ -115,7 +95,6 @@ USER root
 COPY --chown=ubuntu:ubuntu . /workspaces/tira
 WORKDIR /workspaces/tira
 
-RUN cd frontend && yarn install --frozen-lockfile
 RUN cd python-client && pip3 install -e .[test,dev,ir]
 RUN cd worker && pip3 install -e .[test]
 RUN cd application && pip3 install -e .[test,dev] && pip3 install --no-deps git+https://github.com/mam10eks/diffir

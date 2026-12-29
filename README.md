@@ -23,7 +23,6 @@
    <br>
    <a href="https://tira-io.github.io/tira/">Documentation</a> &nbsp;|&nbsp;
    <a href="./application/">Backend</a> &nbsp;|&nbsp;
-   <a href="./frontend/">Frontend</a> &nbsp;|&nbsp;
    <a href="./python-client/">API &amp; CLI</a> &nbsp;|&nbsp;
    <a href="https://webis.de/publications.html?q=tira">Publications</a> &nbsp;|&nbsp;
    <a href="#citation">Citation</a>
