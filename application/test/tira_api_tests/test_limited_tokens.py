@@ -28,9 +28,11 @@ class TestLimitedTokens(ApiTestCase):
             "scopes": SCOPES,
             "expiresAt": expires_at,
             "limitedTo": limited_to,
-            "groups": ["admins"],
+            "groups": ["tira_reviewer"],
         }
-        response = self.send("POST", "tokens", self.token("admins"), {"type": "tokens", "attributes": attributes})
+        response = self.send(
+            "POST", "tokens", self.token("tira_reviewer"), {"type": "tokens", "attributes": attributes}
+        )
         return response.json()["data"]["attributes"]["key"]
 
     def ids(self, resource, key):

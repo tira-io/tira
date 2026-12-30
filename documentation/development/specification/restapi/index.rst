@@ -80,7 +80,7 @@ Programs use an API key instead of a login. Only a logged in user can create one
 - ``groups`` are the groups of the owner that the key may use, e.g., ``tira_org_webis`` for the organization ``webis``.
   ``GET /v1/user`` lists the ``groups`` of the owner. They are optional, **a key without them has no group** and
   therefore only works for what needs no group, such as reading public data. A key can only get groups that its owner
-  has: otherwise, the response is ``400`` with the ``source.pointer`` ``/data/attributes/groups``.
+  has. A key does not include other (e.g., groups granted later).
 - ``limitedTo`` is optional. The key then only works for these organizations, tasks and datasets, and for what belongs to
   them.
 - ``expiresAt`` is at most one year from now.

@@ -17,7 +17,7 @@ from rest_framework_json_api.serializers import (
 )
 from rest_framework_json_api.views import ModelViewSet
 
-from tira_auth.models import Token
+from tira_auth.models import Token, is_grantable_group
 
 from .._common.resource import Resource
 
@@ -54,9 +54,9 @@ class TokenSerializer(ModelSerializer):
         return token.pk == self.context["request"].auth.pk
 
     def validate_groups(self, value: list[str]) -> list[str]:
-        unknown = set(value) - self.context["request"].user.profile.groups
-        if unknown:
-            raise ValidationError(f"You do not belong to: {', '.join(sorted(unknown))}.")
+        profile_groups = self.context["request"].user.profile.groups
+        if not all(is_grantable_group(group) for group in value) or not set(value) <= profile_groups:
+            raise ValidationError("Invalid groups.")
         return sorted(set(value))
 
     def validate_expires_at(self, value: datetime) -> datetime:

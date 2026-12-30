@@ -56,6 +56,17 @@ class TestTokens(ApiTestCase):
         self.assertEqual(["tira_org_a", "tira_vm_c"], Token.objects.get(name="CI").groups)
         self.assertEqual(["tira_org_a", "tira_vm_c"], response.json()["data"]["attributes"]["groups"])
 
+    def test_a_key_can_only_get_team_organization_and_reviewer_groups(self):
+        login = self.token("admins", "staff", "tira_other", "tira_vm_a", "tira_org_a", "tira_reviewer")
+
+        for groups in [["admins"], ["staff"], ["tira_other"], ["tira_vm_a", "admins"], ["tira_org"], ["Tira_org_a"]]:
+            with self.subTest(groups):
+                response = self.create(login, groups=groups)
+
+                self.assertEqual(400, response.status_code)
+                self.assertEqual("/data/attributes/groups", response.json()["errors"][0]["source"]["pointer"])
+        self.assertEqual(201, self.create(login, groups=["tira_vm_a", "tira_org_a", "tira_reviewer"]).status_code)
+
     def test_a_key_cannot_get_groups_that_its_owner_lacks(self):
         login = self.token("tira_org_a")
 

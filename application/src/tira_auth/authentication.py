@@ -10,7 +10,7 @@ from django.utils import timezone
 from rest_framework import authentication
 from rest_framework.exceptions import AuthenticationFailed
 
-from .models import Profile, Token, User, UserExternalID
+from .models import Profile, Token, User, UserExternalID, is_grantable_group
 
 
 def profile_cache_key(login: UserExternalID) -> str:
@@ -40,7 +40,7 @@ class TokenAuthentication(authentication.TokenAuthentication):
 
         profile = get_profile(token.login)
         if token.groups is not None:  # an API key: never more than it was granted
-            granted = frozenset(token.groups)
+            granted = frozenset(filter(is_grantable_group, token.groups))  # also for keys created before this rule
             profile = replace(profile, groups=granted & profile.groups) if profile else Profile(groups=granted)
         if profile is None:
             raise AuthenticationFailed("Please log in again.")
