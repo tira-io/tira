@@ -150,13 +150,12 @@ def api_key_is_valid():
         from tira.rest_api_client import Client
 
         client = Client()
-        assert client.api_key_is_valid()
+    except Exception:
+        return _fmt.ERROR, "Your TIRA client could not be set up. Please run 'tira-cli login'."
+
+    if client.api_key_is_valid():
         return _fmt.OK, f"You are authenticated against {client.base_url}."
-    except:
-        return (
-            _fmt.ERROR,
-            "Your TIRA client is not authenticated. Please run 'tira-cli login'.",
-        )
+    return _fmt.ERROR, client.api_key_problem_message()
 
 
 def verify_tirex_tracker():

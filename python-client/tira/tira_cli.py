@@ -2622,7 +2622,9 @@ def upload_command(
             return 1
 
     if not dry_run and not anonymous and not api_key_is_valid:
-        msg = "You are not authenticated. Please either pass --anonymous to upload without authentication of run tira-cli login to authenticate."
+        msg = client.api_key_problem_message()
+        if "could not be checked" not in msg:
+            msg = "You are not authenticated. Please either pass --anonymous to upload without authentication or run tira-cli login to authenticate."
         print(fmt_message(msg, _fmt.ERROR))
         return 1
 

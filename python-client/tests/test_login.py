@@ -7,7 +7,7 @@ import requests
 
 from tira import tira_cli
 from tira.rest_api_client import Client
-from tira.tira_client import InvalidApiKeyError
+from tira.tira_client import InvalidApiKeyError, ServerNotReachableError
 from tira.token_info import token_as_json, token_as_text
 
 SECRET = "secret-key-that-must-not-be-printed"
@@ -92,6 +92,22 @@ def test_a_key_that_the_server_does_not_accept_is_invalid(cache):
         assert not client.api_key_is_valid()
         with pytest.raises(ValueError):
             client.fail_if_api_key_is_invalid()
+
+
+def test_an_unreachable_server_does_not_make_a_key_invalid(cache):
+    client = Client(api_key=SECRET, tira_cache_dir=cache)
+
+    for failure in [{"side_effect": requests.ConnectionError("offline")}, {"return_value": Response(503)}]:
+        with patch("requests.get", **failure):
+            assert not client.api_key_is_valid()
+            assert "could not be checked" in client.api_key_problem_message()
+            assert SECRET not in client.api_key_problem_message()
+            with pytest.raises(ServerNotReachableError):
+                client.fail_if_api_key_is_invalid()
+
+    with patch("requests.get", return_value=Response(401)):
+        assert not client.api_key_is_valid()
+        assert "tira-cli login" in client.api_key_problem_message()
 
 
 def test_without_a_key_the_server_is_not_asked(cache):

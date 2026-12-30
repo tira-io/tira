@@ -92,14 +92,24 @@ class TiraClient(ABC):
         if self.api_key_already_checked:
             return True
 
+        self.api_key_problem: "Optional[Exception]" = None
         try:
             token = self.current_token()
-        except Exception:
+        except Exception as e:
+            self.api_key_problem = e
             return False
 
         self.api_user_name = token["owner"]
         self.api_key_already_checked = True
         return True
+
+    def api_key_problem_message(self) -> str:
+        """Why the last `api_key_is_valid()` returned False: a server that does not answer says nothing about the
+        key."""
+        problem = getattr(self, "api_key_problem", None)
+        if isinstance(problem, ServerNotReachableError):
+            return f"The api key could not be checked, so it is not known to be invalid: {problem}"
+        return "You are not authenticated. Please run 'tira-cli login'."
 
     def fail_if_api_key_is_invalid(self) -> None:
         if not self.api_key_is_valid():
