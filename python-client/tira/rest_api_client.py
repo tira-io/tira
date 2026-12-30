@@ -1355,6 +1355,12 @@ class Client(TiraClient):
                     shutil.move(src_dir / uuid, src_dir / "output")
                     return
                 if status_code < 200 or status_code >= 300:
+                    if status_code in (401, 403, 405):
+                        raise PermissionError(
+                            f"No access to {url} (HTTP {status_code}). The api key in use has no right to download this "
+                            "data: only public data, or data of your organizer, can be downloaded. Use `tira-cli login` "
+                            "with a key that has access."
+                        )
                     raise ValueError(f"Got non 200 status code {status_code} for {url}.")
 
                 response_content = io.BytesIO()
@@ -1380,6 +1386,8 @@ class Client(TiraClient):
                     print("Download finished: ", target_dir)
 
                 return
+            except PermissionError:
+                raise
             except Exception as e:
                 sleep_time = randint(1, self.failsave_max_delay)
                 print(f"Code: {status_code}")

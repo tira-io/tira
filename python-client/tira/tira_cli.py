@@ -2339,7 +2339,11 @@ def download_command(
     elif all_submissions:
         ret = client.download_all_submissions(dataset, output, repackage, all_evaluations=all_evaluations)
     else:
-        ret = client.download_dataset(None, dataset, truths)
+        try:
+            ret = client.download_dataset(None, dataset, truths)
+        except PermissionError as e:
+            print(e, file=sys.stderr)
+            return 1
 
     print(ret)
     return 0

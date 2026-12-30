@@ -1,6 +1,6 @@
 import json
 from datetime import datetime, timedelta, timezone
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
@@ -217,3 +217,29 @@ def test_a_key_that_expires_soon_is_flagged():
     assert "in 2 days" in soon and "Warning" in soon
     assert "less than a minute" in short and "Warning" in short
     assert "expiresInSeconds" in token_as_json("https://api.tira.io", token(), now)
+
+
+@pytest.mark.parametrize("status", [401, 403, 405])
+def test_a_refused_download_fails_once_with_a_clear_message(cache, status):
+    client = Client(api_key=SECRET, tira_cache_dir=cache)
+
+    with patch("requests.get", return_value=MagicMock(status_code=status, headers={})) as get, patch(
+        "tira.rest_api_client.redirects"
+    ) as redirects:
+        client.get_dataset = lambda _: None
+        redirects.return_value = {"urls": ["https://api.tira.io/data-download/test/input-/d.zip"]}
+        with pytest.raises(PermissionError, match=f"HTTP {status}"):
+            client.download_dataset(None, "d")
+
+    assert 1 == get.call_count
+
+
+def test_the_download_command_prints_the_refusal_and_fails(cache, capsys):
+    error = PermissionError("No access to the dataset (HTTP 405).")
+
+    with patch.dict("os.environ", {"TIRA_CACHE_DIR": cache}), patch(
+        "sys.argv", ["tira-cli", "download", "--dataset", "d"]
+    ), patch.object(Client, "download_dataset", side_effect=error):
+        assert 1 == tira_cli.main()
+
+    assert "No access to the dataset (HTTP 405)." in capsys.readouterr().err
