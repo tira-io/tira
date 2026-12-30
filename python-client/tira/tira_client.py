@@ -20,6 +20,14 @@ if TYPE_CHECKING:
 # .. todo:: this file needs further documentation
 
 
+class InvalidApiKeyError(ValueError):
+    """There is no api key, or the server does not accept it, e.g., because it expired or was revoked."""
+
+
+class ServerNotReachableError(ConnectionError):
+    """The server did not answer, so nothing is known about the api key."""
+
+
 class TiraClient(ABC):
     def all_datasets(self) -> "pd.DataFrame":
         pass
@@ -76,46 +84,27 @@ class TiraClient(ABC):
     ) -> Dict:
         raise ValueError("ToDo: Implement")
 
+    def current_token(self) -> "Dict[str, Any]":
+        """The attributes of the api key in use (name, scopes, expiresAt, owner, ...) as the server knows them."""
+        raise ValueError("ToDo: Implement")
+
     def api_key_is_valid(self) -> bool:
         if self.api_key_already_checked:
             return True
 
         try:
-            role = self.json_response("/api/role")
-        except:
+            token = self.current_token()
+        except Exception:
             return False
 
-        if (
-            (self.api_user_name is None or self.api_user_name == "no-api-key-user")
-            and role
-            and "context" in role
-            and "user_id" in role["context"]
-            and role["context"]["user_id"]
-        ):
-            self.api_user_name = role["context"]["user_id"]
-
-        ret = (
-            role
-            and "status" in role
-            and "role" in role
-            and "csrf" in role
-            and role["csrf"]
-            and 0 == role["status"]
-            and "user_id" in role["context"]
-            and role["context"]["user_id"]
-            and "role" in role["context"]
-            and role["context"]["role"]
-            and "guest" != role["context"]["role"]
-        )
-
-        if ret:
-            self.api_key_already_checked = True
-        return ret
+        self.api_user_name = token["owner"]
+        self.api_key_already_checked = True
+        return True
 
     def fail_if_api_key_is_invalid(self) -> None:
         if not self.api_key_is_valid():
-            role = self.json_response("/api/role")
-            raise ValueError("It seems like the api key is invalid. Got: ", role)
+            self.current_token()  # raises why
+            raise InvalidApiKeyError("It seems like the api key is invalid.")
 
     def get_run_execution_or_none(self, approach, dataset, previous_stage_run_id=None) -> "Optional[dict[str, str]]":
         # .. todo:: typehint

@@ -2,8 +2,10 @@
 import argparse
 import collections
 import itertools
+import json
 import logging
 import shutil
+import sys
 import time
 from pathlib import Path
 from platform import python_version
@@ -24,7 +26,9 @@ from tira.io_utils import (
 )
 from tira.rest_api_client import Client as RestClient
 from tira.rest_api_client import RunSoftwareError
+from tira.tira_client import InvalidApiKeyError, ServerNotReachableError
 from tira.tira_run import guess_dataset, guess_system_details, guess_vm_id_of_user
+from tira.token_info import token_as_json, token_as_text
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -464,7 +468,18 @@ def setup_download_command(parser: argparse.ArgumentParser) -> None:
 
 def setup_login_command(parser: argparse.ArgumentParser) -> None:
     setup_logging_args(parser)
-    parser.add_argument("--token", required=True, default=None, help="The token to login to the server.")
+    parser.add_argument(
+        "--token",
+        required=False,
+        default=None,
+        help="The api key to login to the server. Without it, the stored key is checked and described.",
+    )
+    parser.add_argument(
+        "--json",
+        dest="as_json",
+        action="store_true",
+        help="Print what is known about the key as json, for scripts.",
+    )
     parser.add_argument(
         "--print-docker-auth",
         required=False,
@@ -2346,9 +2361,18 @@ def download_command(
     return 0
 
 
-def login_command(token: str, print_docker_auth: bool, **kwargs) -> int:
-    client: "RestClient" = RestClient(api_key="no-api-key")
-    client.login(token)
+def login_command(token: "Optional[str]", print_docker_auth: bool, as_json: bool = False, **kwargs) -> int:
+    client: "RestClient" = RestClient(api_key="no-api-key") if token else RestClient()
+    try:
+        details = client.login(token) if token else client.current_token()
+    except (InvalidApiKeyError, ServerNotReachableError) as e:
+        if as_json:
+            print(json.dumps({"server": client.base_url, "valid": False, "reason": str(e)}))
+        else:
+            print(f"{e}" + (" The stored key was not changed." if token else ""), file=sys.stderr)
+        return 1 if isinstance(e, InvalidApiKeyError) else 2
+
+    print(token_as_json(client.base_url, details) if as_json else token_as_text(client.base_url, details))
     if print_docker_auth:
         print(client.local_execution.docker_client_is_authenticated())
     return 0

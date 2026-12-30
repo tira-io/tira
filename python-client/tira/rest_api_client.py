@@ -35,7 +35,7 @@ from tira.tira_redirects import (
 )
 from tira.trectools_integration import TrecToolsIntegration
 
-from .tira_client import TiraClient
+from .tira_client import InvalidApiKeyError, ServerNotReachableError, TiraClient
 
 
 class RunSoftwareError(RuntimeError):
@@ -122,8 +122,9 @@ class Client(TiraClient):
                     self.logged.add("load_settings")
                 self._settings = {"api_key": "no-api-key", "api_user_name": "no-api-key-user"}
 
-            if "base_url" not in self._settings:
-                self._settings["base_url"] = "https://www.tira.io"
+            # www.tira.io is the web UI now; the API is api.tira.io
+            if self._settings.get("base_url", "").rstrip("/") in ("", "https://www.tira.io"):
+                self._settings["base_url"] = "https://api.tira.io"
             if "base_url_api" not in self._settings:
                 self._settings["base_url_api"] = "https://api.tira.io"
             if "archive_base_url" not in self._settings:
@@ -1386,15 +1387,40 @@ class Client(TiraClient):
                 url = mirror_url(url)
                 time.sleep(sleep_time)
 
-    def login(self, token: str) -> None:
-        self.api_key = token
+    def current_token(self) -> "Dict[str, Any]":
+        """Ask the server about the api key in use, without caching: its attributes (name, scopes, expiresAt, owner,
+        ...) and its id."""
+        if not self.api_key or self.api_key == "no-api-key":
+            raise InvalidApiKeyError("There is no api key. Create one at https://www.tira.io/api-keys.")
 
-        if not self.api_key_is_valid():
-            msg = f"The api key {token} is not valid"
-            print(msg)
-            raise ValueError(msg)
+        url = f"{self.base_url}/v1/tokens/current"
+        headers = {"Accept": "application/vnd.api+json", **self.authentication_headers()}
+        try:
+            response = requests.get(url, headers=headers, verify=self.verify, timeout=30)
+        except requests.RequestException as e:
+            raise ServerNotReachableError(f"{self.base_url} did not answer: {e}") from e
+
+        if response.status_code == 401:
+            raise InvalidApiKeyError("The server does not accept the api key. It is invalid, expired, or was revoked.")
+        if response.status_code != 200:
+            raise ServerNotReachableError(f"{self.base_url} answered with status {response.status_code} for {url}.")
+
+        data = response.json()["data"]
+        return {"id": data["id"], **data["attributes"]}
+
+    def login(self, token: str) -> "Dict[str, Any]":
+        """Store the api key if the server accepts it, and return what the server knows about it."""
+        previous = self.api_key
+        self.api_key = token
+        self.api_key_already_checked = False
+        try:
+            details = self.current_token()
+        except Exception:
+            self.api_key = previous
+            raise
 
         self.update_settings("api_key", token)
+        return details
 
     def get_authentication_cookie(self, user, password):
         resp = requests.get(f"{self.base_url}/session/csrf", headers={"x-requested-with": "XMLHttpRequest"})
@@ -1415,11 +1441,9 @@ class Client(TiraClient):
 
         if not url or not url.startswith(self.load_settings()["archive_base_url"]):
             if self.api_key != "no-api-key":
-                ret["Api-Key"] = self.api_key
-                if url and "api/role" not in url:
+                ret["Authorization"] = f"Bearer {self.api_key}"
+                if url and "/v1/tokens/current" not in url:
                     self.fail_if_api_key_is_invalid()
-            if self.api_user_name != "no-api-key-user":
-                ret["Api-Username"] = self.api_user_name
 
         if "Header" in self.load_settings():
             for k, v in self.load_settings()["Header"].items():
