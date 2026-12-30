@@ -1,9 +1,14 @@
+import os
+
 from django.conf import settings
 from django.core.cache import cache
 
 from tira_app.model import Dataset, DockerSoftware, Review, Run, Task, Upload, VirtualMachine
 
 from .utils import ApiTestCase
+
+# The Disraptor proxy sets it on all requests to the legacy API
+PROXY = {"X-Disraptor-App-Secret-Key": os.environ["DISRAPTOR_APP_SECRET_KEY"]}
 
 
 class TestServerInfo(ApiTestCase):
@@ -64,7 +69,7 @@ class TestServerInfo(ApiTestCase):
     def test_the_legacy_api_is_not_open_to_other_websites(self):
         for url, is_open in [("/v1/organizations", True), ("/v1/datasets/all", False), ("/v1/systems/all", False)]:
             with self.subTest(url):
-                response = self.client.get(url, headers={"Origin": "https://other.example"})
+                response = self.client.get(url, headers={"Origin": "https://other.example", **PROXY})
                 self.assertEqual(200, response.status_code)
                 self.assertEqual(is_open, "Access-Control-Allow-Origin" in response.headers)
 

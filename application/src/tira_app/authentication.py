@@ -1,3 +1,4 @@
+import hmac
 import json
 import logging
 import os
@@ -5,8 +6,9 @@ from functools import wraps
 from typing import TYPE_CHECKING, NamedTuple
 
 from django.contrib.auth.models import AnonymousUser
-from django.http import HttpRequest, HttpResponseNotAllowed
-from rest_framework import authentication
+from django.core.exceptions import PermissionDenied
+from django.http import HttpRequest
+from rest_framework import authentication, exceptions
 from slugify import slugify
 
 from . import tira_model as model
@@ -133,13 +135,19 @@ class Authentication(object):
         return task is not None and "organizer_id" in task and task["organizer_id"] in organizer_ids
 
 
+def disraptor_secret_is_valid(provided: "Optional[str]") -> bool:
+    """Whether the request knows the secret of Disraptor. Without a configured secret, nobody does (fails closed)."""
+    secret = os.getenv("DISRAPTOR_APP_SECRET_KEY")
+    if not secret or not provided:
+        return False
+    return hmac.compare_digest(provided.encode(), secret.encode())
+
+
 def check_disraptor_token(func):
     @wraps(func)
     def func_wrapper(auth, request, *args, **kwargs):
-        _DISRAPTOR_APP_SECRET_KEY = os.getenv("DISRAPTOR_APP_SECRET_KEY")
-
-        if not request.headers.get("X-Disraptor-App-Secret-Key", None) == _DISRAPTOR_APP_SECRET_KEY:
-            return HttpResponseNotAllowed("Access forbidden.")
+        if not disraptor_secret_is_valid(request.headers.get("X-Disraptor-App-Secret-Key", None)):
+            raise PermissionDenied("Access forbidden.")
 
         return func(auth, request, *args, **kwargs)
 
@@ -481,8 +489,6 @@ auth: "DisraptorAuthentication" = Authentication(authentication_source="disrapto
 Trusted Header Authentication implementation to integrate with Django
 """
 
-_DISRAPTOR_APP_SECRET_KEY = os.getenv("DISRAPTOR_APP_SECRET_KEY")
-
 
 class User(NamedTuple):
     username: str
@@ -530,8 +536,8 @@ class TiraUser(AnonymousUser):
 class TrustedHeaderAuthentication(authentication.BaseAuthentication):
 
     def authenticate(self, request) -> tuple[User, None]:
-        if not request.headers.get("X-Disraptor-App-Secret-Key", None) == _DISRAPTOR_APP_SECRET_KEY:
-            return HttpResponseNotAllowed("Access forbidden.")
+        if not disraptor_secret_is_valid(request.headers.get("X-Disraptor-App-Secret-Key", None)):
+            raise exceptions.AuthenticationFailed("Access forbidden.")
         username = request.headers.get("X-Disraptor-User")
         groups = request.headers.get("X-Disraptor-Groups")
         grouplist = [] if not groups else groups.split(",")
