@@ -66,12 +66,24 @@ class TestServerInfo(ApiTestCase):
 
         self.assertEqual(2, self.client.get("/info").json()["publicSystemCount"])
 
-    def test_the_legacy_api_is_not_open_to_other_websites(self):
-        for url, is_open in [("/v1/organizations", True), ("/v1/datasets/all", False), ("/v1/systems/all", False)]:
+    def test_the_legacy_api_is_open_to_other_websites_that_send_a_token(self):
+        for url in ["/v1/organizations", "/v1/datasets/all", "/v1/systems/all", "/api/role", "/api/task-list"]:
             with self.subTest(url):
                 response = self.client.get(url, headers={"Origin": "https://other.example", **PROXY})
                 self.assertEqual(200, response.status_code)
-                self.assertEqual(is_open, "Access-Control-Allow-Origin" in response.headers)
+                self.assertEqual("*", response.headers["Access-Control-Allow-Origin"])
+                self.assertNotIn("Access-Control-Allow-Credentials", response.headers)
+
+                preflight = self.client.options(
+                    url,
+                    headers={
+                        "Origin": "https://other.example",
+                        "Access-Control-Request-Method": "POST",
+                        "Access-Control-Request-Headers": "authorization",
+                    },
+                )
+                self.assertEqual(200, preflight.status_code)
+                self.assertIn("authorization", preflight.headers["Access-Control-Allow-Headers"])
 
     def test_other_websites_can_read_them(self):
         for url in ["/info", "/.well-known/tira-configuration"]:
