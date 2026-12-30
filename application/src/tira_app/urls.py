@@ -224,7 +224,6 @@ urlpatterns: list[Union[URLResolver, URLPattern]] = [
         vm_api.get_software_submission_git_repository,
         name="get_software_submission_git_repository",
     ),
-    path("api/token/<str:vm_id>", vm_api.get_token, name="get_token"),
     path(
         "api/import-submission/<str:task_id>/<str:vm_id>/<str:submission_type>/<str:s_id>",
         data_api.import_submission,

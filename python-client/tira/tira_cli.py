@@ -556,12 +556,6 @@ def setup_dataset_submission_command(parser: argparse.ArgumentParser) -> None:
     parser.set_defaults(executable=dataset_submission_command)
 
 
-def admin_verify_tokens(task: list[str], **kwargs) -> int:
-    client: "TiraClient" = RestClient()
-    _ = client._admin_verify_tokens(task, skip_without_token=False)
-    return 0
-
-
 def admin_export_registrations(task: list[str], **kwargs) -> int:
     client: "TiraClient" = RestClient()
     ret = set()
@@ -1426,16 +1420,6 @@ def setup_admin_command(parser: argparse.ArgumentParser) -> None:
         help="Do not upload the review to TIRA (reviews that need a human review are uploaded too, with that verdict).",
     )
     review_software.set_defaults(executable=admin_review_software)
-
-    v_parser = subparsers.add_parser("verify-tokens", help="Batch-verify authentication tokens for a task")
-    v_parser.add_argument(
-        "--task",
-        required=True,
-        nargs="+",
-        default=[],
-        help="The task(s) on which all authentications should be verified.",
-    )
-    v_parser.set_defaults(executable=admin_verify_tokens)
 
     export_registrations = subparsers.add_parser("export-registrations", help="export all registrations")
     export_registrations.add_argument(

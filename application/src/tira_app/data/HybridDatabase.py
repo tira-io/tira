@@ -718,17 +718,6 @@ class HybridDatabase(object):
     def get_upload(self, task_id: str, vm_id: str, upload_id: str) -> "dict[str, Any]":
         return self.upload_to_dict(modeldb.Upload.objects.get(vm__vm_id=vm_id, id=upload_id), vm_id)
 
-    def get_discourse_token_for_user(self, vm_id: str) -> "Optional[str]":
-        try:
-            return modeldb.DiscourseTokenForUser.objects.get(vm_id__vm_id=vm_id).token
-        except Exception:
-            return None
-
-    def create_discourse_token_for_user(self, vm_id: str, discourse_api_key: str) -> None:
-        modeldb.DiscourseTokenForUser.objects.create(
-            vm_id=modeldb.VirtualMachine.objects.get(vm_id=vm_id), token=discourse_api_key
-        )
-
     @overload
     @staticmethod
     def get_uploads(task_id: str, vm_id: str, return_names_only: "Literal[True]" = True) -> "list[dict[str, Any]]": ...

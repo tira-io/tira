@@ -234,27 +234,6 @@ def github_user_exists(user_name: str) -> bool:
     return g.git_user_exists(user_name)
 
 
-def get_discourse_token_for_user(vm_id: str, disraptor_user: str) -> "Optional[str]":
-    ret = model.get_discourse_token_for_user(vm_id)
-    if ret:
-        return ret
-
-    discourse_client = discourse_api_client()
-    members = [
-        i["username"]
-        for i in json.loads(discourse_client._get(f"groups/tira_vm_{vm_id}/members.json").content)["members"]
-    ]
-
-    user_for_group = disraptor_user if disraptor_user in members else members[0]
-
-    disraptor_description = user_for_group + "-repo-" + vm_id
-    discourse_api_key = discourse_client.generate_api_key(user_for_group, disraptor_description)
-
-    model.create_discourse_token_for_user(vm_id, discourse_api_key)
-
-    return model.get_discourse_token_for_user(vm_id)
-
-
 def get_submission_git_repo(
     vm_id: str,
     task_id: str,
