@@ -706,7 +706,11 @@ class TiraClient(ABC):
         print_message(f"The dataset {dataset_id} is available locally.", _fmt.OK)
 
         if not dry_run:
-            from tira.io_utils import verify_images_are_in_correct_format, verify_images_can_be_build_and_pushed
+            from tira.io_utils import (
+                NO_CODE_SUBMISSION,
+                verify_images_are_in_correct_format,
+                verify_images_can_be_build_and_pushed,
+            )
 
             specific_help = (
                 "\n\n\tIt seems like your installation produces images that are not compatible with the TIRA cluster."
@@ -717,7 +721,8 @@ class TiraClient(ABC):
             lvl, message = verify_images_can_be_build_and_pushed(task_id, user_id)
 
             if lvl != _fmt.OK:
-                message += "\n\n\tIt seems like you must run 'tira-cli login --token TOKEN' first"
+                if not message.startswith(NO_CODE_SUBMISSION):
+                    message += "\n\n\tIt seems like you must run 'tira-cli login --token TOKEN' first"
                 print(message)
                 raise ValueError(message)
             else:

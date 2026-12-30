@@ -189,6 +189,9 @@ def verify_tirex_tracker():
     )
 
 
+NO_CODE_SUBMISSION = "Code submissions are not enabled for the task"
+
+
 def verify_images_can_be_build_and_pushed(
     task: "Optional[str]" = None, team: "Optional[str]" = None
 ) -> tuple[FormatMsgType, str]:
@@ -214,6 +217,10 @@ def verify_images_can_be_build_and_pushed(
             msg += "\n  " + str(metadata["message"])
 
         return _fmt.ERROR, msg
+
+    # Only tasks with a git pipeline (featured tasks) give out credentials for the docker registry.
+    if not isinstance(metadata.get("context", {}).get("docker"), dict):
+        return _fmt.ERROR, f"{NO_CODE_SUBMISSION} {task}. Please ask the organizers of the task to enable them."
 
     docker_file = Path(temporary_directory()) / "Dockerfile"
     (docker_file.parent / "example-file").write_text(str(uuid.uuid4()))

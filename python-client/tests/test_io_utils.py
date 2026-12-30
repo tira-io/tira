@@ -114,7 +114,7 @@ class TestIoUtils(unittest.TestCase):
 
     def test_verify_images_uses_fully_qualified_base_image(self):
         tira = Mock()
-        tira.metadata_for_task.return_value = {"status": 0}
+        tira.metadata_for_task.return_value = {"status": 0, "context": {"docker": {}}}
         tira.docker_registry.return_value = "registry.example.org"
         tira.local_execution.push_image.return_value = "registry.example.org/test-image"
 
@@ -131,6 +131,21 @@ class TestIoUtils(unittest.TestCase):
 
         self.assertEqual((_fmt.OK, "Images can be uploaded for team team."), actual)
         self.assertIn("FROM docker.io/bash:alpine3.16", docker_file_contents)
+
+    def test_verify_images_explains_that_a_task_without_code_submissions_has_no_registry(self):
+        tira = Mock()
+        tira.metadata_for_task.return_value = {"status": 0, "context": {"docker": False}}
+
+        with (
+            patch("tira.io_utils.api_key_is_valid", return_value=(_fmt.OK, "authenticated")),
+            patch("tira.io_utils.verify_docker_installation", return_value=(_fmt.OK, "Podman is installed.")),
+            patch("tira.rest_api_client.Client", return_value=tira),
+        ):
+            status, msg = verify_images_can_be_build_and_pushed("task", "team")
+
+        self.assertEqual(_fmt.ERROR, status)
+        self.assertIn("Code submissions are not enabled for the task task", msg)
+        tira.local_execution.build_docker_image.assert_not_called()
 
     def test_verify_tira_installation_local_only_skips_remote_checks(self):
         with (
