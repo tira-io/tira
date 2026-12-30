@@ -514,7 +514,10 @@ def add_registration(request: "HttpRequest", context: "Context", task_id: str, v
         model.add_registration(data)
 
         context["created_group"] = auth.create_docker_group(data["group"], data["initial_owner"])
-        auth.notify_organizers_of_new_participants(data, task_id)
+        try:
+            auth.notify_organizers_of_new_participants(data, task_id)
+        except Exception as e:  # the team is registered; a failed message must not make a retry impossible
+            logger.exception(e)
 
         context["user_is_registered"] = True
         context["vm_id"] = data["group"]

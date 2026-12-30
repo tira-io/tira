@@ -125,8 +125,28 @@ def load_refresh_timestamp_for_cache_key(cache: BaseCache, key: str) -> datetime
     return datetime.datetime.now()
 
 
+class ForumClient(DiscourseApiClient):
+    def write_message(self, title: str, message: str, target_recipients: str) -> None:
+        # The inherited method sends Python's "False", which Discourse reads as true. A message to a group is then
+        # refused as a warning to several users.
+        data = {
+            "raw": message,
+            "title": title,
+            "unlist_topic": "false",
+            "is_warning": "false",
+            "archetype": "private_message",
+            "target_recipients": target_recipients,
+            "draft_key": "new_private_message",
+        }
+        answer = json.loads(
+            self._post("posts", data, {"Content-Type": "application/x-www-form-urlencoded"}).text  # type: ignore
+        )
+        if "error" in answer or "errors" in answer or "id" not in answer:
+            raise ValueError(f"Could not write message to group. Got {answer}")
+
+
 def discourse_api_client() -> DiscourseApiClient:
-    return DiscourseApiClient(url=settings.DISCOURSE_API_URL, api_key=settings.DISRAPTOR_API_KEY)
+    return ForumClient(url=settings.DISCOURSE_API_URL, api_key=settings.DISRAPTOR_API_KEY)
 
 
 def tira_run_command(image: str, command: str, task_id: str) -> str:
