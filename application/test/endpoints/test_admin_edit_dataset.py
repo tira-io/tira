@@ -1,13 +1,12 @@
 import json
-import os
 
-from django.test import TestCase
+from legacy_auth_helpers import LegacyTokenTestCase
 from utils_for_testing import set_up_tira_environment
 
 import tira_app.model as modeldb
 
 
-class TestAdminEditDataset(TestCase):
+class TestAdminEditDataset(LegacyTokenTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -22,6 +21,7 @@ class TestAdminEditDataset(TestCase):
         cls.dataset_id = dataset.dataset_id
 
     def setUp(self):
+        super().setUp()
         self.url = f"/tira-admin/edit-dataset/{self.dataset_id}"
 
     def _post(self, **kwargs):
@@ -39,13 +39,12 @@ class TestAdminEditDataset(TestCase):
             "upload_name": "predictions.jsonl",
             **kwargs,
         }
-        response = self.client.post(
+        response = self.send(
+            "POST",
             self.url,
-            json.dumps(body),
+            self.token(["tira_reviewer"], key=True).key,
+            data=json.dumps(body),
             content_type="application/json",
-            HTTP_X_DISRAPTOR_APP_SECRET_KEY=os.getenv("DISRAPTOR_APP_SECRET_KEY"),
-            HTTP_X_DISRAPTOR_USER="ignored-user.",
-            HTTP_X_DISRAPTOR_GROUPS="tira_reviewer",
         )
         return json.loads(response.content)
 
