@@ -62,6 +62,16 @@ class IsOrganizer(BasePermission):
         return obj.organizer_id in get_organizations(request.user)
 
 
+class IsTeamMember(BasePermission):
+    """Members of the team that an object belongs to. The object needs a `team_name`."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return bool(get_teams(request.user))
+
+    def has_object_permission(self, request: Request, view: APIView, obj: Model) -> bool:
+        return obj.team_name in get_teams(request.user)
+
+
 class HasScope(BasePermission):
     """Restricts tokens to their scopes, e.g. `tasks:read`. A login has `ANY_SCOPE` instead."""
 

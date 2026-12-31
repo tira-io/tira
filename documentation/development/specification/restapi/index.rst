@@ -22,6 +22,9 @@ Endpoint                Methods                 Who may use it
 ======================  ======================  ================================================================
 ``/v1/organizations``   GET, POST, PATCH,       Everyone can read. Admins can do everything else, and organizers
                         DELETE                  can change their own organization.
+``/v1/registrations``   GET, PATCH              Members of a team read and change what the team gave when it
+                                                registered (``id`` is the team name and cannot be changed).
+                                                Admins can do so for all teams.
 ``/v1/tasks``           GET, POST, PATCH        Everyone can read. Admins and organizers can create and change
                                                 tasks, organizers only those of their own organization.
 ``/v1/datasets``        GET                     Everyone, but only admins and the organizers of its task see a

@@ -791,6 +791,7 @@ class Registration(models.Model):
     team_members = models.CharField(max_length=500, null=True, default=None)
     registered_on_task = models.ForeignKey(Task, on_delete=models.RESTRICT, null=True, default=None)
     name = models.CharField(max_length=150, null=True, default=None)
+    display_name = models.CharField(max_length=150, null=True, default=None)  # changeable; team_name is the id
     email = models.CharField(max_length=150, null=True, default=None)
     affiliation = models.CharField(max_length=150, null=True, default=None)
     country = models.CharField(max_length=150, null=True, default=None)

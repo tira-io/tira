@@ -1,0 +1,52 @@
+from tira_app.model import Registration
+
+from .utils import ApiTestCase
+
+
+class TestRegistrations(ApiTestCase):
+    def setUp(self):
+        super().setUp()
+        for team in ["a", "b"]:
+            Registration.objects.create(team_name=team, initial_owner="jane", email=f"{team}@a.example")
+
+    def rename(self, token=None, team="a", attributes=None):
+        data = {"type": "registrations", "id": team, "attributes": attributes or {"display-name": "New"}}
+        return self.send("PATCH", f"registrations/{team}", token, data)
+
+    def test_who_can_read_a_registration(self):
+        for expected, token in {
+            "guest": (401, None),
+            "member of the team": (200, self.token("tira_vm_a")),
+            "member of another team": (404, self.token("tira_vm_b")),
+            "organizer": (403, self.token("tira_org_a")),
+            "admin": (200, self.token("admins")),
+        }.values():
+            with self.subTest(expected=expected, token=token):
+                self.assertEqual(expected, self.send("GET", "registrations/a", token).status_code)
+
+    def test_members_only_list_their_own_teams(self):
+        response = self.send("GET", "registrations", self.token("tira_vm_a"))
+
+        self.assertEqual(["a"], [registration["id"] for registration in response.json()["data"]])
+
+    def test_members_can_change_their_registration_but_not_the_id(self):
+        self.assertEqual(200, self.rename(self.token("tira_vm_a")).status_code)
+        self.assertEqual(404, self.rename(self.token("tira_vm_b")).status_code)
+        self.rename(
+            self.token("tira_vm_a"), attributes={"display-name": "Team A", "country": "DE", "members": "Jo\nAl"}
+        )
+
+        registration = Registration.objects.get(pk="a")
+        self.assertEqual(
+            ("Team A", "DE", "Jo\nAl"), (registration.display_name, registration.country, registration.team_members)
+        )
+
+        data = {"type": "registrations", "id": "b", "attributes": {"display-name": "Stolen"}}
+        self.assertEqual(409, self.send("PATCH", "registrations/a", self.token("tira_vm_a"), data).status_code)
+        self.assertEqual(None, Registration.objects.get(pk="b").display_name)
+
+    def test_registrations_cannot_be_created_or_deleted(self):
+        token = self.token("admins")
+
+        self.assertEqual(405, self.send("DELETE", "registrations/a", token).status_code)
+        self.assertEqual(405, self.send("POST", "registrations", token, {"type": "registrations"}).status_code)
