@@ -72,6 +72,26 @@ class TestReleaseForUsers(TestCase):
         modeldb.DockerSoftwareReview.objects.create(docker_software=software, code_review="rejected")
         self.assertFalse(self._released(software))
 
+    def test_software_dict_shows_the_human_review_and_its_comment_to_the_team(self):
+        from tira_app.data.HybridDatabase import HybridDatabase
+
+        vm = modeldb.VirtualMachine.objects.get(vm_id="PARTICIPANT-FOR-TEST-1")
+        task = modeldb.Task.objects.get(task_id="shared-task-1")
+        software = modeldb.DockerSoftware.objects.create(display_name="human", vm=vm, task=task)
+        to_dict = HybridDatabase()._docker_software_to_dict
+        fresh = lambda: modeldb.DockerSoftware.objects.get(pk=software.pk)  # noqa: E731
+        self.assertEqual(("pending", "pending"), self._reviews(to_dict(fresh())))
+        modeldb.DockerSoftwareReview.objects.create(
+            docker_software=software, code_review="approved", execution_review="rejected", comment="internal"
+        )
+        result = to_dict(fresh())
+        self.assertEqual(("approved", "rejected"), self._reviews(result))
+        self.assertEqual("internal", result["review_comment"])
+
+    @staticmethod
+    def _reviews(software):
+        return software["code_review"], software["execution_review"]
+
 
 class TestSoftwareToReview(TestCase):
     def test_only_software_that_is_not_released_is_listed(self):

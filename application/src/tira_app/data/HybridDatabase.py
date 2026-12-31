@@ -819,6 +819,7 @@ class HybridDatabase(object):
                 "metadata_has_notebook": ds.try_run_metadata.metadata_has_notebook,
             }
 
+        human_review = getattr(ds, "review", None)
         return {
             "docker_software_id": ds.docker_software_id,
             "display_name": ds.display_name,
@@ -850,6 +851,9 @@ class HybridDatabase(object):
             "cache_behaviour": ds.cache_behaviour,
             "mount_config": ds.get_mount_config(),
             "released_for_users": ds.is_released_for_users(),
+            "code_review": human_review.code_review if human_review else "pending",
+            "execution_review": human_review.execution_review if human_review else "pending",
+            "review_comment": human_review.comment if human_review else "",
             "try_run_metadata": try_run_metadata,
             "metadata": ds.get_metadata(),
         }
