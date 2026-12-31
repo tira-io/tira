@@ -960,6 +960,8 @@ class TiraClient(ABC):
                 f"Your code submission is available in TIRA as {upload['display_name']}.",
                 _fmt.OK,
             )
+            if upload.get("docker_software_id") is not None:
+                print(f"  URL: {self.code_submission_url(task_id, user_id, upload['docker_software_id'])}")
 
         return {
             "code": zipped_code,
@@ -968,6 +970,14 @@ class TiraClient(ABC):
             "active_branch": active_branch,
             "image": docker_tag,
         }
+
+    def code_submission_url(self, task_id: str, team: str, docker_software_id: "Union[int, str]") -> str:
+        """The page of a code submission in the web UI of TIRA."""
+        base_url = str(getattr(self, "base_url", None) or "https://www.tira.io").rstrip("/")
+        # The API of TIRA is on a different host than its web UI.
+        if base_url == "https://api.tira.io":
+            base_url = "https://www.tira.io"
+        return f"{base_url}/tasks/{task_id}/submissions/{team}/code?software={docker_software_id}"
 
     def submit_dataset(
         self,

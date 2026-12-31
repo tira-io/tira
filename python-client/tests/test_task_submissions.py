@@ -308,7 +308,7 @@ def _submit_code_with_mocks(
     client.local_execution = MagicMock()
     client.local_execution.extract_entrypoint.return_value = "some-command"
     client.upload_run_anonymous = MagicMock(return_value={"uuid": "some-uuid"})
-    client.add_docker_software = MagicMock(return_value={"display_name": "some-software"})
+    client.add_docker_software = MagicMock(return_value={"display_name": "some-software", "docker_software_id": 5120})
 
     with patch("tira.tira_run.guess_vm_id_of_user", return_value="team-1"), patch(
         "tira.io_utils.verify_images_can_be_build_and_pushed", return_value=(_fmt.OK, "ok")
@@ -334,6 +334,27 @@ def _submit_code_with_mocks(
         )
 
     return client
+
+
+class TestCodeSubmissionUrl(unittest.TestCase):
+    def test_deep_link_is_printed_after_the_submission(self):
+        import io
+        from contextlib import redirect_stdout
+
+        with tempfile.TemporaryDirectory() as tmp_upload_dir, redirect_stdout(io.StringIO()) as out:
+            client = _submit_code_with_mocks(tmp_upload_dir)
+            client.base_url = "https://api.tira.io"
+            expected = "https://www.tira.io/tasks/task/submissions/team-1/code?software=5120"
+            self.assertEqual(expected, client.code_submission_url("task", "team-1", 5120))
+
+        self.assertIn("  URL: ", out.getvalue())
+
+    def test_other_servers_keep_their_host(self):
+        client = TiraClient()
+        client.base_url = "http://localhost:8080/"
+        self.assertEqual(
+            "http://localhost:8080/tasks/t/submissions/x/code?software=1", client.code_submission_url("t", "x", 1)
+        )
 
 
 class TestSkipCodeUpload(unittest.TestCase):
