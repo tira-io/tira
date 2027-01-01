@@ -1,5 +1,5 @@
 from tira_api.v1.tokens import SCOPES
-from tira_app.model import Registration
+from tira_app.model import Organizer, Registration, Task
 
 from .utils import ApiTestCase
 
@@ -24,6 +24,16 @@ class TestRegistrations(ApiTestCase):
         }.values():
             with self.subTest(expected=expected, token=token):
                 self.assertEqual(expected, self.send("GET", "registrations/a", token).status_code)
+
+    def test_a_registration_shows_its_task(self):
+        task = Task.objects.create(task_id="t-1", task_name="T", organizer=Organizer.objects.create(organizer_id="o"))
+        Registration.objects.filter(pk="a").update(registered_on_task=task)
+
+        registered = self.send("GET", "registrations/a", self.token("tira_vm_a")).json()["data"]["relationships"]
+        unregistered = self.send("GET", "registrations/b", self.token("tira_vm_b")).json()["data"]["relationships"]
+
+        self.assertEqual({"type": "tasks", "id": "t-1"}, registered["registeredOnTask"]["data"])
+        self.assertIsNone(unregistered["registeredOnTask"]["data"])
 
     def test_api_keys_cannot_use_registrations(self):
         key = self.token("tira_vm_a", scopes=list(SCOPES))
