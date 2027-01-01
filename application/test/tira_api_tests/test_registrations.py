@@ -45,6 +45,12 @@ class TestRegistrations(ApiTestCase):
         self.assertEqual(409, self.send("PATCH", "registrations/a", self.token("tira_vm_a"), data).status_code)
         self.assertEqual(None, Registration.objects.get(pk="b").display_name)
 
+    def test_the_instructor_and_the_questions_can_be_left_blank(self):
+        attributes = {"instructor-name": "", "instructor-email": "", "questions": ""}
+
+        self.assertEqual(200, self.rename(self.token("tira_vm_a"), attributes=attributes).status_code)
+        self.assertEqual("", Registration.objects.get(pk="a").questions)
+
     def test_registrations_cannot_be_created_or_deleted(self):
         token = self.token("admins")
 

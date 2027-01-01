@@ -29,6 +29,8 @@ class RegistrationSerializer(ResourceSerializer):
             "instructor_email",
             "questions",
         ]
+        # Only students and course participants have an instructor, and the questions are optional
+        extra_kwargs = {field: {"allow_blank": True} for field in ["instructor_name", "instructor_email", "questions"]}
 
 
 class RegistrationView(Resource, ModelViewSet):
