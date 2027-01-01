@@ -55,6 +55,7 @@ def _docker_software_submissions(client: "Client", task: str, team: str) -> list
 
 class Client(TiraClient):
     base_url: str
+    api_key: str
 
     def __init__(
         self,
@@ -125,10 +126,8 @@ class Client(TiraClient):
             # www.tira.io is the web UI now; the API is api.tira.io
             if self._settings.get("base_url", "").rstrip("/") in ("", "https://www.tira.io"):
                 self._settings["base_url"] = "https://api.tira.io"
-            if "base_url_api" not in self._settings:
-                self._settings["base_url_api"] = "https://api.tira.io"
-            if "archive_base_url" not in self._settings:
-                self._settings["archive_base_url"] = "https://archive.tira.io"
+            self._settings.setdefault("base_url_api", "https://api.tira.io")
+            self._settings.setdefault("archive_base_url", "https://archive.tira.io")
 
             if "verify" not in self._settings:
                 self._settings["verify"] = True
@@ -1357,9 +1356,9 @@ class Client(TiraClient):
                 if status_code < 200 or status_code >= 300:
                     if status_code in (401, 403, 405):
                         raise PermissionError(
-                            f"No access to {url} (HTTP {status_code}). The api key in use has no right to download this "
-                            "data: only public data, or data of your organizer, can be downloaded. Use `tira-cli login` "
-                            "with a key that has access."
+                            f"No access to {url} (HTTP {status_code}). The api key in use has no right to download "
+                            "this data: only public data, or data of your organizer, can be downloaded. Use "
+                            "`tira-cli login` with a key that has access."
                         )
                     raise ValueError(f"Got non 200 status code {status_code} for {url}.")
 

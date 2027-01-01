@@ -498,12 +498,9 @@ class TiraClient(ABC):
         else:
             print_message(f"The code in {path} is not in a git repository (fine for a dry-run).", _fmt.OK)
 
-        if docker_file is None:
-            from tira.io_utils import dockerfile_for_architecture
+        from tira.io_utils import dockerfile_for_architecture
 
-            docker_file = dockerfile_for_architecture(path)
-
-        docker_file = Path(docker_file)
+        docker_file = Path(docker_file if docker_file is not None else dockerfile_for_architecture(path))
         if not docker_file.exists():
             raise ValueError(f"No dockerfile {docker_file} exists.")
 
