@@ -199,6 +199,12 @@ class TestAttacksOnTheLegacyApi(LegacyTokenTestCase):
     def test_a_key_never_gets_the_admin_group_of_the_forum(self):
         self.assertEqual("user", self.role(self.send("GET", ROLE, self.token(["admins"], key=True).key)))
 
+    def test_a_stored_key_never_carries_the_groups_of_admins(self):
+        key = self.token(["admins", "tira_reviewer", "tira_vm_a"], key_groups=["admins", "tira_vm_a"]).key
+
+        self.assertEqual("user", self.role(self.send("GET", ROLE, key)))
+        self.assertFalse(self.send("GET", "/v1/user", key).json()["data"]["attributes"]["admin"])
+
     def test_a_key_does_not_gain_the_groups_its_owner_lacks(self):
         key = self.token([], key_groups=["tira_reviewer", "tira_org_x", "tira_vm_x"]).key
 

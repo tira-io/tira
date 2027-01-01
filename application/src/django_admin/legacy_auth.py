@@ -14,7 +14,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.urls import Resolver404, resolve
 from rest_framework.exceptions import AuthenticationFailed
 
-from tira_auth.authentication import TokenAuthentication
+from tira_api._common.authentication import TokenAuthentication
 
 from .legacy_scopes import may_call
 
