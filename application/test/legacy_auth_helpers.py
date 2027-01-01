@@ -8,6 +8,7 @@ from django.apps import apps
 from django.test import Client, TestCase
 from django.utils import timezone
 
+from tira_api._common.permissions import is_grantable_group
 from tira_api.v1.tokens import SCOPES
 from tira_auth.models import Profile, Token, User, UserExternalID
 from tira_auth.providers import LoginProvider
@@ -43,13 +44,15 @@ class LegacyTokenTestCase(TestCase):
     def token(
         self, groups=(), username="jane", key=False, key_groups=None, scopes=None, limited_to=None, valid_for=None
     ):
-        """A login, or an API key with all scopes and all groups of its owner unless chosen otherwise."""
+        """A login, or an API key with all scopes and all grantable groups of its owner unless chosen otherwise."""
         is_key = key or key_groups is not None or scopes is not None or limited_to is not None
         return Token.issue(
             login=self.login(groups, username),
             name="t",
             scopes=(list(SCOPES) if scopes is None else scopes) if is_key else [Token.ANY_SCOPE],
-            groups=(list(groups) if key_groups is None else key_groups) if is_key else None,
+            groups=(
+                ([g for g in groups if is_grantable_group(g)] if key_groups is None else key_groups) if is_key else None
+            ),
             limited_to=limited_to,
             expires_at=timezone.now() + (valid_for or timedelta(days=1)),
         )

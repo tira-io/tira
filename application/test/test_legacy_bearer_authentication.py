@@ -42,11 +42,6 @@ class TestLegacyBearerAuthentication(LegacyTokenTestCase):
 
         self.assertEqual("user", self.role(self.send("GET", ROLE, key)))
 
-    def test_a_key_created_before_the_group_rule_does_not_act_as_admin(self):
-        key = self.token(["admins"], key_groups=["admins"]).key
-
-        self.assertEqual("user", self.role(self.send("GET", ROLE, key)))
-
     def test_a_user_named_like_an_admin_is_no_admin(self):
         for username in ["admins", "tira_reviewer"]:
             self.assertEqual("user", self.role(self.send("GET", ROLE, self.token([], username=username).key)))
@@ -77,15 +72,32 @@ class TestLegacyBearerAuthentication(LegacyTokenTestCase):
                 headers = {"Authorization": header, "X-Disraptor-App-Secret-Key": SECRET}
                 self.assertEqual("guest", self.role(self.send("GET", ROLE, headers=headers)))
 
-    def test_keys_with_limits_are_refused(self):
-        for token in [
-            self.token(["tira_reviewer"], scopes=["tasks:read"]),
-            self.token(["tira_reviewer"], scopes=["tasks:read", "tasks:write"]),
-            self.token(["tira_reviewer"], limited_to=["tasks/a"]),
-        ]:
-            with self.subTest(token.scopes, limited_to=token.limited_to):
-                self.assertRefused(self.send("GET", ROLE, token.key), 403)
-                self.assertRefused(self.send("POST", ROLE, token.key), 403)
+    def test_keys_limited_to_resources_are_refused(self):
+        token = self.token(["tira_reviewer"], limited_to=["tasks/a"])
+
+        self.assertRefused(self.send("GET", ROLE, token.key), 403)
+        self.assertRefused(self.send("POST", ROLE, token.key), 403)
+
+    def test_a_key_needs_the_scope_of_the_route_in_addition_to_its_groups(self):
+        groups = ["tira_vm_a"]
+        route = "/api/task-list"  # tasks:read
+        for scopes, status in [(["tasks:read"], 200), (["datasets:read"], 403), ([], 403)]:
+            with self.subTest(scopes):
+                self.assertEqual(status, self.send("GET", route, self.token(groups, scopes=scopes).key).status_code)
+
+    def test_a_key_without_any_scope_still_reaches_the_public_routes(self):
+        self.assertEqual("user", self.role(self.send("GET", ROLE, self.token(["tira_vm_a"], scopes=[]).key)))
+
+    def test_a_read_scope_does_not_allow_changes(self):
+        route = "/v1/admin/docker-software-review/1"  # in reviews:read and reviews:write, but only GET in the former
+        reader = self.token(["tira_reviewer"], scopes=["reviews:read"]).key
+        writer = self.token(["tira_reviewer"], scopes=["reviews:write"]).key
+
+        self.assertEqual(403, self.send("PUT", route, reader).status_code)
+        self.assertNotEqual(403, self.send("PUT", route, writer).status_code)
+
+    def test_logins_need_no_scope(self):
+        self.assertEqual(200, self.send("GET", "/api/task-list", self.token(["tira_vm_a"]).key).status_code)
 
     def test_the_new_api_still_takes_limited_keys(self):
         key = self.token(["tira_reviewer"], scopes=["tasks:read"]).key

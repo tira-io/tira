@@ -3,8 +3,9 @@ Lets the legacy API (`tira_app`) be called with the tokens of `tira_auth`.
 
 The legacy views decide who somebody is from the `X-Disraptor-*` headers that the Disraptor proxy of the forum used to
 set. Here, `Authorization: Bearer <token>` is turned into these headers, so that the views do not have to change. The
-headers a client sends are never used, with or without a token: whoever sends no token is a guest. Only tokens that may
-do everything their owner may do are accepted, because legacy views know neither scopes nor limits.
+headers a client sends are never used, with or without a token: whoever sends no token is a guest. The scopes of a
+key decide which views it may call (see `legacy_scopes.py`). Keys that are limited to certain tasks, organizations or
+datasets are not accepted, because legacy views do not know limits.
 """
 
 import os
@@ -13,9 +14,9 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.urls import Resolver404, resolve
 from rest_framework.exceptions import AuthenticationFailed
 
-from tira_api.v1.tokens import SCOPES
 from tira_auth.authentication import TokenAuthentication
-from tira_auth.models import Token
+
+from .legacy_scopes import may_call
 
 _META_USER = "HTTP_X_DISRAPTOR_USER"
 _META_GROUPS = "HTTP_X_DISRAPTOR_GROUPS"
@@ -27,11 +28,6 @@ def is_legacy_path(path: str) -> bool:
         return resolve(path).func.__module__.startswith("tira_app.")
     except Resolver404:
         return False
-
-
-def has_full_rights(token: Token) -> bool:
-    """Whether the token may do whatever its owner may: a login, or a key with every scope and no limit."""
-    return token.limited_to is None and (Token.ANY_SCOPE in token.scopes or set(SCOPES) <= set(token.scopes))
 
 
 def _error(status: int, message: str) -> HttpResponse:
@@ -57,8 +53,8 @@ class LegacyBearerAuthentication:
             if authenticated is None:
                 return _error(401, "The token is invalid or has expired.")
             user, token = authenticated
-            if not has_full_rights(token):
-                return _error(403, "This API key may not use this API.")
+            if token.limited_to is not None or not may_call(token, request):
+                return _error(403, "This API key may not use this endpoint.")
             self._set_headers(request, user.profile.username, user.profile.groups)
             # Nobody can send a token without sending it on purpose, so there is nothing that CSRF could protect here
             request._dont_enforce_csrf_checks = True  # type: ignore[attr-defined]

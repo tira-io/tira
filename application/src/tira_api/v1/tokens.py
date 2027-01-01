@@ -22,11 +22,21 @@ from tira_auth.models import Token
 from .._common.permissions import is_grantable_group
 from .._common.resource import Resource
 
-# What an API key can be allowed to do. Never add `ANY_SCOPE` or `tokens`: a stolen key could be used to create others
+# What an API key can be allowed to do. Never add `ANY_SCOPE` or `tokens`: a stolen key could be used to create others.
+# The scopes without a v1 resource (software, runs, reviews, jobs) only apply to the legacy API, see `legacy_scopes.py`
 SCOPES = [
     "datasets:read",
+    "datasets:write",
+    "jobs:write",
     "organizations:read",
     "organizations:write",
+    "reviews:read",
+    "reviews:write",
+    "runs:read",
+    "runs:write",
+    "software:read",
+    "software:run",
+    "software:write",
     "tasks:read",
     "tasks:write",
     "users:read",

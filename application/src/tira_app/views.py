@@ -1,3 +1,4 @@
+import functools
 import json
 import logging
 import os
@@ -27,6 +28,7 @@ logger.info("Views: Logger active")
 
 
 def add_context(func):
+    @functools.wraps(func)
     def func_wrapper(request, *args, **kwargs):
         uid = auth.get_user_id(request)
         vm_id = None
