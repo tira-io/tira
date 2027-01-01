@@ -296,6 +296,7 @@ class TiraClient(ABC):
                 from tira.third_party_integrations import temporary_directory
 
                 output_dir = temporary_directory()
+                output_dir.chmod(0o777)  # the sandboxed container has no DAC_OVERRIDE
 
             self.evaluate_sandboxed(Path(predictions), dataset, output_dir)
             return output_dir

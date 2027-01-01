@@ -529,3 +529,13 @@ scores"""
             target_file.write_bytes(b"downloaded truths.zip")
 
         return side_effect
+
+
+class MonitoredExecutionTest(unittest.TestCase):
+    def test_output_directory_is_writable_for_dropped_capabilities(self):
+        from tira.io_utils import MonitoredExecution
+
+        seen = []
+        ret = MonitoredExecution().run(lambda output_dir: seen.append(output_dir.stat().st_mode & 0o777))
+        shutil.rmtree(ret)
+        self.assertEqual([0o777], seen)

@@ -833,6 +833,8 @@ class MonitoredExecution:
         ret = temporary_directory()
         output_dir = ret / "output"
         output_dir.mkdir(parents=True, exist_ok=True)
+        # the container drops all capabilities (incl. DAC_OVERRIDE), so root in it needs a world-writable mount
+        output_dir.chmod(0o777)
 
         exception_text = ""
         with redirect_stdout(self.stdout), redirect_stderr(self.stderr):

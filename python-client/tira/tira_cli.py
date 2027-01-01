@@ -1644,7 +1644,7 @@ def run_local(
             raise ValueError("--print-docker cannot represent the restricted network proxy required by this approach.")
         allow_network = bool(allow_network_access and system_details.get("allow_network_access_on_request"))
         allow_network = allow_network or environment_variables_require_network_access(forwarded)
-        options = ["--privileged", "--platform linux/amd64"]
+        options = ["--cap-drop ALL", "--security-opt no-new-privileges=true", "--platform linux/amd64"]
         if not allow_network:
             options.append("--network none")
         if cpus is not None:
@@ -1743,6 +1743,7 @@ def run_local(
     if not out:
         out = results
     else:
+        Path(out).mkdir(parents=True, exist_ok=True)
         out = Path(out) / get_tira_id()
         move(results, out)
 

@@ -7,10 +7,19 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from tira.check_format import _fmt
-from tira.local_execution_integration import LocalExecutionIntegration
+from tira.local_execution_integration import (
+    LocalExecutionIntegration,
+    ensure_accessible_for_container,
+)
 
 
 class TestLocalExecutionIntegration(unittest.TestCase):
+    def setUp(self):
+        # the tests use 0700 temporary directories, accessibility is tested in TestEnsureAccessibleForContainer
+        patcher = patch("tira.local_execution_integration.ensure_accessible_for_container")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_get_valid_docker_socket_returns_and_caches_working_socket(self):
         integration = LocalExecutionIntegration()
         unavailable_client = Mock()
@@ -657,3 +666,22 @@ class TestLocalExecutionIntegration(unittest.TestCase):
         actual_volumes = client.containers.run.call_args.kwargs["volumes"]
         self.assertTrue(actual_volumes)
         self.assertTrue(all(k.startswith("/host-tmp") for k in actual_volumes))
+
+
+class TestEnsureAccessibleForContainer(unittest.TestCase):
+    def test_fails_for_directories_that_others_can_not_use(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp).chmod(0o700)
+            with self.assertRaises(PermissionError):
+                ensure_accessible_for_container(tmp, writable=False)
+            Path(tmp).chmod(0o755)
+            ensure_accessible_for_container(tmp, writable=False)
+            with self.assertRaises(PermissionError):
+                ensure_accessible_for_container(tmp, writable=True)
+            Path(tmp).chmod(0o777)
+            ensure_accessible_for_container(tmp, writable=True)
+
+    def test_creates_missing_output_directory_as_accessible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ensure_accessible_for_container(Path(tmp) / "a" / "output", writable=True)
+            self.assertEqual(0o777, (Path(tmp) / "a" / "output").stat().st_mode & 0o777)

@@ -10,7 +10,7 @@ import tempfile
 import uuid
 from copy import deepcopy
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union
 
 import docker
 import pandas as pd
@@ -104,6 +104,24 @@ def _gpu_environment_and_device_requests() -> "Tuple[Dict[str, str], list]":
     return environment, [docker.types.DeviceRequest(device_ids=[str(devices)], capabilities=[["gpu"]])]
 
 
+def ensure_accessible_for_container(directory: "Union[str, Path]", writable: bool) -> None:
+    """Containers run with all capabilities dropped, so root in them has no DAC_OVERRIDE/DAC_READ_SEARCH and is treated
+    like any other user. Directories that are bind-mounted must therefore be readable (and writable) for others."""
+    if not sys.platform.startswith("linux") or str(directory).startswith("$PWD"):
+        return
+    directory = Path(directory)
+    if writable and not directory.exists():
+        directory.mkdir(parents=True)
+        directory.chmod(0o777)
+    needed = 0o7 if writable else 0o5
+    if directory.stat().st_mode & needed != needed:
+        raise PermissionError(
+            f"The directory '{directory}' is not accessible in the container (which runs without capabilities). Make it"
+            f" {'readable, writable and searchable' if writable else 'readable and searchable'} for all users, e.g.,"
+            f" with: chmod o+{'rwx' if writable else 'rx'} '{directory}'"
+        )
+
+
 class LocalExecutionIntegration:
     def __init__(self, tira_client: "Any" = None) -> None:
         self.tira_client = tira_client
@@ -119,6 +137,13 @@ class LocalExecutionIntegration:
             return {"nano_cpus": int(round(float(cpu_count) * 1_000_000_000))}
 
         return {"cpu_count": cpu_count}
+
+    def __docker_run_security_options(self, platform) -> "Dict[str, Any]":
+        options: "Dict[str, Any]" = {"privileged": False}
+        if str(platform).lower().startswith("linux/"):
+            options["cap_drop"] = ["ALL"]
+            options["security_opt"] = ["no-new-privileges:true"]
+        return options
 
     def __normalize_command(self, cmd, evaluator):
         to_normalize = {
@@ -357,6 +382,8 @@ class LocalExecutionIntegration:
 
         with tempfile.TemporaryDirectory() as input_dir, tempfile.TemporaryDirectory() as output_dir:
             (Path(input_dir) / "input.txt").write_text(marker)
+            Path(input_dir).chmod(0o755)
+            Path(output_dir).chmod(0o777)
 
             try:
                 self.run(
@@ -552,6 +579,7 @@ class LocalExecutionIntegration:
         }
 
         output_dir.mkdir(parents=True)
+        output_dir.chmod(0o777)
         self.run(
             image=image,
             command=command,
@@ -640,12 +668,15 @@ class LocalExecutionIntegration:
         if not client:
             client = self.__docker_client()
 
+        ensure_accessible_for_container(eval_dir, writable=True)
         evaluation_volumes = {str(eval_dir): {"bind": "/tira-data/eval_output", "mode": "rw"}}
         evaluate_config = evaluate
 
         if type(evaluate) is dict and evaluate["evaluator_id"]:
             allow_network = bool(evaluate.get("allow_network", allow_network))
             network_allowlist = evaluate.get("network_allowlist", network_allowlist)
+            ensure_accessible_for_container(evaluate["truth_directory"], writable=False)
+            ensure_accessible_for_container(output_dir, writable=False)
             evaluation_volumes[str(evaluate["truth_directory"])] = {
                 "bind": "/tira-data/input_truth",
                 "mode": "ro",
@@ -940,6 +971,8 @@ class LocalExecutionIntegration:
         if dry_run:
             return verbose_data
 
+        ensure_accessible_for_container(input_dir, writable=False)
+        ensure_accessible_for_container(output_dir, writable=True)
         volumes = {
             str(input_dir): {"bind": "/tira-data/input", "mode": "ro"},
             str(output_dir): {"bind": "/tira-data/output", "mode": "rw"},
@@ -1034,7 +1067,7 @@ class LocalExecutionIntegration:
             device_requests=device_requests,
             mem_limit=mem_limit,
             **self.__docker_run_cpu_limits(cpu_count, platform),
-            privileged=True,
+            **self.__docker_run_security_options(platform),
             platform=platform,
             **network_kwargs,
         )
