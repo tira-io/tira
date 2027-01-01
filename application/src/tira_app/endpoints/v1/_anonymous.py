@@ -327,7 +327,11 @@ def render_notebook_of_submission(request: Request, submission_uuid: str) -> Res
             )
         )
 
-    return HttpResponse(metadata["notebook_html"])
+    response = HttpResponse(metadata["notebook_html"], content_type="text/html; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="jupyter-notebook.html"'
+    response["Content-Security-Policy"] = "sandbox"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 endpoints = [
