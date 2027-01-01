@@ -49,7 +49,9 @@ so far. Once a section has moved, replace it with a link.
   are combined from the building blocks in `tira_api/_common/permissions.py`, the only place that knows what a group means.
 - A new login provider is a new class in `tira_auth` and an entry in the configuration. If anything else has to change,
   the boundary is broken.
-- Nothing outside the legacy API knows about Disraptor, because it will be removed.
+- Nothing outside the legacy API knows about Disraptor, because it will be removed. `django_admin/legacy_auth.py` bridges
+  tokens to the legacy API, and `django_admin/legacy_scopes.py` lists the scope that a key needs for each legacy view
+  (unlisted views are for logins only). Which groups a key may carry is decided in `tira_api`, not in `tira_auth`.
 
 ## Configuration
 - Everything that differs between deployments is in `config/tira-application-config.yml`. Each value comes from an
