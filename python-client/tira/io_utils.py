@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import platform
+import stat
 import sys
 import tempfile
 import unicodedata
@@ -447,23 +448,103 @@ def flush_stdout_and_stderr(closable=None):
         print("\n")
 
 
+def _write_open_file_to_zip(
+    archive: zipfile.ZipFile, file_descriptor: int, archive_path: Path, file_status: os.stat_result
+) -> None:
+    if not stat.S_ISREG(file_status.st_mode):
+        raise ValueError(f'Cannot archive "{archive_path}": only regular files and directories are allowed.')
+
+    archive_info = zipfile.ZipInfo(
+        archive_path.as_posix(),
+        dt.fromtimestamp(file_status.st_mtime).timetuple()[:6],
+    )
+    archive_info.external_attr = (file_status.st_mode & 0xFFFF) << 16
+    archive_info.file_size = file_status.st_size
+    archive_info.compress_type = archive.compression
+
+    with archive.open(archive_info, "w") as destination:
+        while True:
+            chunk = os.read(file_descriptor, 1024 * 1024)
+            if not chunk:
+                break
+            destination.write(chunk)
+
+
+def _archive_directory(
+    archive: zipfile.ZipFile,
+    directory_descriptor: int,
+    archive_path: Path,
+    allow_list: "Optional[set]",
+) -> None:
+    for name in os.listdir(directory_descriptor):
+        entry_path = archive_path / name
+        entry_status = os.stat(name, dir_fd=directory_descriptor, follow_symlinks=False)
+
+        if stat.S_ISDIR(entry_status.st_mode):
+            child_descriptor = os.open(
+                name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=directory_descriptor,
+            )
+            try:
+                child_status = os.fstat(child_descriptor)
+                if not stat.S_ISDIR(child_status.st_mode):
+                    raise ValueError(f'Cannot archive "{entry_path}": expected a directory.')
+                _archive_directory(archive, child_descriptor, entry_path, allow_list)
+            finally:
+                os.close(child_descriptor)
+            continue
+
+        if allow_list is not None and name not in allow_list:
+            continue
+        if stat.S_ISLNK(entry_status.st_mode):
+            raise ValueError(f'Cannot archive "{entry_path}": symbolic links are not allowed.')
+        if not stat.S_ISREG(entry_status.st_mode):
+            raise ValueError(f'Cannot archive "{entry_path}": only regular files and directories are allowed.')
+
+        file_descriptor = os.open(
+            name,
+            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW,
+            dir_fd=directory_descriptor,
+        )
+        try:
+            _write_open_file_to_zip(archive, file_descriptor, entry_path, os.fstat(file_descriptor))
+        finally:
+            os.close(file_descriptor)
+
+
 def zip_dir(file_path: Path, allow_list: "Optional[set]" = None) -> Path:
-    if os.path.isfile(file_path):
-        return zip_dir(Path(file_path).parent, set([Path(file_path).name]))
+    if not (
+        hasattr(os, "O_DIRECTORY")
+        and hasattr(os, "O_NOFOLLOW")
+        and os.listdir in os.supports_fd
+        and os.open in os.supports_dir_fd
+        and os.stat in os.supports_dir_fd
+        and os.stat in os.supports_follow_symlinks
+    ):
+        raise RuntimeError("Secure directory archiving is not supported on this platform.")
+
+    file_path = Path(file_path)
+    file_status = os.stat(file_path, follow_symlinks=False)
+    if stat.S_ISLNK(file_status.st_mode):
+        raise ValueError(f'Cannot archive "{file_path}": symbolic links are not allowed.')
+    if stat.S_ISREG(file_status.st_mode):
+        allow_list = {file_path.name}
+        file_path = file_path.parent
+    elif not stat.S_ISDIR(file_status.st_mode):
+        raise ValueError(f'Cannot archive "{file_path}": only regular files and directories are allowed.')
+
     from tira.third_party_integrations import temporary_directory
 
     zip_file = temporary_directory()
     zip_file = zip_file / "tira-upload.zip"
 
-    zf = zipfile.ZipFile(zip_file, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9)
-    for root, _, files in os.walk(file_path):
-        for name in files:
-            if allow_list is not None and name not in allow_list:
-                continue
-            filePath = os.path.join(root, name)
-            zf.write(filePath, arcname=Path(filePath).relative_to(file_path))
-
-    zf.close()
+    directory_descriptor = os.open(file_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        with zipfile.ZipFile(zip_file, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+            _archive_directory(archive, directory_descriptor, Path(), allow_list)
+    finally:
+        os.close(directory_descriptor)
     return zip_file
 
 

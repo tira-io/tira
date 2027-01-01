@@ -1,5 +1,6 @@
 import ast
 import io
+import os
 import shutil
 import tempfile
 import unittest
@@ -317,9 +318,44 @@ scores"""
 
     def test_zipping_of_directory_04(self):
         expected = ["metadata.yaml"]
-        zipped = zip_dir(IR_METADATA_MULTIPLE_VALID / "metadata.yaml")
-        actual = zipfile.ZipFile(zipped).namelist()
-        self.assertEqual(sorted(expected), sorted(actual))
+        source = IR_METADATA_MULTIPLE_VALID / "metadata.yaml"
+        zipped = zip_dir(source)
+        with zipfile.ZipFile(zipped) as archive:
+            self.assertEqual(expected, archive.namelist())
+            self.assertEqual(source.read_bytes(), archive.read("metadata.yaml"))
+
+    def test_zipping_rejects_file_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            output = Path(tmp_dir) / "output"
+            output.mkdir()
+            secret = Path(tmp_dir) / "secret.txt"
+            secret.write_text("worker secret")
+            (output / "leak.txt").symlink_to(secret)
+
+            with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
+                zip_dir(output)
+
+    def test_zipping_rejects_directory_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            output = Path(tmp_dir) / "output"
+            output.mkdir()
+            secret = Path(tmp_dir) / "secret"
+            secret.mkdir()
+            (secret / "worker-secret.txt").write_text("worker secret")
+            (output / "leak").symlink_to(secret, target_is_directory=True)
+
+            with self.assertRaisesRegex(ValueError, "symbolic links are not allowed"):
+                zip_dir(output)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFOs are not supported on this platform")
+    def test_zipping_rejects_non_regular_files(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            output = Path(tmp_dir) / "output"
+            output.mkdir()
+            os.mkfifo(output / "pipe")
+
+            with self.assertRaisesRegex(ValueError, "only regular files and directories are allowed"):
+                zip_dir(output)
 
     @patch("tira.io_utils.find_tirex_tracker_executable_or_none", return_value=Path("/tmp/tracked"))
     @patch(
