@@ -17,8 +17,9 @@ from rest_framework_json_api.serializers import (
 )
 from rest_framework_json_api.views import ModelViewSet
 
-from tira_auth.models import Token, is_grantable_group
+from tira_auth.models import Token
 
+from .._common.permissions import is_grantable_group
 from .._common.resource import Resource
 
 # What an API key can be allowed to do. Never add `ANY_SCOPE` or `tokens`: a stolen key could be used to create others

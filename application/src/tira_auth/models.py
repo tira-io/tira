@@ -10,11 +10,6 @@ from django.contrib.auth.models import AbstractBaseUser, AnonymousUser, Permissi
 from django.db import models
 
 
-def is_grantable_group(group: str) -> bool:
-    """The only groups an API key can carry: teams, organizations, and the reviewers."""
-    return group == "tira_reviewer" or group.startswith(("tira_vm_", "tira_org_"))
-
-
 @dataclass(frozen=True)
 class Profile:
     """What a login provider says about a user. It is cached, but never stored with the user."""

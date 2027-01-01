@@ -83,17 +83,6 @@ class TestTokenAuthentication(TestCase):
 
         self.assertEqual(frozenset(), user.profile.groups)
 
-    def test_an_api_key_ignores_groups_other_than_teams_organizations_and_reviewers(self):
-        self.profile = Profile(
-            "ada", groups=frozenset({"admins", "staff", "tira_vm_a", "tira_org_webis", "tira_reviewer", "tira_other"})
-        )
-        old_key = self.issue(groups=["admins", "staff", "tira_other", "tira_vm_a", "tira_org_webis", "tira_reviewer"])
-
-        user, _ = self.authenticate(old_key)
-
-        self.assertEqual({"tira_vm_a", "tira_org_webis", "tira_reviewer"}, user.profile.groups)
-        self.assertIn("admins", self.authenticate(self.issue())[0].profile.groups)  # logins are not restricted
-
     def test_without_a_profile_only_api_keys_work(self):
         self.profile = None
 

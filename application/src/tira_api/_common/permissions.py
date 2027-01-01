@@ -16,6 +16,11 @@ _ORGANIZATION_PREFIX = "tira_org_"
 _TEAM_PREFIX = "tira_vm_"
 
 
+def is_grantable_group(group: str) -> bool:
+    """The only groups an API key can carry: teams, organizations, and the reviewers."""
+    return group == "tira_reviewer" or group.startswith((_TEAM_PREFIX, _ORGANIZATION_PREFIX))
+
+
 def _get_ids_from_groups(user: User | Guest, prefix: str) -> set[str]:
     """The ids in a user's group names, e.g. `webis` for the prefix `tira_org_` and the group `tira_org_webis`."""
     return {group.removeprefix(prefix) for group in user.profile.groups if group.startswith(prefix)}
