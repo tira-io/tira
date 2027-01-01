@@ -1645,6 +1645,8 @@ def run_local(
         allow_network = bool(allow_network_access and system_details.get("allow_network_access_on_request"))
         allow_network = allow_network or environment_variables_require_network_access(forwarded)
         options = ["--cap-drop ALL", "--security-opt no-new-privileges=true", "--platform linux/amd64"]
+        if client.local_execution.oci_runtime():
+            options.append(f"--runtime {shlex.quote(client.local_execution.oci_runtime())}")
         if not allow_network:
             options.append("--network none")
         if cpus is not None:
@@ -1708,7 +1710,10 @@ def run_local(
         )
     )
 
-    log_message_clean(f"Execution of the software finished.", level=_fmt.OK)
+    oci_runtime = client.local_execution.oci_runtime()
+    log_message_clean(
+        f"Execution of the software finished{f' (OCI runtime={oci_runtime})' if oci_runtime else ''}.", level=_fmt.OK
+    )
     print(results)
     datasets = client.datasets(approach.split("/")[0])[input]
 

@@ -138,6 +138,23 @@ class LocalExecutionIntegration:
 
         return {"cpu_count": cpu_count}
 
+    def oci_runtime(self) -> Optional[str]:
+        """The OCI runtime (e.g., runsc) for containers, from the `tira_oci_runtime` key in the tira settings and/or
+        the TIRA_OCI_RUNTIME environment variable. If both are configured, they must be identical."""
+        from_env = os.environ.get("TIRA_OCI_RUNTIME") or None
+        load_settings = getattr(self.tira_client, "load_settings", None)
+        from_settings = (load_settings() if load_settings else {}).get("tira_oci_runtime") or None
+        if from_env and from_settings and from_env != from_settings:
+            raise ValueError(
+                f"The OCI runtime is configured inconsistently: TIRA_OCI_RUNTIME={from_env!r} but tira_oci_runtime in "
+                f"the tira settings is {from_settings!r}. Configure only one, or use the same value for both."
+            )
+        return from_env or from_settings
+
+    def __oci_runtime_options(self) -> "Dict[str, Any]":
+        runtime = self.oci_runtime()
+        return {"runtime": runtime} if runtime else {}
+
     def __docker_run_security_options(self, platform) -> "Dict[str, Any]":
         options: "Dict[str, Any]" = {"privileged": False}
         if str(platform).lower().startswith("linux/"):
@@ -619,6 +636,7 @@ class LocalExecutionIntegration:
                 command="-c '/tracked --help'",
                 volumes=volumes,
                 detach=False,
+                **self.__oci_runtime_options(),
                 remove=True,
                 network_disabled=True,
             ).decode("UTF-8")
@@ -731,6 +749,7 @@ class LocalExecutionIntegration:
             remove=True,
             environment=environment,
             device_requests=device_requests,
+            **self.__oci_runtime_options(),
             **network_kwargs,
         )
 
@@ -1068,6 +1087,7 @@ class LocalExecutionIntegration:
             mem_limit=mem_limit,
             **self.__docker_run_cpu_limits(cpu_count, platform),
             **self.__docker_run_security_options(platform),
+            **self.__oci_runtime_options(),
             platform=platform,
             **network_kwargs,
         )

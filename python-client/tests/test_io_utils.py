@@ -38,9 +38,16 @@ class TestIoUtils(unittest.TestCase):
         integration.docker_is_installed_failsave.return_value = True
         integration.get_container_cli.return_value = "docker"
         integration.get_valid_docker_socket.return_value = "unix:///var/run/docker.sock"
+        integration.oci_runtime.return_value = None
 
         self.assertEqual(
             (_fmt.OK, "Docker is installed (socket: unix:///var/run/docker.sock)."),
+            verify_docker_installation(),
+        )
+
+        integration.oci_runtime.return_value = "runsc"
+        self.assertEqual(
+            (_fmt.OK, "Docker is installed (socket: unix:///var/run/docker.sock, OCI runtime: runsc)."),
             verify_docker_installation(),
         )
 
@@ -50,6 +57,7 @@ class TestIoUtils(unittest.TestCase):
         integration.docker_is_installed_failsave.return_value = True
         integration.get_container_cli.return_value = "podman"
         integration.get_valid_docker_socket.return_value = "unix:///run/user/1000/podman/podman.sock"
+        integration.oci_runtime.return_value = None
 
         self.assertEqual(
             (_fmt.OK, "Podman is installed (socket: unix:///run/user/1000/podman/podman.sock)."),
@@ -62,6 +70,7 @@ class TestIoUtils(unittest.TestCase):
         integration.docker_is_installed_failsave.return_value = True
         integration.get_container_cli.return_value = "docker"
         integration.get_valid_docker_socket.return_value = None
+        integration.oci_runtime.return_value = None
 
         self.assertEqual((_fmt.OK, "Docker is installed."), verify_docker_installation())
 

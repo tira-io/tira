@@ -668,6 +668,27 @@ class TestLocalExecutionIntegration(unittest.TestCase):
         self.assertTrue(all(k.startswith("/host-tmp") for k in actual_volumes))
 
 
+class TestOciRuntime(unittest.TestCase):
+    def test_not_configured(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(LocalExecutionIntegration(Mock(load_settings=lambda: {})).oci_runtime())
+
+    def test_configured_by_either_source(self):
+        with patch.dict(os.environ, {"TIRA_OCI_RUNTIME": "runsc"}, clear=True):
+            self.assertEqual("runsc", LocalExecutionIntegration().oci_runtime())
+        with patch.dict(os.environ, {}, clear=True):
+            settings = Mock(load_settings=lambda: {"tira_oci_runtime": "runsc"})
+            self.assertEqual("runsc", LocalExecutionIntegration(settings).oci_runtime())
+
+    def test_identical_values_are_accepted_and_different_values_fail(self):
+        integration = LocalExecutionIntegration(Mock(load_settings=lambda: {"tira_oci_runtime": "runsc"}))
+        with patch.dict(os.environ, {"TIRA_OCI_RUNTIME": "runsc"}, clear=True):
+            self.assertEqual("runsc", integration.oci_runtime())
+        with patch.dict(os.environ, {"TIRA_OCI_RUNTIME": "kata"}, clear=True):
+            with self.assertRaises(ValueError):
+                integration.oci_runtime()
+
+
 class TestEnsureAccessibleForContainer(unittest.TestCase):
     def test_fails_for_directories_that_others_can_not_use(self):
         with tempfile.TemporaryDirectory() as tmp:

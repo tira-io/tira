@@ -97,8 +97,15 @@ def verify_docker_installation() -> Tuple[FormatMsgType, str]:
         assert local_execution.docker_is_installed_failsave()
         container_cli = local_execution.get_container_cli().capitalize()
         docker_socket = local_execution.get_valid_docker_socket()
-        socket_details = "" if docker_socket is None else f" (socket: {docker_socket})"
-        return _fmt.OK, f"{container_cli} is installed{socket_details}."
+        details = [] if docker_socket is None else [f"socket: {docker_socket}"]
+        try:
+            oci_runtime = local_execution.oci_runtime()
+        except ValueError as e:
+            return _fmt.ERROR, str(e)
+        if oci_runtime:
+            details.append(f"OCI runtime: {oci_runtime}")
+        details_text = f" ({', '.join(details)})" if details else ""
+        return _fmt.OK, f"{container_cli} is installed{details_text}."
     except:
         return (
             _fmt.ERROR,
