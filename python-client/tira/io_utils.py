@@ -24,6 +24,7 @@ from typing import (
     Generator,
     Iterable,
     List,
+    Mapping,
     Optional,
     Tuple,
     Union,
@@ -1024,10 +1025,16 @@ def hostnames_required_for_network_access(environment) -> "List[str]":
     return hostnames
 
 
-def environment_variables_to_forward(required_variables: "Optional[List[str]]" = None) -> "Dict[str, str]":
+def environment_variables_to_forward(
+    required_variables: "Optional[Union[List[str], Mapping[str, str]]]" = None,
+) -> "Dict[str, str]":
+    """Resolve local names or copy explicit values without changing the process environment."""
     ret: "Dict[str, str]" = {}
     if not required_variables or len(required_variables) == 0:
         return ret
+
+    if isinstance(required_variables, Mapping):
+        return dict(required_variables)
 
     for k, v in os.environ.items():
         if k in required_variables:

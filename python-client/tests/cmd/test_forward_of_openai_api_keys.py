@@ -1,10 +1,23 @@
 import os
 import unittest
+from unittest.mock import patch
 
 from tira.io_utils import environment_variables_to_forward
 
 
 class TestForwardOfOpenAiAPIKeys(unittest.TestCase):
+    def test_supplied_environment_mapping_is_forwarded_without_using_process_environment(self):
+        supplied = {
+            "DOCKER_HOST": "tcp://participant.example:2375",
+            "OPENAI_API_KEY": "participant-secret",
+        }
+
+        with patch.dict(os.environ, {"DOCKER_HOST": "unix:///var/run/docker.sock"}, clear=True):
+            actual = environment_variables_to_forward(supplied)
+
+            self.assertEqual(supplied, actual)
+            self.assertEqual("unix:///var/run/docker.sock", os.environ["DOCKER_HOST"])
+
     def test_empty_dict_stays_empty_if_no_environment_variable_is_set(self):
         expected = {}
 

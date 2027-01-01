@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 import sys
 import threading
-from os import environ
 from pathlib import Path
 from shutil import copytree
 from subprocess import check_output
@@ -216,11 +215,6 @@ def run(
     hf_models = resolve_hf_models(mount_hf_model)
 
     allow_network = bool(allow_network_access)
-    forward_environment_variables = None
-    if env_to_forward:
-        forward_environment_variables = list(set(env_to_forward.keys()))
-        for k, v in env_to_forward.items():
-            environ[k] = v
 
     run_results = execute_monitored(
         lambda i: client.local_execution.run(
@@ -233,7 +227,7 @@ def run(
             cpu_count=CPU_COUNT,
             mem_limit=MEMORY_LIMIT,
             gpu_device_ids=gpu_devices,
-            forward_environment_variables=forward_environment_variables,
+            forward_environment_variables=env_to_forward,
             dynamic_mounts=dynamic_mounts,
             task_workflow_configuration=task_workflow_configuration,
             software_workflow_configuration=software_workflow_configuration,
@@ -241,13 +235,6 @@ def run(
         client=client,
         job_id=job_id,
     )
-
-    if forward_environment_variables:
-        for k in forward_environment_variables:
-            try:
-                del environ[k]
-            except Exception:
-                pass
 
     persist_tira_metadata_for_job(run_results, get_tira_id(), "none", software_id, dataset, task)
     persist_mount_metadata(run_results, requested_dynamic_mounts, software_id)
