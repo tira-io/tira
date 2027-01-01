@@ -1,3 +1,4 @@
+from tira_api.v1.tokens import SCOPES
 from tira_app.model import Registration
 
 from .utils import ApiTestCase
@@ -23,6 +24,12 @@ class TestRegistrations(ApiTestCase):
         }.values():
             with self.subTest(expected=expected, token=token):
                 self.assertEqual(expected, self.send("GET", "registrations/a", token).status_code)
+
+    def test_api_keys_cannot_use_registrations(self):
+        key = self.token("tira_vm_a", scopes=list(SCOPES))
+
+        self.assertEqual(403, self.send("GET", "registrations/a", key).status_code)
+        self.assertEqual(403, self.rename(key).status_code)
 
     def test_members_only_list_their_own_teams(self):
         response = self.send("GET", "registrations", self.token("tira_vm_a"))
