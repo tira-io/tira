@@ -162,6 +162,53 @@ class TestRunTask(unittest.TestCase):
     @patch.object(_tasks, "persist_mount_metadata")
     @patch.object(_tasks, "persist_tira_metadata_for_job")
     @patch.object(_tasks, "execute_monitored")
+    @patch.object(_tasks, "resolve_dynamic_mounts", return_value=None)
+    @patch.object(_tasks, "get_admin_client")
+    def test_run_forwards_environment_without_changing_worker_environment(
+        self,
+        get_admin_client,
+        resolve_dynamic_mounts,
+        execute_monitored,
+        persist_tira_metadata_for_job,
+        persist_mount_metadata,
+    ):
+        client = Mock()
+        get_admin_client.return_value = client
+        forwarded_environment = {
+            "DOCKER_HOST": "tcp://participant.example:2375",
+            "OPENAI_API_KEY": "participant-secret",
+        }
+
+        def run_monitored(method, **_kwargs):
+            self.assertEqual("unix:///var/run/docker.sock", os.environ["DOCKER_HOST"])
+            method(Path("/tmp/output"))
+            return Path("/tmp/some-run-dir")
+
+        execute_monitored.side_effect = run_monitored
+
+        with patch.dict(os.environ, {"DOCKER_HOST": "unix:///var/run/docker.sock"}):
+            _tasks.run.run(
+                dataset="dataset-1",
+                task="task-1",
+                docker_image="image",
+                command="command",
+                software_id="docker-software-42",
+                team="team-1",
+                job_id="job-1",
+                env_to_forward=forwarded_environment,
+            )
+
+            self.assertEqual("unix:///var/run/docker.sock", os.environ["DOCKER_HOST"])
+
+        client.local_execution.run.assert_called_once()
+        self.assertEqual(
+            forwarded_environment,
+            client.local_execution.run.call_args.kwargs["forward_environment_variables"],
+        )
+
+    @patch.object(_tasks, "persist_mount_metadata")
+    @patch.object(_tasks, "persist_tira_metadata_for_job")
+    @patch.object(_tasks, "execute_monitored")
     @patch.object(_tasks, "resolve_dynamic_mounts")
     @patch.object(_tasks, "get_admin_client")
     def test_run_persists_mount_metadata_with_requested_not_resolved_mounts(
