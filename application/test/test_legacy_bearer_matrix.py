@@ -8,6 +8,7 @@ import io
 import re
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import timedelta
+from typing import Any, Callable
 
 from api_access_matrix import (
     ADMIN,
@@ -87,10 +88,10 @@ class MatrixThroughTheStack(LegacyTokenTestCase):
         assert_all_url_patterns_are_tested(cls.tested_urls)
 
 
-def _matrix_for(name, rows, credentials, **attributes):
+def _matrix_for(name: str, rows: list, credentials: Callable, **attributes: Any) -> type:
     """A test class that sends all `rows` with `credentials(test)`. Its tests are added to it directly."""
 
-    def method(url_pattern, request, expected_status_code):
+    def method(url_pattern: str, request: dict, expected_status_code: int) -> Callable:
         return lambda self: self.check(url_pattern, request, expected_status_code)
 
     tests = {
@@ -100,7 +101,7 @@ def _matrix_for(name, rows, credentials, **attributes):
     return type(name, (MatrixThroughTheStack,), {"credentials": credentials, **attributes, **tests})
 
 
-def _key_of(group):
+def _key_of(group: str) -> Callable:
     """The matrix' "guest" is a user without groups, as all its requests have the header `X-Disraptor-User`."""
     return lambda self: (self.token([group] if group else [], username=USER, key=True).key, {})
 
