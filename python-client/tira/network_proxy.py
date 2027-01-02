@@ -51,7 +51,9 @@ class NetworkProxy:
         container: "Container",
         allowed_hostnames: "List[str]",
         access_log_file: "Optional[Path]" = None,
+        proxy_host: str = PROXY_ALIAS,
     ):
+        self.proxy_host = proxy_host
         self.client = client
         self.network = network
         self.container = container
@@ -62,7 +64,7 @@ class NetworkProxy:
     def environment_variables(self) -> "dict":
         """Environment variables to add to the sandboxed execution container so that well-behaved
         HTTP(S) clients (requests, curl, wget, ...) route their traffic through this proxy."""
-        proxy_url = f"http://{PROXY_ALIAS}:{PROXY_PORT}"
+        proxy_url = f"http://{self.proxy_host}:{PROXY_PORT}"
         no_proxy = "localhost,127.0.0.1"
         return {
             "http_proxy": proxy_url,
@@ -143,6 +145,20 @@ def ensure_proxy_image_available(client: "DockerClient", image: str = PROXY_IMAG
     client.images.pull(image)
 
 
+def proxy_host_in_network(container: "Container", network: "Network") -> str:
+    """The address under which the sandboxed container reaches the proxy. This is the IP of the proxy in the isolated
+    network, because the docker DNS (127.0.0.11) is not available in all sandboxes (e.g., gVisor/runsc), so that
+    the alias PROXY_ALIAS is not resolvable there. Falls back to the alias if the IP is not known."""
+    try:
+        container.reload()
+        ip = container.attrs["NetworkSettings"]["Networks"][network.name]["IPAddress"]
+    except Exception:
+        logging.debug("Could not determine the IP of the network proxy.", exc_info=True)
+        return PROXY_ALIAS
+
+    return ip if isinstance(ip, str) and ip else PROXY_ALIAS
+
+
 def start_network_proxy(
     client: "DockerClient",
     allowed_hostnames: "Iterable[str]",
@@ -188,4 +204,6 @@ def start_network_proxy(
             network.remove()
         raise
 
-    return NetworkProxy(client, network, container, allowed_hostnames, access_log_file)
+    return NetworkProxy(
+        client, network, container, allowed_hostnames, access_log_file, proxy_host_in_network(container, network)
+    )
