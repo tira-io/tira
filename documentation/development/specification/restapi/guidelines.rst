@@ -57,6 +57,10 @@ General
 
     For example, a task has no field ``canEdit``. Clients compare the organizer of the task with the organizations in
     ``/user``. The server checks the permissions of each request regardless.
+#.  **Every route MUST require a scope for API keys**
+
+    The only exception is ``GET /v1/tokens/current``, with which a key looks at itself. Resources that are for people,
+    such as ``/v1/registrations``, have no scope and therefore cannot be used with a key.
 #.  **GET requests SHOULD NOT contain payload**
 
     This is recommended by `Mozilla <https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET>`_.

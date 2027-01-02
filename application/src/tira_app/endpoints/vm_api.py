@@ -848,30 +848,6 @@ def add_software_submission_git_repository(request: "HttpRequest", task_id: str,
 
 
 @check_permissions
-def get_token(request: "HttpRequest", vm_id: str) -> HttpResponse:
-    disraptor_user = get_disraptor_user(request, allow_unauthenticated_user=False)
-
-    if not disraptor_user or not isinstance(disraptor_user, str):
-        return JsonResponse({"status": 1, "message": "Please authenticate."})
-
-    try:
-        return JsonResponse(
-            {
-                "status": 0,
-                "context": {"token": model.get_discourse_token_for_user(vm_id, disraptor_user)},
-            }
-        )
-    except Exception as e:
-        logger.exception(f"Error while getting discourse token for vm {vm_id}", exc_info=e)
-        return JsonResponse(
-            {
-                "status": 1,
-                "message": "Could not extract the discourse/disraptor user, please authenticate.",
-            }
-        )
-
-
-@check_permissions
 def get_software_submission_git_repository(request: "HttpRequest", task_id: str, vm_id: str) -> HttpResponse:
     try:
         if task_id not in settings.CODE_SUBMISSION_REFERENCE_REPOSITORIES or not model.load_docker_data(

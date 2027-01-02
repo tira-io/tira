@@ -88,6 +88,21 @@ Execute an approach registered in TIRA on a local or published dataset:
 Use ``tira-cli run local --help`` for resource limits, environment forwarding, and directory mounts. To execute an
 unregistered image directly, continue to use ``tira-run --image ... --command ...``.
 
+Local executions run in a restricted container (all Linux capabilities are dropped). Directories that are mounted into
+the container must therefore be readable (input) or readable and writable (output) for all users, otherwise the
+execution fails with an error that names the directory and the ``chmod`` command to fix it.
+
+To run the containers with a different OCI runtime, e.g., ``runsc`` of `gVisor <https://gvisor.dev/>`_, set the
+``TIRA_OCI_RUNTIME`` environment variable or the ``tira_oci_runtime`` key in ``~/.tira/.tira-settings.json``:
+
+.. code-block:: bash
+
+    TIRA_OCI_RUNTIME=runsc tira-cli run local --approach ... --input ...
+
+If both are configured, they must be identical, otherwise the command fails. The runtime must be registered in your
+container engine (for Docker, e.g., via ``sudo runsc install`` and a restart of the Docker daemon). The OCI
+runtime is shown in the output of ``tira-cli verify-installation``.
+
 
 tira-cli run remote
 ~~~~~~~~~~~~~~~~~~~

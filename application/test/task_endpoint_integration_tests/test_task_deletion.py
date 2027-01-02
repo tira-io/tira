@@ -203,6 +203,40 @@ class TestTaskDeletion(TestCase):
         self.assertEqual(0, json.loads(response.content)["status"])
         self.assertEqual(task_id, add_registration.call_args.args[0]["task_id"])
 
+    def test_registration_succeeds_when_the_organizers_cannot_be_notified(self):
+        task_id = "task-registration-notify"
+        _create_task(task_id)
+        request = mock_request(
+            ADMIN,
+            "api/registration/add_registration/<str:vm_id>/<str:task_id>",
+            method="POST",
+            body='{"group": "new-group"}',
+            params={"task_id": task_id, "vm_id": "vm"},
+        )
+
+        with patch("tira_app.endpoints.data_api.model.discourse_api_client") as discourse_client, patch(
+            "tira_app.endpoints.data_api.model.add_registration"
+        ), patch("tira_app.endpoints.data_api.auth.create_docker_group", return_value={"group": "new-group"}), patch(
+            "tira_app.endpoints.data_api.auth.notify_organizers_of_new_participants", side_effect=ValueError("no")
+        ):
+            discourse_client.return_value.group_exists.return_value = False
+            response = add_registration_function(request, task_id=task_id, vm_id="vm")
+
+        self.assertEqual(0, json.loads(response.content)["status"])
+
+    def test_messages_to_the_forum_do_not_claim_to_be_warnings(self):
+        client = tira_model.discourse_api_client()
+
+        with patch.object(client, "_post", return_value=SimpleNamespace(text='{"id": 1}')) as post:
+            client.write_message("title", "text", "tira_org_x")
+
+        sent = post.call_args.args[1]
+        self.assertEqual(("false", "false"), (sent["is_warning"], sent["unlist_topic"]))
+
+        with patch.object(client, "_post", return_value=SimpleNamespace(text='{"errors": ["no"]}')):
+            with self.assertRaises(ValueError):
+                client.write_message("title", "text", "tira_org_x")
+
     def test_restore(self):
         _create_task("task-restore")
         deleted_id = tira_model.delete_task("task-restore")

@@ -2,8 +2,10 @@
 import argparse
 import collections
 import itertools
+import json
 import logging
 import shutil
+import sys
 import time
 from pathlib import Path
 from platform import python_version
@@ -24,7 +26,9 @@ from tira.io_utils import (
 )
 from tira.rest_api_client import Client as RestClient
 from tira.rest_api_client import RunSoftwareError
+from tira.tira_client import InvalidApiKeyError, ServerNotReachableError
 from tira.tira_run import guess_dataset, guess_system_details, guess_vm_id_of_user
+from tira.token_info import token_as_json, token_as_text
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -464,7 +468,18 @@ def setup_download_command(parser: argparse.ArgumentParser) -> None:
 
 def setup_login_command(parser: argparse.ArgumentParser) -> None:
     setup_logging_args(parser)
-    parser.add_argument("--token", required=True, default=None, help="The token to login to the server.")
+    parser.add_argument(
+        "--token",
+        required=False,
+        default=None,
+        help="The api key to login to the server. Without it, the stored key is checked and described.",
+    )
+    parser.add_argument(
+        "--json",
+        dest="as_json",
+        action="store_true",
+        help="Print what is known about the key as json, for scripts.",
+    )
     parser.add_argument(
         "--print-docker-auth",
         required=False,
@@ -539,12 +554,6 @@ def setup_dataset_submission_command(parser: argparse.ArgumentParser) -> None:
     )
 
     parser.set_defaults(executable=dataset_submission_command)
-
-
-def admin_verify_tokens(task: list[str], **kwargs) -> int:
-    client: "TiraClient" = RestClient()
-    _ = client._admin_verify_tokens(task, skip_without_token=False)
-    return 0
 
 
 def admin_export_registrations(task: list[str], **kwargs) -> int:
@@ -1412,16 +1421,6 @@ def setup_admin_command(parser: argparse.ArgumentParser) -> None:
     )
     review_software.set_defaults(executable=admin_review_software)
 
-    v_parser = subparsers.add_parser("verify-tokens", help="Batch-verify authentication tokens for a task")
-    v_parser.add_argument(
-        "--task",
-        required=True,
-        nargs="+",
-        default=[],
-        help="The task(s) on which all authentications should be verified.",
-    )
-    v_parser.set_defaults(executable=admin_verify_tokens)
-
     export_registrations = subparsers.add_parser("export-registrations", help="export all registrations")
     export_registrations.add_argument(
         "--task",
@@ -1645,7 +1644,9 @@ def run_local(
             raise ValueError("--print-docker cannot represent the restricted network proxy required by this approach.")
         allow_network = bool(allow_network_access and system_details.get("allow_network_access_on_request"))
         allow_network = allow_network or environment_variables_require_network_access(forwarded)
-        options = ["--privileged", "--platform linux/amd64"]
+        options = ["--cap-drop ALL", "--security-opt no-new-privileges=true", "--platform linux/amd64"]
+        if client.local_execution.oci_runtime():
+            options.append(f"--runtime {shlex.quote(client.local_execution.oci_runtime())}")
         if not allow_network:
             options.append("--network none")
         if cpus is not None:
@@ -1709,7 +1710,10 @@ def run_local(
         )
     )
 
-    log_message_clean(f"Execution of the software finished.", level=_fmt.OK)
+    oci_runtime = client.local_execution.oci_runtime()
+    log_message_clean(
+        f"Execution of the software finished{f' (OCI runtime={oci_runtime})' if oci_runtime else ''}.", level=_fmt.OK
+    )
     print(results)
     datasets = client.datasets(approach.split("/")[0])[input]
 
@@ -1744,6 +1748,7 @@ def run_local(
     if not out:
         out = results
     else:
+        Path(out).mkdir(parents=True, exist_ok=True)
         out = Path(out) / get_tira_id()
         move(results, out)
 
@@ -2340,15 +2345,28 @@ def download_command(
     elif all_submissions:
         ret = client.download_all_submissions(dataset, output, repackage, all_evaluations=all_evaluations)
     else:
-        ret = client.download_dataset(None, dataset, truths)
+        try:
+            ret = client.download_dataset(None, dataset, truths)
+        except PermissionError as e:
+            print(e, file=sys.stderr)
+            return 1
 
     print(ret)
     return 0
 
 
-def login_command(token: str, print_docker_auth: bool, **kwargs) -> int:
-    client: "RestClient" = RestClient(api_key="no-api-key")
-    client.login(token)
+def login_command(token: "Optional[str]", print_docker_auth: bool, as_json: bool = False, **kwargs) -> int:
+    client: "RestClient" = RestClient(api_key="no-api-key") if token else RestClient()
+    try:
+        details = client.login(token) if token else client.current_token()
+    except (InvalidApiKeyError, ServerNotReachableError) as e:
+        if as_json:
+            print(json.dumps({"server": client.base_url, "valid": False, "reason": str(e)}))
+        else:
+            print(f"{e}" + (" The stored key was not changed." if token else ""), file=sys.stderr)
+        return 1 if isinstance(e, InvalidApiKeyError) else 2
+
+    print(token_as_json(client.base_url, details) if as_json else token_as_text(client.base_url, details))
     if print_docker_auth:
         print(client.local_execution.docker_client_is_authenticated())
     return 0
@@ -2598,7 +2616,9 @@ def upload_command(
             return 1
 
     if not dry_run and not anonymous and not api_key_is_valid:
-        msg = "You are not authenticated. Please either pass --anonymous to upload without authentication of run tira-cli login to authenticate."
+        msg = client.api_key_problem_message()
+        if "could not be checked" not in msg:
+            msg = "You are not authenticated. Please either pass --anonymous to upload without authentication or run tira-cli login to authenticate."
         print(fmt_message(msg, _fmt.ERROR))
         return 1
 

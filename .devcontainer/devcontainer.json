@@ -57,13 +57,12 @@
 	// "shutdownAction": "none",
 
 	// Uncomment the next line to run commands after the container is created.
-	// Note: the Python dependencies (incl. test/dev extras) and the yarn package cache were
+	// Note: the Python dependencies (incl. test/dev extras) were
 	// already installed/populated while building the image (see .devcontainer/Dockerfile.dev), so
 	// this only has to (re-)link the Python packages in editable mode (--no-deps, no network
-	// access needed) and reinstall node_modules from the local yarn cache (--prefer-offline, no
-	// network access needed either), then prepare the database used by the tests (make setup /
+	// access needed) then prepare the database used by the tests (make setup /
 	// make import-mock-data).
-	"postCreateCommand": "cd frontend; yarn install --frozen-lockfile --prefer-offline; cd ../python-client; pip install --no-deps -e .; cd ../worker; pip install --no-deps -e .; cd ../application/; pip install --no-deps -e .; chmod 777 /tmp/tira-dev-cache-dir; sudo sh -c 'chmod o+rw /var/run/docker.sock'; make setup; make import-mock-data",
+	"postCreateCommand": "cd python-client; pip install --no-deps -e .; cd ../worker; pip install --no-deps -e .; cd ../application/; pip install --no-deps -e .; chmod 777 /tmp/tira-dev-cache-dir; sudo sh -c 'chmod o+rw /var/run/docker.sock'; make setup; make import-mock-data",
 
 	// Configure tool-specific properties.
 	"customizations": {
@@ -84,16 +83,6 @@
 				"launch": {
 					"version": "0.2.0",
 					"configurations": [
-						{
-							"name": "TIRA Frontend",
-							"type": "node",
-							"request": "launch",
-							"runtimeExecutable": "yarn",
-							"cwd": "${workspaceFolder:Frontend}/",
-							"runtimeArgs": [
-								"dev"
-							]
-						},
 						{
 							"name": "TIRA Backend",
 							"type": "debugpy",
@@ -119,24 +108,6 @@
 							"django": true,
 							"env": { "PYTHONPATH": ":../src:.", "DJANGO_SETTINGS_MODULE": "settings_test" },
 							"justMyCode": false
-						},
-						{
-							"name": "Frontend Tests",
-							"type": "node",
-							"request": "launch",
-							"runtimeExecutable": "yarn",
-							"args": [ "test" ],
-							"cwd": "${workspaceFolder:Frontend}"
-						}
-					],
-					"compounds": [
-						{
-							"name": "TIRA Stack",
-							"configurations": [
-								"TIRA Backend",
-								"TIRA Frontend"
-							],
-							"stopAll": true
 						}
 					]
 				},
@@ -173,21 +144,12 @@
 							"problemMatcher": [ ]
 						},
 						{
-							"label": "Test: Frontend (yarn test)",
-							"type": "shell",
-							"command": "yarn test",
-							"options": { "cwd": "${workspaceFolder:Frontend}" },
-							"group": "test",
-							"problemMatcher": [ ]
-						},
-						{
 							"label": "Test: All",
 							"dependsOrder": "sequence",
 							"dependsOn": [
 								"Test: Backend (application, pytest)",
 								"Test: Worker (pytest)",
-								"Test: Python Client (pytest)",
-								"Test: Frontend (yarn test)"
+								"Test: Python Client (pytest)"
 							],
 							"problemMatcher": [ ]
 						}

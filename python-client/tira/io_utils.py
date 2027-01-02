@@ -99,8 +99,15 @@ def verify_docker_installation() -> Tuple[FormatMsgType, str]:
         assert local_execution.docker_is_installed_failsave()
         container_cli = local_execution.get_container_cli().capitalize()
         docker_socket = local_execution.get_valid_docker_socket()
-        socket_details = "" if docker_socket is None else f" (socket: {docker_socket})"
-        return _fmt.OK, f"{container_cli} is installed{socket_details}."
+        details = [] if docker_socket is None else [f"socket: {docker_socket}"]
+        try:
+            oci_runtime = local_execution.oci_runtime()
+        except ValueError as e:
+            return _fmt.ERROR, str(e)
+        if oci_runtime:
+            details.append(f"OCI runtime: {oci_runtime}")
+        details_text = f" ({', '.join(details)})" if details else ""
+        return _fmt.OK, f"{container_cli} is installed{details_text}."
     except:
         return (
             _fmt.ERROR,
@@ -151,13 +158,13 @@ def api_key_is_valid():
     try:
         from tira.rest_api_client import Client
 
-        assert Client().api_key_is_valid()
-        return _fmt.OK, "You are authenticated against www.tira.io."
-    except:
-        return (
-            _fmt.ERROR,
-            "Your TIRA client is not authenticated. Please run 'tira-cli login'.",
-        )
+        client = Client()
+    except Exception:
+        return _fmt.ERROR, "Your TIRA client could not be set up. Please run 'tira-cli login'."
+
+    if client.api_key_is_valid():
+        return _fmt.OK, f"You are authenticated against {client.base_url}."
+    return _fmt.ERROR, client.api_key_problem_message()
 
 
 def verify_tirex_tracker():
@@ -191,6 +198,9 @@ def verify_tirex_tracker():
     )
 
 
+NO_CODE_SUBMISSION = "Code submissions are not enabled for the task"
+
+
 def verify_images_can_be_build_and_pushed(
     task: "Optional[str]" = None, team: "Optional[str]" = None
 ) -> tuple[FormatMsgType, str]:
@@ -216,6 +226,10 @@ def verify_images_can_be_build_and_pushed(
             msg += "\n  " + str(metadata["message"])
 
         return _fmt.ERROR, msg
+
+    # Only tasks with a git pipeline (featured tasks) give out credentials for the docker registry.
+    if not isinstance(metadata.get("context", {}).get("docker"), dict):
+        return _fmt.ERROR, f"{NO_CODE_SUBMISSION} {task}. Please ask the organizers of the task to enable them."
 
     docker_file = Path(temporary_directory()) / "Dockerfile"
     (docker_file.parent / "example-file").write_text(str(uuid.uuid4()))
@@ -908,6 +922,8 @@ class MonitoredExecution:
         ret = temporary_directory()
         output_dir = ret / "output"
         output_dir.mkdir(parents=True, exist_ok=True)
+        # the container drops all capabilities (incl. DAC_OVERRIDE), so root in it needs a world-writable mount
+        output_dir.chmod(0o777)
 
         exception_text = ""
         with redirect_stdout(self.stdout), redirect_stderr(self.stderr):

@@ -233,6 +233,8 @@ def temporary_directory() -> Path:
         ret = Path(ret.name)
 
     ret.mkdir(parents=True, exist_ok=True)
+    # mounted into containers without capabilities (no DAC_OVERRIDE), see ensure_accessible_for_container
+    ret.chmod(0o777)
     return ret
 
 

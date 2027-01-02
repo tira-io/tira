@@ -37,6 +37,8 @@ assigned. This means, that, to set TIRA into debug mode, for example, you have t
                to set them.
 
 
+.. _login_setup:
+
 Setting up the Login
 --------------------
 Users of the :doc:`v1 API </development/specification/restapi/index>` log in with their account of your Discourse

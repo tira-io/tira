@@ -73,6 +73,37 @@ class TestNetworkProxy(unittest.TestCase):
         self.assertEqual(env["http_proxy"], f"http://{PROXY_ALIAS}:8888")
         self.assertEqual(env["https_proxy"], f"http://{PROXY_ALIAS}:8888")
 
+    def _started_proxy(self, attrs):
+        client = MagicMock()
+        client.images.get.return_value = MagicMock()
+        network = MagicMock()
+        network.name = "isolated"
+        client.networks.create.return_value = network
+        container = MagicMock()
+        container.attrs = attrs
+        client.containers.run.return_value = container
+        return start_network_proxy(client, ["api.openai.com"]), container
+
+    def test_environment_variables_use_the_ip_of_the_proxy_in_the_isolated_network(self):
+        attrs = {
+            "NetworkSettings": {
+                "Networks": {"bridge": {"IPAddress": "172.17.0.2"}, "isolated": {"IPAddress": "172.18.0.2"}}
+            }
+        }
+
+        proxy, container = self._started_proxy(attrs)
+        env = proxy.environment_variables
+
+        container.reload.assert_called_once()
+        for variable in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"):
+            self.assertEqual(env[variable], "http://172.18.0.2:8888")
+
+    def test_environment_variables_fall_back_to_the_alias_without_known_ip(self):
+        for attrs in ({}, {"NetworkSettings": {"Networks": {"isolated": {"IPAddress": ""}}}}):
+            proxy, _ = self._started_proxy(attrs)
+
+            self.assertEqual(proxy.environment_variables["https_proxy"], f"http://{PROXY_ALIAS}:8888")
+
     def test_stop_removes_container_and_network(self):
         client = MagicMock()
         client.images.get.return_value = MagicMock()

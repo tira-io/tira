@@ -20,6 +20,14 @@ if TYPE_CHECKING:
 # .. todo:: this file needs further documentation
 
 
+class InvalidApiKeyError(ValueError):
+    """There is no api key, or the server does not accept it, e.g., because it expired or was revoked."""
+
+
+class ServerNotReachableError(ConnectionError):
+    """The server did not answer, so nothing is known about the api key."""
+
+
 class TiraClient(ABC):
     def all_datasets(self) -> "pd.DataFrame":
         pass
@@ -76,46 +84,37 @@ class TiraClient(ABC):
     ) -> Dict:
         raise ValueError("ToDo: Implement")
 
+    def current_token(self) -> "Dict[str, Any]":
+        """The attributes of the api key in use (name, scopes, expiresAt, owner, ...) as the server knows them."""
+        raise ValueError("ToDo: Implement")
+
     def api_key_is_valid(self) -> bool:
         if self.api_key_already_checked:
             return True
 
+        self.api_key_problem: "Optional[Exception]" = None
         try:
-            role = self.json_response("/api/role")
-        except:
+            token = self.current_token()
+        except Exception as e:
+            self.api_key_problem = e
             return False
 
-        if (
-            (self.api_user_name is None or self.api_user_name == "no-api-key-user")
-            and role
-            and "context" in role
-            and "user_id" in role["context"]
-            and role["context"]["user_id"]
-        ):
-            self.api_user_name = role["context"]["user_id"]
+        self.api_user_name = token["owner"]
+        self.api_key_already_checked = True
+        return True
 
-        ret = (
-            role
-            and "status" in role
-            and "role" in role
-            and "csrf" in role
-            and role["csrf"]
-            and 0 == role["status"]
-            and "user_id" in role["context"]
-            and role["context"]["user_id"]
-            and "role" in role["context"]
-            and role["context"]["role"]
-            and "guest" != role["context"]["role"]
-        )
-
-        if ret:
-            self.api_key_already_checked = True
-        return ret
+    def api_key_problem_message(self) -> str:
+        """Why the last `api_key_is_valid()` returned False: a server that does not answer says nothing about the
+        key."""
+        problem = getattr(self, "api_key_problem", None)
+        if isinstance(problem, ServerNotReachableError):
+            return f"The api key could not be checked, so it is not known to be invalid: {problem}"
+        return "You are not authenticated. Please run 'tira-cli login'."
 
     def fail_if_api_key_is_invalid(self) -> None:
         if not self.api_key_is_valid():
-            role = self.json_response("/api/role")
-            raise ValueError("It seems like the api key is invalid. Got: ", role)
+            self.current_token()  # raises why
+            raise InvalidApiKeyError("It seems like the api key is invalid.")
 
     def get_run_execution_or_none(self, approach, dataset, previous_stage_run_id=None) -> "Optional[dict[str, str]]":
         # .. todo:: typehint
@@ -499,12 +498,9 @@ class TiraClient(ABC):
         else:
             print_message(f"The code in {path} is not in a git repository (fine for a dry-run).", _fmt.OK)
 
-        if docker_file is None:
-            from tira.io_utils import dockerfile_for_architecture
+        from tira.io_utils import dockerfile_for_architecture
 
-            docker_file = dockerfile_for_architecture(path)
-
-        docker_file = Path(docker_file)
+        docker_file = Path(docker_file if docker_file is not None else dockerfile_for_architecture(path))
         if not docker_file.exists():
             raise ValueError(f"No dockerfile {docker_file} exists.")
 
@@ -707,7 +703,11 @@ class TiraClient(ABC):
         print_message(f"The dataset {dataset_id} is available locally.", _fmt.OK)
 
         if not dry_run:
-            from tira.io_utils import verify_images_are_in_correct_format, verify_images_can_be_build_and_pushed
+            from tira.io_utils import (
+                NO_CODE_SUBMISSION,
+                verify_images_are_in_correct_format,
+                verify_images_can_be_build_and_pushed,
+            )
 
             specific_help = (
                 "\n\n\tIt seems like your installation produces images that are not compatible with the TIRA cluster."
@@ -718,7 +718,8 @@ class TiraClient(ABC):
             lvl, message = verify_images_can_be_build_and_pushed(task_id, user_id)
 
             if lvl != _fmt.OK:
-                message += "\n\n\tIt seems like you must run 'tira-cli login --token TOKEN' first"
+                if not message.startswith(NO_CODE_SUBMISSION):
+                    message += "\n\n\tIt seems like you must run 'tira-cli login --token TOKEN' first"
                 print(message)
                 raise ValueError(message)
             else:
@@ -956,6 +957,8 @@ class TiraClient(ABC):
                 f"Your code submission is available in TIRA as {upload['display_name']}.",
                 _fmt.OK,
             )
+            if upload.get("docker_software_id") is not None:
+                print(f"  URL: {self.code_submission_url(task_id, user_id, upload['docker_software_id'])}")
 
         return {
             "code": zipped_code,
@@ -965,115 +968,13 @@ class TiraClient(ABC):
             "image": docker_tag,
         }
 
-    def admin_verify_token(self, task_name, team):
-        print(task_name, team)
-        from tira.rest_api_client import Client as RestClient
-        from tira.third_party_integrations import temporary_directory
-
-        try:
-            self.json_response(f"/groups/tira_vm_{team}/members.json")
-        except:
-            print("Skip non existing team ...")
-            return (team, "None", "None", "None", "None")
-
-        token = self.json_response(f"/api/token/{team}")["context"]["token"]
-
-        team_dir = Path(temporary_directory())
-        tira_dir = team_dir / "tira"
-        docker_dir = team_dir / "docker"
-        tira_dir.mkdir()
-        docker_dir.mkdir()
-
-        assert "DOCKER_CONFIG" not in os.environ
-        (tira_dir / ".tira-settings.json").write_text('{"api_key":"' + token + '"}')
-        os.environ["DOCKER_CONFIG"] = str(docker_dir) + "/config.json"
-        client: "TiraClient" = RestClient(tira_cache_dir=str(tira_dir))
-        client.fail_if_api_key_is_invalid()
-
-        role = client.json_response("/api/role")
-        admin_teams = (
-            "pan26-gen-maik-test",
-            "maik-test-07-05",
-            "clef26-team-09",
-            "clef26-open-web-search",
-            "maik-test-3-30",
-            "maik-test-05-08",
-            "devtest",
-            "lightning-ir",
-            "baseline",
-            "baselineavengers",
-            "basel1nerz",
-            "webis",
-            "fileshredder",
-        )
-        if role["role"] != "user" and team not in admin_teams:
-            msg = f"User has role {role}.\n\nInspect tables tira_discoursetokenforuser and tira_database_cache_table"
-            print(msg)
-            raise ValueError(msg)
-
-        assert not client.local_execution.docker_client_is_authenticated()
-        try:
-            client.local_execution.login_docker_client(task_name, team)
-        except:
-            print("Refresh api token...")
-            print(client.json_response(f"/api/task/{task_name}/user/{team}?force-refresh=true"))
-            print(client.json_response(f"/api/task/{task_name}/user/{team}/refresh-docker-images"))
-            raise ValueError(f"re-run {team}")
-        from tira.tira_run import push_image
-
-        self.local_execution.ensure_image_available_locally("bash:latest")
-        pushed_image = push_image(client, "bash", task_name, team)
-        del os.environ["DOCKER_CONFIG"]
-
-        return (team, role["role"], role["context"]["user_id"], token, str(team_dir))
-
-    def _admin_verify_tokens(self, tasks, skip_without_token):
-        from tqdm import tqdm
-
-        solved = set()
-        target_file = Path(self.tira_cache_dir) / "admin-verified-teams.jsonl"
-        if not target_file.exists():
-            target_file.write_text("")
-
-        for l in target_file.read_text().split("\n"):
-            try:
-                l = json.loads(l)
-                solved.add((l["task"], l["team"]))
-            except:
-                pass
-
-        # TODO: Check if torch is installed and cude
-        #        self.local_execution.verify_image("t", "")
-
-        #        return
-
-        print(f"There are {len(solved)} already validated teams in {target_file}.")
-        for task in tasks:
-            resp = self.json_response(f"/api/count-of-team-submissions/{task}")["context"]["count_of_team_submissions"]
-            teams = set()
-
-            for team in resp:
-                teams.add(team["team"])
-
-            for team in tqdm(sorted(list(teams)), task):
-                if (task, team) in solved:
-                    continue
-
-                _, role, user_id, token, team_dir = self.admin_verify_token(task, team)
-                with open(target_file, "a") as f:
-                    f.write(
-                        json.dumps(
-                            {
-                                "task": task,
-                                "team": team,
-                                "role": role,
-                                "user": user_id,
-                                "token": token,
-                                "team_dir": team_dir,
-                            }
-                        )
-                        + "\n"
-                    )
+    def code_submission_url(self, task_id: str, team: str, docker_software_id: "Union[int, str]") -> str:
+        """The page of a code submission in the web UI of TIRA."""
+        base_url = str(getattr(self, "base_url", None) or "https://www.tira.io").rstrip("/")
+        # The API of TIRA is on a different host than its web UI.
+        if base_url == "https://api.tira.io":
+            base_url = "https://www.tira.io"
+        return f"{base_url}/tasks/{task_id}/submissions/{team}/code?software={docker_software_id}"
 
     def submit_dataset(
         self,

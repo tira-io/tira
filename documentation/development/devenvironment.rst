@@ -43,10 +43,11 @@ main operating system.
 The only thing remaining is to start the services and access TIRA. We recommend starting the development stack with the
 ``TIRA Stack`` option of VSCode's "Run and Debug" feature (see :ref:`Debugging <debugging>` below). Press
 :kbd:`Ctrl+Shift+D` (:kbd:`Cmd+Shift+D` for MacOS), select ``TIRA Stack`` from the debug side-bar, and press :kbd:`F5`.
-This starts the backend ("application") and the frontend together.
+This starts the backend ("application").
 
-.. hint:: If you prefer to start the services manually, open two shells, one in ``application`` and the other in
-  ``frontend``. To start the backend, run ``make run-develop`` and for the frontend: ``yarn dev``.
+.. hint:: If you prefer to start the backend manually, open a shell in ``application`` and run ``make run-develop``.
+  The frontend is the ``frontend`` service of the dev stack: the most recent image of
+  `tira-io/tira-frontend <https://github.com/tira-io/tira-frontend>`_, which is pulled whenever the stack starts.
 
 Both services should tell you that they are running. Now visit `<https://127.0.0.1:8082/>`_ in your browser
 and you should see TIRA. To log in, perform an action that requires you to be logged in (e.g., submitting to one of the
@@ -57,7 +58,7 @@ production deployment by `Discourse <https://www.discourse.org/>`_. You are logg
 trying to submit again.
 
 .. attention:: You may have noticed that the ports described in this guide **do not** coincide with the ports listened
-  to by the frontend and backend. For example, the frontend actually runs on the port 3000 but *must* be accessed via
+  to by the frontend and backend. For example, the frontend actually runs on the port 80 of its own container but *must* be accessed via
   port 8082. To understand why, please read the section describing the `development infrastructure
   <#the-development-infrastructure>`_.
 
@@ -65,7 +66,7 @@ trying to submit again.
 
 Debugging
 ---------
-You don't need to launch TIRA's frontend and backend via the shell: our "Run and Debug" configuration starts both and is
+You don't need to launch TIRA's backend via the shell: our "Run and Debug" configuration starts it and is
 the recommended way to run the development stack. To access it, press :kbd:`Ctrl+Shift+D` (:kbd:`Cmd+Shift+D` for
 MacOS) and select ``TIRA Stack`` from the debug side-bar that opened:
 
@@ -73,8 +74,7 @@ MacOS) and select ``TIRA Stack`` from the debug side-bar that opened:
     :align: center
     :width: 250pt
 
-Now you can just press :kbd:`F5` every time to run and debug both, the frontend and backend. If an error occurs in any
-of the two, VSCode will pause the execution, show you where the error happened and lets you step through the stackframes
+Now you can just press :kbd:`F5` every time to run and debug the backend. If an error occurs, VSCode will pause the execution, show you where the error happened and lets you step through the stackframes
 and local variables.
 
 

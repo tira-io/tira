@@ -90,6 +90,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",  # has to be above CommonMiddleware
     "django.middleware.common.CommonMiddleware",
+    "django_admin.legacy_auth.LegacyBearerAuthentication",  # has to be above CsrfViewMiddleware
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -100,8 +101,9 @@ MIDDLEWARE = [
 # public or only accept tokens, which other websites do not know, and never cookies, which browsers would send along on
 # their own.
 CORS_ALLOW_ALL_ORIGINS = True
-# The endpoints of the legacy API below /v1/ are excluded
-CORS_URLS_REGEX = r"^/(v1/(?!admin/|anonymous/|datasets/(all$|view/)|systems/)|auth/token$|info$|\.well-known/)"
+# The legacy API knows its users only by the token in the header `Authorization`, never by cookies, so
+# other websites can call it like the rest.
+CORS_URLS_REGEX = r"^/(v1/|api/|blind/|diffir/|grpc/|publish/|task/|tira-admin/|auth/token$|info$|\.well-known/)"
 
 JSON_API_FORMAT_FIELD_NAMES = "camelize"  # e.g. `datasetCount`
 

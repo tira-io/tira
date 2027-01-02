@@ -111,7 +111,7 @@ class TestViews(TestCase):
         self.assertNotIn("Access-Control-Allow-Credentials", response.headers)
 
     def test_other_websites_may_not_call_urls_that_accept_cookies(self):
-        for url in ["/auth/discourse/callback", "/api/role"]:
+        for url in ["/auth/discourse/callback"]:
             with self.subTest(url):
                 response = self.client.get(url, headers={"Origin": "https://somebody.example"})
 

@@ -125,8 +125,28 @@ def load_refresh_timestamp_for_cache_key(cache: BaseCache, key: str) -> datetime
     return datetime.datetime.now()
 
 
+class ForumClient(DiscourseApiClient):
+    def write_message(self, title: str, message: str, target_recipients: str) -> None:
+        # The inherited method sends Python's "False", which Discourse reads as true. A message to a group is then
+        # refused as a warning to several users.
+        data = {
+            "raw": message,
+            "title": title,
+            "unlist_topic": "false",
+            "is_warning": "false",
+            "archetype": "private_message",
+            "target_recipients": target_recipients,
+            "draft_key": "new_private_message",
+        }
+        answer = json.loads(
+            self._post("posts", data, {"Content-Type": "application/x-www-form-urlencoded"}).text  # type: ignore
+        )
+        if "error" in answer or "errors" in answer or "id" not in answer:
+            raise ValueError(f"Could not write message to group. Got {answer}")
+
+
 def discourse_api_client() -> DiscourseApiClient:
-    return DiscourseApiClient(url=settings.DISCOURSE_API_URL, api_key=settings.DISRAPTOR_API_KEY)
+    return ForumClient(url=settings.DISCOURSE_API_URL, api_key=settings.DISRAPTOR_API_KEY)
 
 
 def tira_run_command(image: str, command: str, task_id: str) -> str:
@@ -212,27 +232,6 @@ def load_docker_data(
 def github_user_exists(user_name: str) -> bool:
     g = get_git_runner_for_software_integration()
     return g.git_user_exists(user_name)
-
-
-def get_discourse_token_for_user(vm_id: str, disraptor_user: str) -> "Optional[str]":
-    ret = model.get_discourse_token_for_user(vm_id)
-    if ret:
-        return ret
-
-    discourse_client = discourse_api_client()
-    members = [
-        i["username"]
-        for i in json.loads(discourse_client._get(f"groups/tira_vm_{vm_id}/members.json").content)["members"]
-    ]
-
-    user_for_group = disraptor_user if disraptor_user in members else members[0]
-
-    disraptor_description = user_for_group + "-repo-" + vm_id
-    discourse_api_key = discourse_client.generate_api_key(user_for_group, disraptor_description)
-
-    model.create_discourse_token_for_user(vm_id, discourse_api_key)
-
-    return model.get_discourse_token_for_user(vm_id)
 
 
 def get_submission_git_repo(

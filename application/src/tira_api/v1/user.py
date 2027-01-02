@@ -4,7 +4,7 @@ from rest_framework_json_api.serializers import CharField, ModelSerializer, Seri
 
 from tira_auth.models import User
 
-from .._common.permissions import get_organizations, get_teams, is_admin
+from .._common.permissions import get_organizations, get_teams, is_admin, is_grantable_group
 from .._common.resource import Resource
 
 
@@ -15,11 +15,12 @@ class UserSerializer(ModelSerializer):
     admin = SerializerMethodField(method_name="is_admin")
     organizations = SerializerMethodField(method_name="get_organizations")
     teams = SerializerMethodField(method_name="get_teams")
+    groups = SerializerMethodField(method_name="get_groups")
 
     class Meta:
         model = User
         resource_name = "users"
-        fields = ["username", "name", "avatar", "admin", "organizations", "teams"]
+        fields = ["username", "name", "avatar", "admin", "organizations", "teams", "groups"]
 
     def is_admin(self, user: User) -> bool:
         return is_admin(user)
@@ -29,6 +30,10 @@ class UserSerializer(ModelSerializer):
 
     def get_teams(self, user: User) -> list[str]:
         return sorted(get_teams(user))
+
+    def get_groups(self, user: User) -> list[str]:
+        """The values that `groups` of an API key accepts."""
+        return sorted(filter(is_grantable_group, user.profile.groups))
 
 
 class UserView(Resource, RetrieveModelMixin):

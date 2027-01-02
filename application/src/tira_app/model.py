@@ -27,8 +27,8 @@ SUPPORTED_SUBMISSION_TABS = {
 # The set of export functions implemented server-side (see endpoints/task_exports.py). An admin can only
 # configure export_buttons whose "value" is one of these, so that every configured button is backed by an
 # actually implemented export function.
-# IMPORTANT: Keep this in sync with AVAILABLE_TASK_EXPORT_FUNCTIONS in frontend/src/components/EditTask.vue,
-# which independently validates export button values client-side.
+# IMPORTANT: Keep this in sync with AVAILABLE_TASK_EXPORT_FUNCTIONS in the
+# tira-io/tira-frontend repository, which independently validates export button values client-side.
 SUPPORTED_TASK_EXPORT_FUNCTIONS = {
     "example-zip-export",
     "trec-auto-judge",
@@ -791,6 +791,7 @@ class Registration(models.Model):
     team_members = models.CharField(max_length=500, null=True, default=None)
     registered_on_task = models.ForeignKey(Task, on_delete=models.RESTRICT, null=True, default=None)
     name = models.CharField(max_length=150, null=True, default=None)
+    display_name = models.CharField(max_length=150, null=True, default=None)  # changeable; team_name is the id
     email = models.CharField(max_length=150, null=True, default=None)
     affiliation = models.CharField(max_length=150, null=True, default=None)
     country = models.CharField(max_length=150, null=True, default=None)

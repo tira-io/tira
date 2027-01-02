@@ -16,6 +16,11 @@ _ORGANIZATION_PREFIX = "tira_org_"
 _TEAM_PREFIX = "tira_vm_"
 
 
+def is_grantable_group(group: str) -> bool:
+    """The only groups an API key can carry: teams, organizations, and the reviewers."""
+    return group == "tira_reviewer" or group.startswith((_TEAM_PREFIX, _ORGANIZATION_PREFIX))
+
+
 def _get_ids_from_groups(user: User | Guest, prefix: str) -> set[str]:
     """The ids in a user's group names, e.g. `webis` for the prefix `tira_org_` and the group `tira_org_webis`."""
     return {group.removeprefix(prefix) for group in user.profile.groups if group.startswith(prefix)}
@@ -60,6 +65,16 @@ class IsOrganizer(BasePermission):
 
     def has_object_permission(self, request: Request, view: APIView, obj: Model) -> bool:
         return obj.organizer_id in get_organizations(request.user)
+
+
+class IsTeamMember(BasePermission):
+    """Members of the team that an object belongs to. The object needs a `team_name`."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return bool(get_teams(request.user))
+
+    def has_object_permission(self, request: Request, view: APIView, obj: Model) -> bool:
+        return obj.team_name in get_teams(request.user)
 
 
 class HasScope(BasePermission):

@@ -14,8 +14,7 @@ from rest_framework_json_api.parsers import JSONParser
 from rest_framework_json_api.renderers import JSONRenderer
 from rest_framework_json_api.serializers import ModelSerializer
 
-from tira_auth.authentication import TokenAuthentication
-
+from .authentication import TokenAuthentication
 from .permissions import HasScope, IsAdmin
 
 

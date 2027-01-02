@@ -15,6 +15,4 @@ model/src/state/*.sqlite3
 model/src/model/virtual-machines/admin.prototext
 application/.data-dumps/
 application/test/test-database/
-frontend/build/
-frontend/coverage/
 .devcontainer/claude-home/

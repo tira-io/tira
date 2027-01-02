@@ -23,8 +23,16 @@ class TestLimitedTokens(ApiTestCase):
 
     def key(self, *limited_to):
         expires_at = (timezone.now() + timedelta(days=30)).isoformat()
-        attributes = {"name": "CI", "scopes": SCOPES, "expiresAt": expires_at, "limitedTo": limited_to}
-        response = self.send("POST", "tokens", self.token("admins"), {"type": "tokens", "attributes": attributes})
+        attributes = {
+            "name": "CI",
+            "scopes": SCOPES,
+            "expiresAt": expires_at,
+            "limitedTo": limited_to,
+            "groups": ["tira_reviewer"],
+        }
+        response = self.send(
+            "POST", "tokens", self.token("tira_reviewer"), {"type": "tokens", "attributes": attributes}
+        )
         return response.json()["data"]["attributes"]["key"]
 
     def ids(self, resource, key):
@@ -81,7 +89,13 @@ class TestLimitedTokens(ApiTestCase):
 
     def test_a_limit_does_not_grant_anything(self):
         expires_at = (timezone.now() + timedelta(days=30)).isoformat()
-        attributes = {"name": "CI", "scopes": SCOPES, "expiresAt": expires_at, "limitedTo": ["organizations/b"]}
+        attributes = {
+            "name": "CI",
+            "scopes": SCOPES,
+            "expiresAt": expires_at,
+            "limitedTo": ["organizations/b"],
+            "groups": ["tira_org_a"],
+        }
         data = {"type": "tokens", "attributes": attributes}
         key = self.send("POST", "tokens", self.token("tira_org_a"), data).json()["data"]["attributes"]["key"]
 

@@ -1,3 +1,5 @@
+import os
+
 from tira_app.model import Dataset, Organizer, Task
 
 from .utils import ApiTestCase
@@ -88,5 +90,7 @@ class TestDatasets(ApiTestCase):
         self.assertEqual(200, self.send("GET", "datasets", self.token("a", scopes=["datasets:read"])).status_code)
 
     def test_the_legacy_endpoints_still_work(self):
-        self.assertIn("open", [dataset["dataset_id"] for dataset in self.client.get("/v1/datasets/all").json()])
-        self.assertEqual("open", self.client.get("/v1/datasets/view/open").json()["dataset_id"])
+        proxy = {"X-Disraptor-App-Secret-Key": os.environ["DISRAPTOR_APP_SECRET_KEY"]}
+        datasets = self.client.get("/v1/datasets/all", headers=proxy).json()
+        self.assertIn("open", [dataset["dataset_id"] for dataset in datasets])
+        self.assertEqual("open", self.client.get("/v1/datasets/view/open", headers=proxy).json()["dataset_id"])
